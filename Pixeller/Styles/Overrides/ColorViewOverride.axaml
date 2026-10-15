@@ -14,7 +14,7 @@
           <converters:ColorToDisplayNameConverter x:Key="ColorToDisplayNameConverter" />
           <converters:DoNothingForNullConverter x:Key="DoNothingForNullConverter" />
           <globalization:NumberFormatInfo x:Key="ColorViewComponentNumberFormat" NumberDecimalDigits="0" />
-          <x:Double x:Key="ColorViewTabStripHeight">48</x:Double>
+          <x:Double x:Key="ColorViewTabStripHeight">54</x:Double>
           <x:Double x:Key="ColorViewComponentLabelWidth">30</x:Double>
           <x:Double x:Key="ColorViewComponentTextInputWidth">80</x:Double>
 
@@ -22,15 +22,13 @@
           <CornerRadius x:Key="ColorViewTabBackgroundCornerRadius">3</CornerRadius>
         
           <!-- Based on the Simple ToggleButton ControlTheme -->
-          <ControlTheme x:Key="ColorViewColorModelRadioButtonTheme"
-                        TargetType="RadioButton">
+          <ControlTheme x:Key="ColorViewColorModelRadioButtonTheme" TargetType="RadioButton">
             <Setter Property="Background" Value="{DynamicResource UiColor}" />
             <Setter Property="Foreground" Value="{DynamicResource ForegroundColor}" />
             <Setter Property="FontFamily" Value="{DynamicResource AppFont}" />
             <Setter Property="FontSize" Value="12" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="CornerRadius" Value="2.5" />
-            <Setter Property="Padding" Value="4" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="VerticalAlignment" Value="Center" />
             <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -72,12 +70,10 @@
           </ControlTheme>
         
           <!-- Based on the Simple TabItem ControlTheme -->
-          <ControlTheme x:Key="ColorViewTabItemTheme"
-                        TargetType="TabItem">
+          <ControlTheme x:Key="ColorViewTabItemTheme" TargetType="TabItem">
             <Setter Property="Background" Value="{DynamicResource UiColor}" />
             <Setter Property="Foreground" Value="{DynamicResource ForegroundColor}" />
-            <Setter Property="Padding" Value="6,0,6,0" />
-            <Setter Property="Margin" Value="0,-2,0,0" />
+            <Setter Property="Padding" Value="6,0" />
             <Setter Property="MinHeight" Value="{DynamicResource ColorViewTabStripHeight}" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
             <Setter Property="Template">
@@ -144,8 +140,7 @@
                           VerticalAlignment="Stretch"
                           CornerRadius="{TemplateBinding CornerRadius, Converter={StaticResource BottomCornerRadiusFilterConverter}}"
                           Background="{DynamicResource ColorViewContentBackgroundBrush}"
-                          BorderBrush="{DynamicResource ColorViewContentBorderBrush}"
-                          BorderThickness="0,1,0,0" />
+                          BorderBrush="{DynamicResource ColorViewContentBorderBrush}" />
         
                   <TabControl x:Name="PART_TabControl"
                               Grid.Row="0"
@@ -155,8 +150,7 @@
                               SelectedIndex="{Binding SelectedIndex, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
                     <TabControl.ItemsPanel>
                       <ItemsPanelTemplate>
-                        <UniformGrid Columns="0"
-                                     Rows="1" />
+                        <UniformGrid Columns="0" Rows="1" />
                       </ItemsPanelTemplate>
                     </TabControl.ItemsPanel>
                     <!-- Spectrum Tab -->
@@ -166,7 +160,7 @@
                              BorderThickness="0,0,2,0">
                       <TabItem.Header>
                         <Border Height="{DynamicResource ColorViewTabStripHeight}">
-                          <Image Source="{DynamicResource SpectrumIcon}" 
+                          <Image Source="{DynamicResource SpectrumIcon}"
                                  Width="20" 
                                  Height="20" 
                                  RenderOptions.BitmapInterpolationMode="None" />

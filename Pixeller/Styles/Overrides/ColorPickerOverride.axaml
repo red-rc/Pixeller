@@ -86,15 +86,13 @@
                                       VerticalAlignment="Stretch"
                                       CornerRadius="{TemplateBinding CornerRadius, Converter={StaticResource BottomCornerRadiusFilterConverter}}"
                                       Background="{DynamicResource ColorViewContentBackgroundBrush}"
-                                      BorderBrush="{DynamicResource ColorViewContentBorderBrush}"
-                                      BorderThickness="0,1,0,0" />
+                                      BorderBrush="{DynamicResource ColorViewContentBorderBrush}" />
 
                               <TabControl x:Name="PART_TabControl"
                                           Grid.Row="0"
                                           Height="300"
                                           Width="300"
                                           Padding="0"
-                                          Margin="0,-2,0,0"
                                           SelectedIndex="{Binding SelectedIndex, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
                                 <TabControl.ItemsPanel>
                                   <ItemsPanelTemplate>
