@@ -56,6 +56,7 @@ public partial class EditorVM : ViewBase
 
     private double _lastPanelWidth = -1;
     private double _lastPanelHeight = -1;
+    private bool _viewAdjusted;
 
     private Point _startMousePosition;
     private Vector2 _startOffset;
@@ -124,6 +125,7 @@ public partial class EditorVM : ViewBase
 
     public void StartDragging(Point startMousePos)
     {
+        _viewAdjusted = true;
         _startMousePosition = startMousePos;
         _startOffset = Offset;
         IsPositionSet = true;
@@ -138,6 +140,7 @@ public partial class EditorVM : ViewBase
 
     public void ZoomBy(float factor, bool applyCursorOffset = false, Point? mousePos = null, double scrollDelta = 0)
     {
+        _viewAdjusted = true;
         var oldEffective = Scale;
 
         if (scrollDelta != 0)
@@ -164,8 +167,10 @@ public partial class EditorVM : ViewBase
             Offset *= scaleRatio;
     }
 
-    public void AdjustCanvas(double width, double height)
+    public void AdjustCanvas(double width, double height, bool resetView = false)
     {
+        if (resetView) _viewAdjusted = false;
+
         var modelWidth = Model?.Width ?? 0;
         var modelHeight = Model?.Height ?? 0;
         if (width <= 0 || height <= 0 || modelWidth <= 0 || modelHeight <= 0) return;
@@ -177,8 +182,13 @@ public partial class EditorVM : ViewBase
         MaxScale = (int)(Math.Ceiling(borderSize / 8 / ScaleStep) * ScaleStep);
         BaseScale = Math.Max(MinScale, minRatio * 0.8);
 
-        Scale = BaseScale;
-        Offset = Vector2.Zero;
+        if (_viewAdjusted)
+            Scale = _scale;
+        else
+        {
+            Scale = BaseScale;
+            Offset = Vector2.Zero;
+        }
 
         _lastPanelWidth = width;
         _lastPanelHeight = height;

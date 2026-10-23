@@ -8,7 +8,7 @@ namespace Pixeller.Controls.Editor;
 public partial class PreviewControl : UserControl
 {
     public static readonly StyledProperty<double?> FixedTileSizeProperty =
-        AvaloniaProperty.Register<Checkerboard, double?>(nameof(FixedTileSize));
+        AvaloniaProperty.Register<PreviewControl, double?>(nameof(FixedTileSize));
 
     public double? FixedTileSize
     {

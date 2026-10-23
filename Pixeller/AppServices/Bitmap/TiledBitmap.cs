@@ -24,8 +24,6 @@ public sealed class TiledBitmap : IDisposable
         _tiles = new WriteableBitmap?[Rows * Columns];
     }
 
-    public WriteableBitmap? GetTile(int column, int row) => _tiles[row * Columns + column];
-
     public unsafe void Update(byte[] data, PixelRect rect, bool isDirty = false)
     {
         if (isDirty) return;

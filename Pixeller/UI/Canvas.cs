@@ -14,6 +14,7 @@ using Pixeller.AppServices.Tools.Implementations;
 using Pixeller.Helpers;
 using Pixeller.Models.Canvas;
 using Pixeller.Models.Tools;
+using Pixeller.Rendering;
 using Pixeller.ViewModels;
 using System;
 using System.Collections.Generic;
@@ -112,21 +113,23 @@ public class Canvas : Control, ICanvasContext
     public Dictionary<LayerModel, LayerRenderCache> RenderCache { get; } = [];
     private CompositeDisposable? _layersSubscription;
 
+    private readonly PixelCanvasRenderer _pixelRenderer = new();
+    private double RenderScaling => TopLevel.GetTopLevel(this)?.RenderScaling ?? 1.0;
+
     private static double Snap(double value) => Math.Round(value);
 
     public Canvas()
     {
-        Settings.WhenAnyValue(x => x.InterpolationMode, x => x.InterpolateOnlyWhenScalingDown).Subscribe(_ =>
-        {
-            UpdateInterpolationMode();
-            InvalidateVisual();
-        });
+        Settings.WhenAnyValue(x => x.InterpolationMode, x => x.InterpolateOnlyWhenScalingDown)
+            .Subscribe(_ => UpdateInterpolationMode());
 
         Settings.WhenAnyValue(x => x.GridColor).Subscribe(_ =>
         {
             _gridPen = new(new SolidColorBrush(ColorHelper.HexToColor(Settings.GridColor)));
             InvalidateVisual();
         });
+
+        Settings.WhenAnyValue(x => x.EnableGrid, x => x.GridMaxSize).Subscribe(_ => InvalidateVisual());
 
         var modelChanges = this.WhenAnyValue(x => x.Model).Where(m => m is not null);
 
@@ -142,11 +145,7 @@ public class Canvas : Control, ICanvasContext
 
         this.GetObservable(SelectedToolProperty).Subscribe(newTool => _currentTool = ToolManager.Get(newTool));
         this.GetObservable(OffsetProperty).Subscribe(_ => InvalidateVisual());
-        this.GetObservable(ScaleProperty).Subscribe(_ =>
-        {
-            UpdateInterpolationMode();
-            InvalidateVisual();
-        });
+        this.GetObservable(ScaleProperty).Subscribe(_ => UpdateInterpolationMode());
     }
 
     private void UpdateInterpolationMode()
@@ -157,6 +156,8 @@ public class Canvas : Control, ICanvasContext
 
         if (RenderOptions.GetBitmapInterpolationMode(this) != mode)
             RenderOptions.SetBitmapInterpolationMode(this, mode);
+
+        InvalidateVisual();
     }
 
     public void AttachLayerManager(LayerManager layerManager)
@@ -164,6 +165,7 @@ public class Canvas : Control, ICanvasContext
         _layersSubscription?.Dispose();
         RenderCache.Clear();
         LayerManager = layerManager;
+        _hoverPixelColor = null;
 
         var changeSet = LayerManager.Layers.ToObservableChangeSet();
 
@@ -171,7 +173,11 @@ public class Canvas : Control, ICanvasContext
             changeSet
                 .OnItemAdded(layer => RenderCache[layer] = new LayerRenderCache { RenderBitmapDirty = false })
                 .OnItemRemoved(layer => RenderCache.Remove(layer))
-                .Subscribe(_ => InvalidateVisual()),
+                .Subscribe(_ =>
+                {
+                    _hoverPixelColor = null;
+                    InvalidateVisual();
+                }),
             changeSet
                 .MergeMany(layer => layer.WhenAnyValue(x => x.ThumbDirtyRect).Where(rect => rect is not null))
                 .Subscribe(_ =>
@@ -180,8 +186,26 @@ public class Canvas : Control, ICanvasContext
                     InvalidateVisual();
                 }),
             changeSet
+                .MergeMany(layer => layer.WhenAnyValue(x => x.Data).Select(_ => layer))
+                .Subscribe(layer =>
+                {
+                    _hoverPixelColor = null;
+
+                    if (RenderCache.TryGetValue(layer, out var cache))
+                    {
+                        cache.RenderBitmapDirty = true;
+                        cache.DirtyRect = new PixelRect(0, 0, layer.Width, layer.Height);
+                    }
+
+                    InvalidateVisual();
+                }),
+            changeSet
                 .MergeMany(layer => layer.WhenAnyValue(x => x.IsVisible, x => x.Opacity))
-                .Subscribe(_ => InvalidateVisual())
+                .Subscribe(_ =>
+                {
+                    _hoverPixelColor = null;
+                    InvalidateVisual();
+                })
         );
     }
 
@@ -199,7 +223,9 @@ public class Canvas : Control, ICanvasContext
     {
         base.OnPointerMoved(e);
 
-        HoverPixel = CanvasHelper.GetPixelCoord(this, this, e);
+        HoverPixel = Model is null
+            ? null
+            : PixelCanvasRenderer.GetPixelAt(this, e.GetPosition(this), RenderScaling);
 
         if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed
             || LayerManager.ActiveLayer is { IsVisible: false } or { IsLocked: true } || !CanEdit) return;
@@ -217,6 +243,15 @@ public class Canvas : Control, ICanvasContext
     {
         base.OnPointerReleased(e);
         _currentTool.OnPointerReleased(this);
+    }
+
+    private Color? GetHoverColor()
+    {
+        if (HoverPixel is not PixelPoint pixel)
+            return null;
+
+        _hoverPixelColor ??= CanvasHelper.GetHighlightColor(BitmapService.GetCompositePixelColor(LayerManager.Layers, pixel));
+        return _hoverPixelColor;
     }
 
     private void DrawHoverPixel(DrawingContext context, double offsetX, double offsetY)
@@ -253,7 +288,6 @@ public class Canvas : Control, ICanvasContext
                 var posX = Snap(offsetX + x * Scale);
                 context.DrawLine(_gridPen, new Point(posX, Snap(offsetY)), new Point(posX, Snap(offsetY + bmpH)));
             }
-
             for (var y = startY; y <= endY; y++)
             {
                 var posY = Snap(offsetY + y * Scale);
@@ -266,8 +300,34 @@ public class Canvas : Control, ICanvasContext
     {
         base.Render(context);
 
+        if (Model is null || LayerManager is null) return;
+
         var (bmpW, bmpH, offsetX, offsetY) = CanvasHelper.GetBitmapRenderInfo(Scale, Offset, Bounds, Model);
         if (bmpW <= 0 || bmpH <= 0) return;
+
+        if (_pixelRenderer.IsAvailable)
+        {
+            var operation = _pixelRenderer.CreateOperation(
+                LayerManager.Layers,
+                RenderCache,
+                Model,
+                Bounds,
+                Scale,
+                Offset,
+                RenderScaling,
+                smooth: RenderOptions.GetBitmapInterpolationMode(this) != BitmapInterpolationMode.None,
+                HoverPixel,
+                GetHoverColor(),
+                Settings.EnableGrid,
+                ColorHelper.HexToColor(Settings.GridColor),
+                Settings.GridMaxSize);
+
+            if (operation is not null)
+            {
+                context.Custom(operation);
+                return;
+            }
+        }
 
         foreach (var layer in LayerManager.Layers.Reverse())
         {

@@ -40,6 +40,7 @@ public partial class LayerPanel : UserControl, ILayerPanelContext
 
     public LayerCmdList LayerCommands { get; private set; } = null!;
     private LayerDnDManager DndManager { get; set; } = null!;
+    private IDisposable? _transformSubscription;
 
     private void AddClick(object? sender, RoutedEventArgs e) => LayerCommands?.AddCmd.Execute(LayerManager);
     public void DeleteClick(object? sender, RoutedEventArgs e) => LayerCommands?.DeleteCmd.Execute(LayerManager);
@@ -69,16 +70,6 @@ public partial class LayerPanel : UserControl, ILayerPanelContext
         DataContext = _vm;
         InitializeComponent();
 
-        if (Services.Navigation.GetViewModel() is not EditorVM editorVM) return;
-        editorVM.WhenAnyValue(e => e.IsTransforming).Subscribe(isTransforming =>
-        {
-            for (var i = 0; i < LayerListBox.ItemCount; i++)
-            {
-                if (LayerListBox.ContainerFromIndex(i) is ListBoxItem item)
-                    item.Classes.Set("disabled", isTransforming);
-            }
-        });
-
         LayerListBox.AddHandler(PointerPressedEvent, OnItemPointerPressed, RoutingStrategies.Tunnel);
         LayerListBox.AddHandler(PointerMovedEvent, OnItemPointerMoved, RoutingStrategies.Tunnel);
         LayerListBox.AddHandler(PointerReleasedEvent, OnItemPointerReleased, RoutingStrategies.Tunnel);
@@ -88,6 +79,24 @@ public partial class LayerPanel : UserControl, ILayerPanelContext
         {
             _vm?.SetLayerManager(LayerManager);
             DndManager?.LayerManager = LayerManager;
+            SubscribeTransformState();
+        });
+    }
+
+    private void SubscribeTransformState()
+    {
+        _transformSubscription?.Dispose();
+        _transformSubscription = null;
+
+        if (Services.Navigation.GetViewModel() is not EditorVM editorVM) return;
+
+        _transformSubscription = editorVM.WhenAnyValue(e => e.IsTransforming).Subscribe(isTransforming =>
+        {
+            for (var i = 0; i < LayerListBox.ItemCount; i++)
+            {
+                if (LayerListBox.ContainerFromIndex(i) is ListBoxItem item)
+                    item.Classes.Set("disabled", isTransforming);
+            }
         });
     }
 

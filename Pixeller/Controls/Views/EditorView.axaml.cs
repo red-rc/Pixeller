@@ -26,6 +26,7 @@ public partial class EditorView : UserControl
     private HotkeysService? _hotkeysService;
 
     private IDisposable? _modelSubscription;
+    private EditorVM? _subscribedVM;
 
     private EditorVM? ViewModel => DataContext as EditorVM;
 
@@ -94,15 +95,13 @@ public partial class EditorView : UserControl
         AddHandler(KeyDownEvent, OnHotkeys, RoutingStrategies.Tunnel);
 
         DataContextChanged += OnDataContextChanged;
-
-        if (Services.Navigation.GetViewModel() is not EditorVM editorVM) return;
-        editorVM.LayersPasted += OnLayersPasted;
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
 
+        AttachViewModel();
         _layoutManager.InitializeRects();
         _layoutManager.LoadLayout();
 
@@ -163,6 +162,19 @@ public partial class EditorView : UserControl
         vm.ConfirmPanelVisible = true;
     }
 
+    private void AttachViewModel()
+    {
+        var vm = ViewModel;
+        if (ReferenceEquals(_subscribedVM, vm)) return;
+
+        _subscribedVM?.LayersPasted -= OnLayersPasted;
+
+        _subscribedVM = vm;
+        _addedLayers.Clear();
+
+        vm?.LayersPasted += OnLayersPasted;
+    }
+
     private async void OnHotkeys(object? sender, KeyEventArgs e)
     {
         if (e.Key is Key.LeftCtrl) return;
@@ -182,6 +194,7 @@ public partial class EditorView : UserControl
     private void OnDataContextChanged(object? sender, EventArgs e)
     {
         _modelSubscription?.Dispose();
+        AttachViewModel();
 
         if (ViewModel is not null)
         {
@@ -190,7 +203,7 @@ public partial class EditorView : UserControl
 
             _hotkeysService = null;
 
-            ViewModel.AdjustCanvas(CanvasPanel.Bounds.Width, CanvasPanel.Bounds.Height);
+            ViewModel.AdjustCanvas(CanvasPanel.Bounds.Width, CanvasPanel.Bounds.Height, resetView: true);
 
             _modelSubscription = Observable.Switch(ViewModel.WhenAnyValue(x => x.Model)
                 .Select(model => model.WhenAnyValue(m => m.Width, m => m.Height)))

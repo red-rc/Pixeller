@@ -68,15 +68,8 @@ public class Checkerboard : Control
     public double Scale
     {
         get => GetValue(ScaleProperty);
-        set
-        {
-            _prevScale = Scale;
-            SetValue(ScaleProperty, value);
-        }
+        set => SetValue(ScaleProperty, value);
     }
-
-    private double _prevScale;
-    private CheckerboardScale _prevCheckerboardScale;
 
     public static readonly StyledProperty<int> MaxScaleProperty =
         AvaloniaProperty.Register<Canvas, int>(nameof(MaxScale));
@@ -87,7 +80,6 @@ public class Checkerboard : Control
         set => SetValue(MaxScaleProperty, value);
     }
 
-    private bool _scaleWithCanvas = Settings.ScaleCheckerboardWithCanvas;
     private DrawingBrush? _checkerboardBrush;
     private readonly BoxShadows _shadow = Application.Current?.Resources["CardShadow"] as BoxShadows? ?? default;
 
@@ -100,49 +92,24 @@ public class Checkerboard : Control
         Observable.Switch(this.WhenAnyValue(x => x.Model)
             .Where(model => model is not null)
             .Select(model => model.WhenAnyValue(m => m.Width, m => m.Height, m => m.Data)))
-            .Subscribe(_ => OnModelChanged());
+            .Subscribe(_ => InvalidateVisual());
 
-        this.GetObservable(OffsetProperty).Subscribe(_ => InvalidateVisual());
-        this.GetObservable(ScaleProperty).Subscribe(_ => InvalidateVisual());
+        this.GetObservable(OffsetProperty).Subscribe(_ => UpdateCheckerboardBrush());
+        this.GetObservable(ScaleProperty).Subscribe(_ => UpdateCheckerboardBrush());
         this.GetObservable(DataWidthProperty).Subscribe(_ => InvalidateVisual());
         this.GetObservable(DataHeightProperty).Subscribe(_ => InvalidateVisual());
     }
 
-    private void OnModelChanged() => InvalidateVisual();
-
-    private void DrawCheckerBoard(DrawingContext context, double offsetX, double offsetY, double bmpW, double bmpH)
+    private void UpdateCheckerboardBrush()
     {
         _checkerboardBrush ??= CreateBaseBrush();
 
-        if (_prevScale != Scale
-            || Settings.ScaleCheckerboardWithCanvas != _scaleWithCanvas
-            || Settings.CheckerboardScale != _prevCheckerboardScale)
-        {
-            var tileSize = Settings.ScaleCheckerboardWithCanvas
-                ? Scale * (int)Settings.CheckerboardScale * 2
-                : MaxScale / 4;
+        var tileSize = Settings.ScaleCheckerboardWithCanvas
+            ? Scale * (int)Settings.CheckerboardScale * 2
+            : MaxScale / 4;
 
-            while (Settings.ScaleCheckerboardWithCanvas && tileSize < 32)
-                tileSize *= 2;
-
-            _checkerboardBrush.DestinationRect = new RelativeRect(0, 0, tileSize, tileSize, RelativeUnit.Absolute);
-
-            _prevScale = Scale;
-            _scaleWithCanvas = Settings.ScaleCheckerboardWithCanvas;
-            _prevCheckerboardScale = Settings.CheckerboardScale;
-        }
-
-        _checkerboardBrush.Transform = new TranslateTransform(offsetX, offsetY);
-
-        context.FillRectangle(_checkerboardBrush, new Rect(offsetX, offsetY, bmpW, bmpH));
-    }
-
-    private void DrawFixedCheckerBoard(DrawingContext context, double tileSize, Rect rect)
-    {
-        _checkerboardBrush ??= CreateBaseBrush();
         _checkerboardBrush.DestinationRect = new RelativeRect(0, 0, tileSize, tileSize, RelativeUnit.Absolute);
-
-        context.FillRectangle(_checkerboardBrush, rect);
+        InvalidateVisual();
     }
 
     private static DrawingBrush CreateBaseBrush()
@@ -160,8 +127,20 @@ public class Checkerboard : Control
         };
     }
 
+    private void DrawShadow(DrawingContext context, Rect rect)
+    {
+        const double shadowReach = 16;
+
+        var visible = rect.Intersect(new Rect(Bounds.Size).Inflate(shadowReach));
+        if (visible.Width <= 0 || visible.Height <= 0) return;
+
+        context.DrawRectangle(null, null, visible, 0, 0, _shadow);
+    }
+
     public override void Render(DrawingContext context)
     {
+        _checkerboardBrush ??= CreateBaseBrush();
+
         if (FixedTileSize is double fixedSize)
         {
             if (Bounds.Width != Bounds.Height)
@@ -169,23 +148,25 @@ public class Checkerboard : Control
 
             var rect = PreviewHelper.GetAspectRect(Bounds.Width, DataWidth, DataHeight);
 
-            context.DrawRectangle(null, null, rect, 0, 0, _shadow);
-            DrawFixedCheckerBoard(context, fixedSize, rect);
-        }
+            DrawShadow(context, rect);
 
+            _checkerboardBrush.DestinationRect = new RelativeRect(0, 0, fixedSize, fixedSize, RelativeUnit.Absolute);
+            context.FillRectangle(_checkerboardBrush, rect);
+        }
         else
         {
             var (bmpW, bmpH, offsetX, offsetY) = CanvasHelper.GetBitmapRenderInfo(Scale, Offset, Bounds, Model);
             if (bmpW <= 0 || bmpH <= 0) return;
 
-            // Same rounding as TiledBitmap.DrawTiles, so edges match the canvas pixel-perfectly
             var left = Math.Round(offsetX);
             var top = Math.Round(offsetY);
-            var snappedW = Math.Round(offsetX + bmpW) - left;
-            var snappedH = Math.Round(offsetY + bmpH) - top;
+            var width = Math.Round(offsetX + bmpW) - left;
+            var height = Math.Round(offsetY + bmpH) - top;
 
-            context.DrawRectangle(null, null, new Rect(left, top, snappedW, snappedH), 0, 0, _shadow);
-            DrawCheckerBoard(context, left, top, snappedW, snappedH);
+            DrawShadow(context, new Rect(left, top, width, height));
+
+            _checkerboardBrush.Transform = new TranslateTransform(left, top);
+            context.FillRectangle(_checkerboardBrush, new Rect(left, top, width, height));
         }
     }
 }
