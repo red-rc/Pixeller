@@ -216,6 +216,10 @@ public class Canvas : Control, ICanvasContext
         if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed ||
             LayerManager.ActiveLayer is { IsVisible: false } or { IsLocked: true } || !CanEdit) return;
 
+        HoverPixel = Model is null
+            ? null
+            : PixelCanvasRenderer.GetPixelAt(this, e.GetPosition(this), RenderScaling);
+
         _currentTool.OnPointerPressed(this);
     }
 
@@ -223,11 +227,14 @@ public class Canvas : Control, ICanvasContext
     {
         base.OnPointerMoved(e);
 
-        HoverPixel = Model is null
+        var point = e.GetCurrentPoint(this);
+        var hover = Model is null
             ? null
             : PixelCanvasRenderer.GetPixelAt(this, e.GetPosition(this), RenderScaling);
 
-        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed
+        HoverPixel = Scale >= 1 || point.Properties.IsLeftButtonPressed ? hover : null;
+
+        if (!point.Properties.IsLeftButtonPressed
             || LayerManager.ActiveLayer is { IsVisible: false } or { IsLocked: true } || !CanEdit) return;
 
         _currentTool.OnPointerMoved(this);
@@ -315,9 +322,9 @@ public class Canvas : Control, ICanvasContext
                 Scale,
                 Offset,
                 RenderScaling,
-                smooth: RenderOptions.GetBitmapInterpolationMode(this) != BitmapInterpolationMode.None,
+                interpolation: RenderOptions.GetBitmapInterpolationMode(this),
                 HoverPixel,
-                GetHoverColor(),
+                Scale >= 1 ? GetHoverColor() : null,
                 Settings.EnableGrid,
                 ColorHelper.HexToColor(Settings.GridColor),
                 Settings.GridMaxSize);

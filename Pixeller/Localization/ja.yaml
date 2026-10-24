@@ -125,10 +125,10 @@ localPairs:
   Lock: ロック
   Unlock: ロック解除
   InterpolationMode: 補間モード
-  InterpolationNone: なし
-  InterpolationLow: 低品質
-  InterpolationMedium: 中品質
-  InterpolationHigh: 高品質
+  InterpolationNone: ニアレストネイバー
+  InterpolationLow: リニア
+  InterpolationMedium: リニア + ミップマップ
+  InterpolationHigh: キュービック
   InterpolateOnlyWhen: ダウンサイジング時のみ補間
   PreviewSquareError: プレビューコントロールは正方形である必要があります。
   ApplicationCurrentNull: Application.Currentがnullです。Avaloniaが初期化されていることを確認してください。

@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using Avalonia.Rendering.SceneGraph;
 using Avalonia.Skia;
 using SkiaSharp;
@@ -20,14 +21,16 @@ internal sealed class PixelCanvasLayer
 
 /// <summary>
 /// Draws all image layers, the grid and the hover highlight in one Skia command
-/// stream. The image is sampled by <c>PixelCanvasShader.sksl</c>; the overlay
-/// uses the exact same snapped device-pixel boundaries.
+/// stream. At 1x and above the image is sampled by <c>PixelCanvasShader.sksl</c>
+/// so cells share the overlay's snapped device-pixel boundaries. Below 1x the
+/// tiles use Skia's image sampler, which interpolates the whole layer without a
+/// runtime shader per tile.
 /// </summary>
 internal sealed class PixelCanvasDrawOperation(
     PixelCanvasLayout layout,
     IReadOnlyList<PixelCanvasLayer> layers,
     SKRuntimeEffect effect,
-    bool smooth,
+    BitmapInterpolationMode interpolation,
     PixelPoint? hoverPixel,
     Color? hoverColor,
     bool gridEnabled,
@@ -39,7 +42,7 @@ internal sealed class PixelCanvasDrawOperation(
     private readonly PixelCanvasLayout _layout = layout;
     private readonly IReadOnlyList<PixelCanvasLayer> _layers = layers;
     private readonly SKRuntimeEffect _effect = effect;
-    private readonly bool _smooth = smooth;
+    private readonly BitmapInterpolationMode _interpolation = interpolation;
     private readonly PixelPoint? _hoverPixel = hoverPixel;
     private readonly SKColor _hoverColor = hoverColor is Color color
         ? new SKColor(color.R, color.G, color.B, color.A)
@@ -107,6 +110,8 @@ internal sealed class PixelCanvasDrawOperation(
         var viewTop = 0.0;
         var viewRight = layout.Viewport.Width;
         var viewBottom = layout.Viewport.Height;
+        var downscale = layout.Scale < 1;
+        var sampling = GetSampling(_interpolation, layout.Scale > 1);
 
         foreach (var layer in _layers)
         {
@@ -129,6 +134,14 @@ internal sealed class PixelCanvasDrawOperation(
             var alpha = (byte)Math.Clamp((int)MathF.Round(layer.Opacity * 255f), 0, 255);
             if (alpha == 0)
                 continue;
+
+            using var downscalePaint = downscale
+                ? new SKPaint
+                {
+                    Color = new SKColor(255, 255, 255, alpha),
+                    IsAntialias = false,
+                }
+                : null;
 
             for (var tileY = tileY0; tileY <= tileY1; tileY++)
             {
@@ -154,7 +167,7 @@ internal sealed class PixelCanvasDrawOperation(
                     if (imageW <= 0 || imageH <= 0)
                         continue;
 
-                    var continuous = _smooth || layout.Scale < 1;
+                    var continuous = _interpolation != BitmapInterpolationMode.None;
                     var left = continuous
                         ? layout.SrcToDipX(srcX0)
                         : layout.CellToDipX(srcX0);
@@ -171,10 +184,33 @@ internal sealed class PixelCanvasDrawOperation(
                     if (right <= viewLeft || bottom <= viewTop || left >= viewRight || top >= viewBottom)
                         continue;
 
+                    if (downscalePaint is not null)
+                    {
+                        // Draw the tile with its one-pixel border so the linear
+                        // sampler can read across the tile seam. The clip keeps
+                        // adjacent tiles from painting over each other.
+                        var outer = new SKRect(
+                            (float)layout.SrcToDipX(imageLeft),
+                            (float)layout.SrcToDipY(imageTop),
+                            (float)layout.SrcToDipX(imageRight),
+                            (float)layout.SrcToDipY(imageBottom));
+                        var inner = new SKRect(
+                            (float)left,
+                            (float)top,
+                            (float)right,
+                            (float)bottom);
+
+                        canvas.Save();
+                        canvas.ClipRect(inner);
+                        canvas.DrawImage(image, outer, sampling, downscalePaint);
+                        canvas.Restore();
+                        continue;
+                    }
+
                     using var texture = image.ToShader(
                         SKShaderTileMode.Clamp,
                         SKShaderTileMode.Clamp,
-                        new SKSamplingOptions(_smooth ? SKFilterMode.Linear : SKFilterMode.Nearest));
+                        sampling);
 
                     using var uniforms = new SKRuntimeEffectUniforms(_effect)
                     {
@@ -202,6 +238,21 @@ internal sealed class PixelCanvasDrawOperation(
             }
         }
     }
+
+    private static SKSamplingOptions GetSampling(BitmapInterpolationMode interpolation, bool isUpscaling) =>
+        interpolation switch
+        {
+            BitmapInterpolationMode.None =>
+                new SKSamplingOptions(SKFilterMode.Nearest, SKMipmapMode.None),
+            BitmapInterpolationMode.LowQuality =>
+                new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.None),
+            BitmapInterpolationMode.MediumQuality =>
+                new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear),
+            BitmapInterpolationMode.HighQuality => isUpscaling
+                ? new SKSamplingOptions(SKCubicResampler.Mitchell)
+                : new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear),
+            _ => new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.None),
+        };
 
     private void DrawHover(SKCanvas canvas, PixelCanvasLayout layout)
     {

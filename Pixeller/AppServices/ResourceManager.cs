@@ -13,7 +13,7 @@ namespace Pixeller.AppServices;
 
 public static class ResourceManager
 {
-    public const string AppVersion = "0.1.23";
+    public const string AppVersion = "0.1.24";
     public const string SettingsPath = "settings.json";
     public const string ThemesPath = "Styles/themes.json";
 

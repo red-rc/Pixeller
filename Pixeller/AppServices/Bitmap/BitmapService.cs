@@ -3,7 +3,6 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Pixeller.Models.Canvas;
-using SkiaSharp;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -581,25 +580,5 @@ public static class BitmapService
 
         newData = QuantizeToPalette(data, width, newPalette);
         return (newData, newPalette);
-    }
-
-    public static unsafe void CopyRows(byte[] data, int strideW, SKBitmap bitmap, PixelRect bitmapBounds, PixelRect copyRect)
-    {
-        var dst = bitmap.GetPixelSpan();
-        var bytes = copyRect.Width * 4;
-
-        fixed (byte* src = data)
-        {
-            for (var y = copyRect.Y; y < copyRect.Bottom; y++)
-            {
-                var srcOffset = ((long)y * strideW + copyRect.X) * 4;
-                var dstOffset = (long)(y - bitmapBounds.Y) * bitmap.RowBytes + (copyRect.X - bitmapBounds.X) * 4L;
-
-                if (srcOffset < 0 || srcOffset + bytes > data.Length || dstOffset < 0 || dstOffset + bytes > dst.Length)
-                    continue;
-
-                Buffer.MemoryCopy(src + srcOffset, (byte*)bitmap.GetPixels() + dstOffset, bytes, bytes);
-            }
-        }
     }
 }

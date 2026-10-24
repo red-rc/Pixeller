@@ -55,18 +55,7 @@
             <TextBlock HorizontalAlignment="Center" Text="{DynamicResource ColorMode}" />
             <ComboBox
                 ItemsSource="{Binding ColorModeNames}"
-                SelectedItem="{Binding ColorModeName, Mode=TwoWay}">
-                <ComboBox.ItemTemplate>
-                    <DataTemplate x:DataType="x:String">
-                        <TextBlock Text="{Binding}" TextWrapping="Wrap" />
-                    </DataTemplate>
-                </ComboBox.ItemTemplate>
-                <ComboBox.SelectionBoxItemTemplate>
-                    <DataTemplate x:DataType="x:String">
-                        <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" />
-                    </DataTemplate>
-                </ComboBox.SelectionBoxItemTemplate>
-            </ComboBox>
+                SelectedItem="{Binding ColorModeName, Mode=TwoWay}" />
         </StackPanel>
         <StackPanel>
             <Grid Width="120">

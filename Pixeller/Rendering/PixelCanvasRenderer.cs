@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using Pixeller.AppServices.Canvas;
 using Pixeller.Models.Canvas;
 using SkiaSharp;
@@ -34,7 +35,7 @@ internal sealed class PixelCanvasRenderer : IDisposable
         double scale,
         Vector2 offset,
         double renderScaling,
-        bool smooth,
+        BitmapInterpolationMode interpolation,
         PixelPoint? hoverPixel,
         Color? hoverColor,
         bool gridEnabled,
@@ -66,7 +67,7 @@ internal sealed class PixelCanvasRenderer : IDisposable
             {
                 cache = new SkiaLayerCache();
                 _caches[layer] = cache;
-                cache.Ensure(layer, forceFull: true);
+                cache.Ensure(layer);
 
                 if (renderCache.TryGetValue(layer, out var initialState))
                 {
@@ -119,7 +120,7 @@ internal sealed class PixelCanvasRenderer : IDisposable
             layout,
             snapshots,
             _effect,
-            smooth,
+            interpolation,
             hoverPixel,
             hoverColor,
             gridEnabled,

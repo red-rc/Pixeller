@@ -125,10 +125,10 @@ localPairs:
   Lock: Заблокувати
   Unlock: Розблокувати
   InterpolationMode: Режим інтерполяції
-  InterpolationNone: Немає
-  InterpolationLow: Низька якість
-  InterpolationMedium: Середня якість
-  InterpolationHigh: Висока якість
+  InterpolationNone: Найближчий сусід
+  InterpolationLow: Лінійна
+  InterpolationMedium: Лінійна + міпмап
+  InterpolationHigh: Кубічна
   InterpolateOnlyWhen: Інтерполювати лише при зменшенні масштабу
   PreviewSquareError: Елемент попереднього перегляду має бути квадратним.
   ApplicationCurrentNull: Application.Current є null. Переконайтеся, що Avalonia ініціалізовано.

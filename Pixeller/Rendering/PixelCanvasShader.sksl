@@ -40,7 +40,7 @@ half4 main(float2 coord)
 
     if (uSnapCells < 0.5)
     {
-        // Continuous path: used for downscaling and smooth interpolation. The
+        // Continuous path: used when smooth interpolation is enabled. The
         // destination rectangles are continuous as well, so adjacent tiles
         // share their boundary exactly. The one-pixel border in each texture
         // gives the linear sampler neighbour pixels on both sides of the seam.

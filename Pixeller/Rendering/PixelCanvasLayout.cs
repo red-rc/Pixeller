@@ -77,7 +77,7 @@ internal readonly struct PixelCanvasLayout(Size viewport, int modelW, int modelH
         {
             // Below 1x cell edges are closer than one DIP and snapping them
             // would make several cells share a boundary. Hit-testing stays
-            // continuous; the image shader uses the same continuous layout.
+            // continuous; the image is drawn with the same continuous layout.
             var imageLeft = OriginX;
             var imageTop = OriginY;
             var imageRight = OriginX + ImageW;
