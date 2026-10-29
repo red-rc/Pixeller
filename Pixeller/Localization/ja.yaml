@@ -126,8 +126,7 @@ localPairs:
   Unlock: ロック解除
   InterpolationMode: 補間モード
   InterpolationNone: ニアレストネイバー
-  InterpolationLow: リニア
-  InterpolationMedium: リニア + ミップマップ
+  InterpolationMedium: リニア
   InterpolationHigh: キュービック
   InterpolateOnlyWhen: ダウンサイジング時のみ補間
   PreviewSquareError: プレビューコントロールは正方形である必要があります。

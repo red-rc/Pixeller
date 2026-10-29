@@ -113,7 +113,9 @@ public sealed partial class SettingsManager : ReactiveObject, ISettingsManager
             EnableGrid = loaded.EnableGrid;
             ScaleCheckerboardWithCanvas = loaded.ScaleCheckerboardWithCanvas;
             CheckerboardScale = loaded.CheckerboardScale;
-            InterpolationMode = loaded.InterpolationMode;
+            InterpolationMode = loaded.InterpolationMode == BitmapInterpolationMode.LowQuality
+                ? BitmapInterpolationMode.MediumQuality
+                : loaded.InterpolationMode;
             InterpolateOnlyWhenScalingDown = loaded.InterpolateOnlyWhenScalingDown;
             EnableAutosave = loaded.EnableAutosave;
             AutosaveFrequency = loaded.AutosaveFrequency;

@@ -126,8 +126,7 @@ localPairs:
   Unlock: Unlock
   InterpolationMode: Interpolation mode
   InterpolationNone: Nearest neighbor
-  InterpolationLow: Linear
-  InterpolationMedium: Linear + mipmap
+  InterpolationMedium: Linear
   InterpolationHigh: Cubic
   InterpolateOnlyWhen: Interpolate only when scaling down
   PreviewSquareError: Preview control must be square.

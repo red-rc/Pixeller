@@ -9,12 +9,28 @@ using Pixeller.AppServices.Canvas;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
 
 namespace Pixeller.AppServices.EditorUI;
 
 public class ClipboardImageService
 {
+    public static async Task<string?> GetLayerToken(IClipboard? clipboard)
+    {
+        if (clipboard is null) return null;
+
+        using var data = await clipboard.TryGetDataAsync();
+        if (data is null) return null;
+
+        var item = data.Items.FirstOrDefault(i => i.Formats.Contains(LayerClipboardSerializer.TokenFormat));
+        if (item is null) return null;
+
+        return await item.TryGetRawAsync(LayerClipboardSerializer.TokenFormat) is byte[] bytes
+            ? Encoding.UTF8.GetString(bytes)
+            : null;
+    }
+
     public static async Task<PixelModel?> GetModel(IClipboard? clipboard)
     {
         if (clipboard is null) return null;

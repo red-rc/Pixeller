@@ -22,4 +22,5 @@ desktop.ini
 
 # OpenCode local agents, skills & config
 .opencode/
+.qoder/
 AGENTS.md

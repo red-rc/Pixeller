@@ -42,8 +42,8 @@ half4 main(float2 coord)
     {
         // Continuous path: used when smooth interpolation is enabled. The
         // destination rectangles are continuous as well, so adjacent tiles
-        // share their boundary exactly. The one-pixel border in each texture
-        // gives the linear sampler neighbour pixels on both sides of the seam.
+        // share their boundary exactly. The texture border gives the sampler
+        // neighbour pixels on both sides of the seam.
         float2 src = (device - uOffset) / uScale;
         float2 local = src - uTileOrigin;
         if (local.x < 0.0 || local.y < 0.0 ||

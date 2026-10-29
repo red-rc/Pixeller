@@ -98,7 +98,6 @@ public partial class SettingsDialogVM : ReactiveObject
         => new Dictionary<BitmapInterpolationMode, string>()
     {
         { BitmapInterpolationMode.None, LocalizationService.Get("InterpolationNone") },
-        { BitmapInterpolationMode.LowQuality, LocalizationService.Get("InterpolationLow") },
         { BitmapInterpolationMode.MediumQuality, LocalizationService.Get("InterpolationMedium") },
         { BitmapInterpolationMode.HighQuality, LocalizationService.Get("InterpolationHigh") }
     };

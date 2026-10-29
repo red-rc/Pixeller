@@ -10,6 +10,8 @@ public static class LayerClipboardSerializer
 {
     public static readonly DataFormat<byte[]> FormatId = DataFormat.CreateBytesApplicationFormat("x-pixeller-layers");
 
+    public static readonly DataFormat<byte[]> TokenFormat = DataFormat.CreateBytesApplicationFormat("x-pixeller-layers-token");
+
     public static byte[] Serialize(List<LayerModel> layers)
     {
         var capacity = 4;

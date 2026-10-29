@@ -89,6 +89,9 @@ public partial class LayerItem: ReactiveObject, IDisposable
 
     private const int ThumbSize = 36;
 
+    public double ThumbWidth => Math.Max(1, Math.Round(ThumbSize * Layer.Width / (double)Math.Max(1, Math.Max(Layer.Width, Layer.Height))));
+    public double ThumbHeight => Math.Max(1, Math.Round(ThumbSize * Layer.Height / (double)Math.Max(1, Math.Max(Layer.Width, Layer.Height))));
+
     public LayerItem(LayerModel layer)
     {
         Layer = layer;
@@ -101,6 +104,12 @@ public partial class LayerItem: ReactiveObject, IDisposable
 
         HideShowTag = GetHideShowTag();
         LockUnlockTag = GetLockUnlockTag();
+
+        Layer.WhenAnyValueUnsafe(x => x.Width, x => x.Height).Subscribe(_ =>
+        {
+            this.RaisePropertyChanged(nameof(ThumbWidth));
+            this.RaisePropertyChanged(nameof(ThumbHeight));
+        });
 
         Observable.Merge(
             Layer.WhenAnyValueUnsafe(x => x.ThumbDirtyRect).Where(rect => rect is not null).Select(_ => Unit.Default),

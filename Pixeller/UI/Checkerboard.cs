@@ -87,14 +87,17 @@ public class Checkerboard : Control
     {
         RenderOptions.SetBitmapInterpolationMode(this, BitmapInterpolationMode.None);
 
-        Settings.WhenAnyValue(x => x.ScaleCheckerboardWithCanvas, x => x.CheckerboardScale).Subscribe(_ => InvalidateVisual());
+        Settings.WhenAnyValue(x => x.ScaleCheckerboardWithCanvas, x => x.CheckerboardScale).Subscribe(_ => UpdateCheckerboardBrush());
 
         Observable.Switch(this.WhenAnyValue(x => x.Model)
             .Where(model => model is not null)
             .Select(model => model.WhenAnyValue(m => m.Width, m => m.Height, m => m.Data)))
             .Subscribe(_ => InvalidateVisual());
 
-        this.GetObservable(OffsetProperty).Subscribe(_ => UpdateCheckerboardBrush());
+        // The offset only moves the already-tiled pattern, so it must never
+        // touch the brush: assigning a new transform to a shared DrawingBrush
+        // on every frame invalidates the visual in a loop.
+        this.GetObservable(OffsetProperty).Subscribe(_ => InvalidateVisual());
         this.GetObservable(ScaleProperty).Subscribe(_ => UpdateCheckerboardBrush());
         this.GetObservable(DataWidthProperty).Subscribe(_ => InvalidateVisual());
         this.GetObservable(DataHeightProperty).Subscribe(_ => InvalidateVisual());
@@ -108,8 +111,17 @@ public class Checkerboard : Control
             ? Scale * (int)Settings.CheckerboardScale * 2
             : MaxScale / 4;
 
-        _checkerboardBrush.DestinationRect = new RelativeRect(0, 0, tileSize, tileSize, RelativeUnit.Absolute);
+        SetTileSize(tileSize);
         InvalidateVisual();
+    }
+
+    private void SetTileSize(double tileSize)
+    {
+        _checkerboardBrush ??= CreateBaseBrush();
+
+        var destination = new RelativeRect(0, 0, tileSize, tileSize, RelativeUnit.Absolute);
+        if (!_checkerboardBrush.DestinationRect.Equals(destination))
+            _checkerboardBrush.DestinationRect = destination;
     }
 
     private static DrawingBrush CreateBaseBrush()
@@ -129,6 +141,11 @@ public class Checkerboard : Control
 
     private void DrawShadow(DrawingContext context, Rect rect)
     {
+        // Tiny previews (layer thumbs) do not need a blurred shadow, and it is
+        // re-rasterized with the window on every canvas frame.
+        if (Bounds.Width < 64 || Bounds.Height < 64)
+            return;
+
         const double shadowReach = 16;
 
         var visible = rect.Intersect(new Rect(Bounds.Size).Inflate(shadowReach));
@@ -150,7 +167,7 @@ public class Checkerboard : Control
 
             DrawShadow(context, rect);
 
-            _checkerboardBrush.DestinationRect = new RelativeRect(0, 0, fixedSize, fixedSize, RelativeUnit.Absolute);
+            SetTileSize(fixedSize);
             context.FillRectangle(_checkerboardBrush, rect);
         }
         else
@@ -165,8 +182,10 @@ public class Checkerboard : Control
 
             DrawShadow(context, new Rect(left, top, width, height));
 
-            _checkerboardBrush.Transform = new TranslateTransform(left, top);
-            context.FillRectangle(_checkerboardBrush, new Rect(left, top, width, height));
+            // Translate the drawing instead of the shared brush. Reassigning the
+            // brush transform from Render invalidates the control every frame.
+            using (context.PushTransform(Matrix.CreateTranslation(left, top)))
+                context.FillRectangle(_checkerboardBrush, new Rect(0, 0, width, height));
         }
     }
 }

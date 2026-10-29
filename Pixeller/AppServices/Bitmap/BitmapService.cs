@@ -128,43 +128,140 @@ public static class BitmapService
     public static byte[] GetCompositePixelData(ObservableCollection<LayerModel> layers, int width, int height)
     {
         var result = new byte[width * height * 4];
+        if (width <= 0 || height <= 0)
+            return result;
 
-        foreach (var layer in layers.Reverse())
+        // Snapshot the visible stack, topmost layer first. The order matters:
+        // a source pixel that is fully opaque hides every layer below it.
+        var stack = new List<CompositeLayer>(layers.Count);
+        foreach (var layer in layers)
         {
-            if (!layer.IsVisible) continue;
+            if (!layer.IsVisible || layer.Opacity <= 0f)
+                continue;
 
-            var src = layer.Data;
+            var opacity = (byte)Math.Clamp((int)MathF.Round(layer.Opacity * 255f), 0, 255);
+            stack.Add(new CompositeLayer(layer.Data, layer.Width, layer.Height, opacity));
+        }
 
+        if (stack.Count == 0)
+            return result;
+
+        var src = stack.ToArray();
+
+        if (width * height < 16384)
+        {
             for (var y = 0; y < height; y++)
-            {
-                if (y >= layer.Height) continue;
-
-                var dstRow = y * width * 4;
-                var srcRow = y * layer.Width * 4;
-
-                for (var x = 0; x < width; x++)
-                {
-                    if (x >= layer.Width) continue;
-
-                    var srcIdx = srcRow + x * 4;
-                    var dstIdx = dstRow + x * 4;
-
-                    var srcA = src[srcIdx + 3] / 255f * layer.Opacity;
-                    var dstA = result[dstIdx + 3] / 255f;
-
-                    var outA = srcA + dstA * (1f - srcA);
-                    if (outA <= 0f) continue;
-
-                    result[dstIdx + 0] = (byte)((src[srcIdx + 0] * srcA + result[dstIdx + 0] * dstA * (1f - srcA)) / outA);
-                    result[dstIdx + 1] = (byte)((src[srcIdx + 1] * srcA + result[dstIdx + 1] * dstA * (1f - srcA)) / outA);
-                    result[dstIdx + 2] = (byte)((src[srcIdx + 2] * srcA + result[dstIdx + 2] * dstA * (1f - srcA)) / outA);
-                    result[dstIdx + 3] = (byte)(outA * 255f);
-                }
-            }
+                CompositeRow(src, result, width, y);
+        }
+        else
+        {
+            Parallel.For(0, height, y => CompositeRow(src, result, width, y));
         }
 
         return result;
     }
+
+    /// <summary>
+    /// Composites one row in premultiplied integer form. Colours stay
+    /// premultiplied while the layers accumulate, so a row pays for exactly one
+    /// unpremultiply per pixel instead of three divisions per layer.
+    /// </summary>
+    private static void CompositeRow(CompositeLayer[] stack, byte[] dst, int dstW, int y)
+    {
+        var count = stack.Length;
+        Span<int> rowStart = stackalloc int[count];
+        Span<int> maxX = stackalloc int[count];
+
+        for (var i = 0; i < count; i++)
+        {
+            ref var layer = ref stack[i];
+            if (y >= layer.Height || layer.Width <= 0)
+            {
+                rowStart[i] = 0;
+                maxX[i] = 0;
+                continue;
+            }
+
+            rowStart[i] = y * layer.Width * 4;
+            maxX[i] = Math.Min(dstW, layer.Width);
+        }
+
+        var dstRow = y * dstW * 4;
+
+        for (var x = 0; x < dstW; x++)
+        {
+            var accB = 0;
+            var accG = 0;
+            var accR = 0;
+            var accA = 0;
+
+            for (var i = 0; i < count; i++)
+            {
+                if (accA >= 255)
+                    break;
+
+                if (x >= maxX[i])
+                    continue;
+
+                ref var layer = ref stack[i];
+                var src = layer.Data;
+                var srcIdx = rowStart[i] + x * 4;
+                var srcA = (src[srcIdx + 3] * layer.Opacity + 127) / 255;
+                if (srcA <= 0)
+                    continue;
+
+                if (accA == 0)
+                {
+                    accB = src[srcIdx] * srcA;
+                    accG = src[srcIdx + 1] * srcA;
+                    accR = src[srcIdx + 2] * srcA;
+                    accA = srcA;
+                    continue;
+                }
+
+                // The layer below goes under what is already accumulated:
+                // acc = acc over src, so only the uncovered remainder of src shows.
+                // Folding the alpha weight into one factor keeps the colour
+                // contribution division-free.
+                var scaled = (255 - accA) * srcA;
+                var weight = Div255(scaled + 127);
+                accB += src[srcIdx] * weight;
+                accG += src[srcIdx + 1] * weight;
+                accR += src[srcIdx + 2] * weight;
+                accA += weight;
+            }
+
+            var dstIdx = dstRow + x * 4;
+
+            if (accA == 0)
+            {
+                dst[dstIdx] = 0;
+                dst[dstIdx + 1] = 0;
+                dst[dstIdx + 2] = 0;
+                dst[dstIdx + 3] = 0;
+                continue;
+            }
+
+            if (accA == 255)
+            {
+                dst[dstIdx] = (byte)Div255(accB);
+                dst[dstIdx + 1] = (byte)Div255(accG);
+                dst[dstIdx + 2] = (byte)Div255(accR);
+                dst[dstIdx + 3] = 255;
+                continue;
+            }
+
+            dst[dstIdx] = (byte)Math.Min(255, accB / accA);
+            dst[dstIdx + 1] = (byte)Math.Min(255, accG / accA);
+            dst[dstIdx + 2] = (byte)Math.Min(255, accR / accA);
+            dst[dstIdx + 3] = (byte)accA;
+        }
+    }
+
+    /// <summary>Exact <c>value / 255</c> for <c>0 &lt;= value &lt;= 255 * 255</c>.</summary>
+    private static int Div255(int value) => (value + 1 + (value >> 8)) >> 8;
+
+    private readonly record struct CompositeLayer(byte[] Data, int Width, int Height, byte Opacity);
 
     public static unsafe PixelRect? FillSimilarPixels(byte[] data, int width, PixelPoint startPixel, Color dstColor)
     {

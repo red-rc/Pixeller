@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.Threading;
 using DynamicData;
 using DynamicData.Binding;
 using Pixeller.AppServices;
@@ -114,6 +115,7 @@ public class Canvas : Control, ICanvasContext
     private CompositeDisposable? _layersSubscription;
 
     private readonly PixelCanvasRenderer _pixelRenderer = new();
+    private DispatcherTimer? _levelRefreshTimer;
     private double RenderScaling => TopLevel.GetTopLevel(this)?.RenderScaling ?? 1.0;
 
     private static double Snap(double value) => Math.Round(value);
@@ -332,6 +334,7 @@ public class Canvas : Control, ICanvasContext
             if (operation is not null)
             {
                 context.Custom(operation);
+                KeepRenderingWhileLevelsBuild();
                 return;
             }
         }
@@ -361,5 +364,30 @@ public class Canvas : Control, ICanvasContext
             DrawHoverPixel(context, offsetX, offsetY);
             DrawGrid(context, offsetX, offsetY, bmpW, bmpH);
         }
+    }
+
+    /// <summary>
+    /// A zoom defers building a new level until the scale settles, and a finished
+    /// build is only drawn on the next frame. This timer keeps producing those
+    /// frames so the sharper level appears without any further user input.
+    /// </summary>
+    private void KeepRenderingWhileLevelsBuild()
+    {
+        if (_levelRefreshTimer is not null || !_pixelRenderer.HasPendingWork)
+            return;
+
+        _levelRefreshTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
+        _levelRefreshTimer.Tick += (_, _) =>
+        {
+            if (_pixelRenderer.HasPendingWork)
+            {
+                InvalidateVisual();
+                return;
+            }
+
+            _levelRefreshTimer?.Stop();
+            _levelRefreshTimer = null;
+        };
+        _levelRefreshTimer.Start();
     }
 }

@@ -7,6 +7,7 @@ using Avalonia.VisualTree;
 using Pixeller.AppServices;
 using Pixeller.AppServices.EditorUI;
 using Pixeller.AppServices.ImageProcessing;
+using Pixeller.AppServices.Shell;
 using Pixeller.Helpers;
 using Pixeller.Models.Canvas;
 using Pixeller.ViewModels;
@@ -14,6 +15,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reactive.Linq;
+using System.Threading.Tasks;
 
 namespace Pixeller.Controls.Views;
 
@@ -132,18 +134,38 @@ public partial class EditorView : UserControl
     {
         if (DataContext is not EditorVM vm || vm.IsTransforming) return;
 
-        var files = ImageDropHandler.GetFiles(e);
+        var files = ImageDropHandler.GetFiles(e).ToList();
 
         vm.DragBgOpacity = 0;
         vm.DragImageVisible = false;
+        if (files.Count == 0) return;
 
-        foreach (var file in files)
+        vm.IsLoading = true;
+        Rendering.SkiaLayerCache.SuspendBuilds = true;
+
+        try
         {
-            var model = await vm.RunLoadAsync(ImageImportService.GetPixelModelFromFile(file));
-            if (model is null) continue;
+            var minVisible = Task.Delay(300);
+            var models = await Task.WhenAll(files.Select(f => ImageImportService.GetPixelModelFromFile(f)));
+            await minVisible;
 
             if (ViewModel is null) return;
-            LayerPasteHelper.InsertPasted(model, ViewModel.LayerManager, LayerPanelControl.ViewModel);
+
+            foreach (var model in models)
+            {
+                if (model is null)
+                {
+                    await ActionService.ShowError(LocalizationService.Get("ImageLoadingError"));
+                    continue;
+                }
+
+                LayerPasteHelper.InsertPasted(model, ViewModel.LayerManager, LayerPanelControl.ViewModel);
+            }
+        }
+        finally
+        {
+            Rendering.SkiaLayerCache.SuspendBuilds = false;
+            vm.IsLoading = false;
         }
     }
 

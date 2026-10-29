@@ -14,7 +14,6 @@ sealed class Program
     public static void Main(string[] args) => BuildAvaloniaApp()
         .StartWithClassicDesktopLifetime(args);
 
-    // Avalonia configuration, don't remove; also used by visual designer.
     public static AppBuilder BuildAvaloniaApp()
         => AppBuilder.Configure<App>()
             .UsePlatformDetect()
@@ -27,7 +26,7 @@ sealed class Program
             })
             .With(new SkiaOptions
             {
-                MaxGpuResourceSizeBytes = 1024 * 1024 * 1024 // Виділяємо 1 ГБ під GPU-кеш текстур
+                MaxGpuResourceSizeBytes = 4L * 1024 * 1024 * 1024
             })
             .UseReactiveUI(_ => { })
             .With(new CompositionOptions { UseSaveLayerRootClip = false })

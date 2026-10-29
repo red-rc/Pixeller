@@ -14,6 +14,9 @@ namespace Pixeller.AppServices;
 public static class ResourceManager
 {
     public const string AppVersion = "0.1.24";
+
+    /// <summary>Shows the on-canvas FPS counter. Hardcoded on purpose.</summary>
+    public const bool DeveloperMode = true;
     public const string SettingsPath = "settings.json";
     public const string ThemesPath = "Styles/themes.json";
 

@@ -126,8 +126,7 @@ localPairs:
   Unlock: Розблокувати
   InterpolationMode: Режим інтерполяції
   InterpolationNone: Найближчий сусід
-  InterpolationLow: Лінійна
-  InterpolationMedium: Лінійна + міпмап
+  InterpolationMedium: Лінійна
   InterpolationHigh: Кубічна
   InterpolateOnlyWhen: Інтерполювати лише при зменшенні масштабу
   PreviewSquareError: Елемент попереднього перегляду має бути квадратним.
