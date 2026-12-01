@@ -105,7 +105,7 @@ localPairs:
   ForEnum: '列挙型用'
   Pen: ペン
   ColorPicker: カラーピッカー
-  Fill: 塗りつぶし
+  PaintBucket: 塗りつぶし
   Eraser: 消しゴム
   Hand: ハンド
   Add: 追加

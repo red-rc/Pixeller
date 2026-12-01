@@ -4,8 +4,5 @@ namespace Pixeller.Controls.Settings;
 
 public partial class AppearanceView : UserControl
 {
-    public AppearanceView()
-    {
-        InitializeComponent();
-    }
+    public AppearanceView() => InitializeComponent();
 }

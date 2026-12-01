@@ -18,10 +18,7 @@ public static class LayerNameHelper
 
         if (!trimmedName.Contains(CopySuffix))
         {
-            if (trimmedName.EndsWith($" - {Copy}"))
-                name = $"{trimmedName} (2)";
-            else
-                name = $"{trimmedName} - {Copy}";
+            name = trimmedName.EndsWith($" - {Copy}") ? $"{trimmedName} (2)" : $"{trimmedName} - {Copy}";
 
             var copyCount = 1;
             while (NameExists(layerManager, name))
@@ -48,7 +45,7 @@ public static class LayerNameHelper
     private static void IncreaseIndex(LayerManager layerManager, ref string name)
     {
         if (name.EndsWith(')') && int.TryParse(name.AsSpan(name.LastIndexOf(CopySuffix) + CopySuffix.Length,
-                name.Length - name.LastIndexOf(CopySuffix) - CopySuffix.Length - 1), out int copyNumber))
+                name.Length - name.LastIndexOf(CopySuffix) - CopySuffix.Length - 1), out var copyNumber))
         {
             while (NameExists(layerManager, name))
             {

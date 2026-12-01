@@ -12,8 +12,7 @@ using System.Linq;
 
 namespace Pixeller.AppServices.EditorUI.LayerPanel;
 
-public class LayerDnDManager(ListBox layerListBox, Avalonia.Controls.Canvas floatingHost, 
-    Border countBadge, TextBlock countBadgeText, LayerManager? layerManager)
+public class LayerDnDManager(ListBox layerListBox, Avalonia.Controls.Canvas floatingHost, Border countBadge, TextBlock countBadgeText, LayerManager? layerManager)
 {
     public LayerManager? LayerManager = layerManager;
 
@@ -28,10 +27,10 @@ public class LayerDnDManager(ListBox layerListBox, Avalonia.Controls.Canvas floa
     public List<ListBoxItem> DraggedItems { get; set; } = [];
     private ScrollViewer? _scrollViewer;
 
-    private IEnumerable<LayerItem> DraggedLayerItems =>
-        DraggedItems.Select(d => d.DataContext).OfType<LayerItem>();
-    private ScrollViewer? GetScrollViewer() =>
-        _scrollViewer ??= LayerListBox.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault();
+    private IEnumerable<LayerItem> DraggedLayerItems
+        => DraggedItems.Select(d => d.DataContext).OfType<LayerItem>();
+    private ScrollViewer? GetScrollViewer() 
+        => _scrollViewer ??= LayerListBox.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault();
 
     public void StartDragVisual()
     {

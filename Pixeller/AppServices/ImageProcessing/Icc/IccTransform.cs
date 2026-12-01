@@ -4,14 +4,10 @@ using System.Collections.Generic;
 
 namespace Pixeller.AppServices.ImageProcessing.Icc;
 
-/// <summary>
-/// How the PCS side of a LUT is encoded.
-/// </summary>
+// How the PCS side of a LUT is encoded.
 internal enum PcsEncoding { Xyz, Lab8, LabLegacy16, LabV4 }
 
-/// <summary>
-/// One A2B/B2A lookup pipeline (mft1, mft2 or mAB/mBA), evaluated on normalised 0..1 samples.
-/// </summary>
+// One A2B/B2A lookup pipeline (mft1, mft2 or mAB/mBA), evaluated on normalised 0..1 samples.
 internal sealed class IccLut
 {
     public int InChannels, OutChannels;
@@ -35,7 +31,7 @@ internal sealed class IccLut
         return curve[i] + (curve[i + 1] - curve[i]) * f;
     }
 
-    /// <summary>Multilinear interpolation of the CLUT at the given normalised coordinates.</summary>
+    // Multilinear interpolation of the CLUT at the given normalised coordinates.
     private void Interpolate(Span<float> coords, Span<float> result)
     {
         var n = InChannels;
@@ -71,7 +67,6 @@ internal sealed class IccLut
         }
     }
 
-    /// <summary>Runs the pipeline. <paramref name="input"/> and <paramref name="output"/> are normalised to 0..1.</summary>
     public void Eval(ReadOnlySpan<float> input, Span<float> output)
     {
         Span<float> v = stackalloc float[4];
@@ -127,9 +122,7 @@ internal sealed class IccLut
     }
 }
 
-/// <summary>
-/// Parsed ICC profile exposing only what the CMYK conversions need: header, A2B0 and B2A0.
-/// </summary>
+// Parsed ICC profile exposing only what the CMYK conversions need: header, A2B0 and B2A0.
 internal sealed class IccCmykProfile
 {
     public bool IsCmyk, PcsIsLab;
@@ -167,9 +160,9 @@ internal sealed class IccCmykProfile
             var pcs = profile.PcsIsLab ? PcsEncoding.LabLegacy16 : PcsEncoding.Xyz;
 
             if (tags.TryGetValue("A2B0", out var a) || tags.TryGetValue("A2B1", out a))
-                profile.A2B = ParseLut(data, a.off, a.size, 4, 3, pcs, true);
+                profile.A2B = ParseLut(data, a.off, 4, 3, pcs, true);
             if (tags.TryGetValue("B2A0", out var b) || tags.TryGetValue("B2A1", out b))
-                profile.B2A = ParseLut(data, b.off, b.size, 3, 4, pcs, false);
+                profile.B2A = ParseLut(data, b.off, 3, 4, pcs, false);
 
             return profile.A2B is null && profile.B2A is null ? null : profile;
         }
@@ -183,7 +176,7 @@ internal sealed class IccCmykProfile
     private static int U16(byte[] d, int p) => BinaryPrimitives.ReadUInt16BigEndian(d.AsSpan(p));
     private static float S15(byte[] d, int p) => BinaryPrimitives.ReadInt32BigEndian(d.AsSpan(p)) / 65536f;
 
-    private static IccLut? ParseLut(byte[] d, int off, int size, int inCh, int outCh, PcsEncoding pcs, bool isInput)
+    private static IccLut? ParseLut(byte[] d, int off, int inCh, int outCh, PcsEncoding pcs, bool isInput)
     {
         var type = System.Text.Encoding.ASCII.GetString(d, off, 4);
         // Channels of the profile's device side must match what we expect from the direction.
@@ -265,8 +258,8 @@ internal sealed class IccCmykProfile
         return lut;
     }
 
-    private static bool IsIdentity(float[] m) =>
-        Math.Abs(m[0] - 1) < 1e-4 && Math.Abs(m[4] - 1) < 1e-4 && Math.Abs(m[8] - 1) < 1e-4
+    private static bool IsIdentity(float[] m)
+        => Math.Abs(m[0] - 1) < 1e-4 && Math.Abs(m[4] - 1) < 1e-4 && Math.Abs(m[8] - 1) < 1e-4
         && Math.Abs(m[1]) < 1e-4 && Math.Abs(m[2]) < 1e-4 && Math.Abs(m[3]) < 1e-4
         && Math.Abs(m[5]) < 1e-4 && Math.Abs(m[6]) < 1e-4 && Math.Abs(m[7]) < 1e-4;
 
@@ -304,15 +297,14 @@ internal sealed class IccCmykProfile
             for (var i = 0; i < table.Length; i++)
             {
                 var x = i / (table.Length - 1f);
-                float y;
-                switch (fn)
+                var y = fn switch
                 {
-                    case 0: y = MathF.Pow(x, g); break;
-                    case 1: y = x >= -b / a ? MathF.Pow(a * x + b, g) : 0f; break;
-                    case 2: y = x >= -b / a ? MathF.Pow(a * x + b, g) + c : c; break;
-                    case 3: y = x >= dd ? MathF.Pow(a * x + b, g) : c * x; break;
-                    default: y = x >= dd ? MathF.Pow(a * x + b, g) + e : c * x + f; break;
-                }
+                    0 => MathF.Pow(x, g),
+                    1 => x >= -b / a ? MathF.Pow(a * x + b, g) : 0f,
+                    2 => x >= -b / a ? MathF.Pow(a * x + b, g) + c : c,
+                    3 => x >= dd ? MathF.Pow(a * x + b, g) : c * x,
+                    _ => x >= dd ? MathF.Pow(a * x + b, g) + e : c * x + f,
+                };
                 table[i] = Math.Clamp(float.IsNaN(y) ? 0f : y, 0f, 1f);
             }
             return table;

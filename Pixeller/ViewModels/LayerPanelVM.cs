@@ -18,16 +18,14 @@ public class LayerPanelVM : ReactiveObject
     public int OriginalWidth;
     public int OriginalHeight;
 
-
-    private LayerItem? _selLayerItem;
     public LayerItem? SelLayerItem
     {
-        get => _selLayerItem;
+        get;
         set
         {
-            if (value == _selLayerItem) return;
+            if (value == field) return;
 
-            this.RaiseAndSetIfChanged(ref _selLayerItem, value);
+            this.RaiseAndSetIfChanged(ref field, value);
 
             if (value is not null && _layerManager is not null)
                 _layerManager.ActiveLayer = value.Layer;
@@ -36,14 +34,13 @@ public class LayerPanelVM : ReactiveObject
         }
     }
 
-    private ObservableCollection<LayerItem>? _selLayerItems;
     public ObservableCollection<LayerItem>? SelLayerItems
     {
-        get => _selLayerItems;
+        get;
         set
         {
-            if (value == _selLayerItems || value is null) return;
-            this.RaiseAndSetIfChanged(ref _selLayerItems, value);
+            if (value == field || value is null) return;
+            this.RaiseAndSetIfChanged(ref field, value);
         }
     }
 
@@ -52,8 +49,12 @@ public class LayerPanelVM : ReactiveObject
         get => (byte)((_layerManager?.ActiveLayer?.Opacity ?? 1f) * 100);
         set
         {
-            if (_layerManager?.ActiveLayer is null) return;
-            _layerManager.ActiveLayer.Opacity = value / 100f;
+            if (_layerManager?.ActiveLayer is null)
+                return;
+
+            foreach (var item in SelLayerItems ?? [])
+                item.Layer.Opacity = value / 100f;
+
             this.RaisePropertyChanged(nameof(Opacity));
         }
     }

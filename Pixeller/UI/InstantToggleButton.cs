@@ -13,8 +13,5 @@ public class InstantToggleButton : ToggleButton
         e.Handled = true;
     }
 
-    protected override void OnPointerReleased(PointerReleasedEventArgs e)
-    {
-        e.Handled = true;
-    }
+    protected override void OnPointerReleased(PointerReleasedEventArgs e) => e.Handled = true;
 }

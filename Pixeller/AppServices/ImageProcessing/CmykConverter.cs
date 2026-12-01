@@ -4,26 +4,20 @@ using System.Threading.Tasks;
 
 namespace Pixeller.AppServices.ImageProcessing;
 
-/// <summary>
-/// Conversions between the editor's BGRA (sRGB) buffer and interleaved 8-bit CMYK (255 = full ink).
-/// With a usable CMYK ICC profile the A2B0 / B2A0 tables are used, otherwise a naive formula.
-/// </summary>
+// Conversions between the editor's BGRA (sRGB) buffer and interleaved 8-bit CMYK (255 = full ink).
+// With a usable CMYK ICC profile the A2B0 / B2A0 tables are used, otherwise a naive formula.
 public static class CmykConverter
 {
     private const int Chunk = 4096;
 
-    /// <summary>
-    /// BGRA -> interleaved CMYK. Transparent pixels are composited onto white since CMYK has no alpha.
-    /// </summary>
+    // BGRA -> interleaved CMYK. Transparent pixels are composited onto white since CMYK has no alpha.
     public static byte[] FromBgra(byte[] bgra, byte[]? icc = null)
     {
         var engine = IccCmykConverter.TryCreate(icc);
         return engine is { CanExport: true } ? engine.BgraToCmyk(bgra) : FromBgraNaive(bgra);
     }
 
-    /// <summary>
-    /// Interleaved CMYK -> opaque BGRA. Uses the profile's A2B0 table when available.
-    /// </summary>
+    // Interleaved CMYK -> opaque BGRA. Uses the profile's A2B0 table when available.
     public static byte[] ToBgra(byte[] cmyk, byte[]? icc = null)
     {
         var engine = IccCmykConverter.TryCreate(icc);

@@ -12,8 +12,7 @@
   
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />
-    <EmbeddedResource Include="Rendering\PixelCanvasShader.sksl"
-                      LogicalName="Pixeller.Rendering.PixelCanvasShader.sksl" />
+    <InternalsVisibleTo Include="Pixeller.Tests" />
   </ItemGroup>
 
   <PropertyGroup>

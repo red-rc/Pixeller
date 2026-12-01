@@ -9,17 +9,15 @@ public class TabToViewConverter : IValueConverter
 {
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        if (value is int index)
-        {
-            return index switch
+        return value is int index
+            ? index switch
             {
                 0 => new GeneralView(),
                 1 => new AppearanceView(),
                 2 => new CanvasView(),
                 _ => null,
-            };
-        }
-        return null;
+            }
+            : null;
     }
 
     public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)

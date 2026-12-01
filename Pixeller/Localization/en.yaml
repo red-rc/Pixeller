@@ -105,7 +105,7 @@ localPairs:
   ForEnum: 'for enum'
   Pen: Pen
   ColorPicker: Color picker
-  Fill: Fill
+  PaintBucket: Paint bucket
   Eraser: Eraser
   Hand: Hand
   Add: Add

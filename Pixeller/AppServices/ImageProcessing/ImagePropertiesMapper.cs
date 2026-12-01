@@ -27,7 +27,6 @@ public static class ImagePropertiesMapper
         editorVM.Model.AlphaFormat = vm.AlphaFormat;
         editorVM.Model.DpiX = vm.DpiX;
         editorVM.Model.DpiY = vm.DpiY;
-        editorVM.Model.Width = vm.Width;
-        editorVM.Model.Height = vm.Height;
+        editorVM.Model.Resize(vm.Width, vm.Height);
     }
 }

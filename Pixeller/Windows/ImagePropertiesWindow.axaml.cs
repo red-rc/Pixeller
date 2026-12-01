@@ -6,10 +6,7 @@ namespace Pixeller.Windows;
 
 public partial class ImagePropertiesWindow : Window
 {
-    public ImagePropertiesWindow()
-    {
-        InitializeComponent();
-    }
+    public ImagePropertiesWindow() => InitializeComponent();
 
     public ImagePropertiesWindow(PixelModel model, EditorVM editorVM) : this()
     {

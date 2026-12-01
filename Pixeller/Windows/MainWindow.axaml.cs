@@ -20,9 +20,8 @@ public partial class MainWindow : Window
         if (e.Key != Key.F11) return;
 
         e.Handled = true;
-        if (Services.WindowState.Current == WindowState.FullScreen)
-            Services.WindowState.Current = WindowState.Normal;
-        else
-            Services.WindowState.Current = WindowState.FullScreen;
+        Services.WindowState.Current = Services.WindowState.Current == WindowState.FullScreen
+            ? WindowState.Normal
+            : WindowState.FullScreen;
     }
 }

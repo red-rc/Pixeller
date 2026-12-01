@@ -24,11 +24,9 @@ public class ClipboardImageService
         if (data is null) return null;
 
         var item = data.Items.FirstOrDefault(i => i.Formats.Contains(LayerClipboardSerializer.TokenFormat));
-        if (item is null) return null;
-
-        return await item.TryGetRawAsync(LayerClipboardSerializer.TokenFormat) is byte[] bytes
-            ? Encoding.UTF8.GetString(bytes)
-            : null;
+        return item is null
+            ? null : await item.TryGetRawAsync(LayerClipboardSerializer.TokenFormat) is byte[] bytes
+            ? Encoding.UTF8.GetString(bytes) : null;
     }
 
     public static async Task<PixelModel?> GetModel(IClipboard? clipboard)
@@ -72,12 +70,28 @@ public class ClipboardImageService
 
     public static async Task<(PixelModel Model, LayerManager Layers)?> GetLayerManager(IClipboard? clipboard)
     {
-        var layers = await GetLayers(clipboard);
+        var token = await GetLayerToken(clipboard);
+        var snapshot = LayerClipboard.Take(token);
+        var layers = snapshot is { Count: > 0 }
+            ? [.. snapshot.Select(source => new LayerModel(
+                source.Width,
+                source.Height,
+                source.Pixels.Clone(),
+                source.Name)
+            {
+                Opacity = source.Opacity,
+                IsVisible = source.IsVisible,
+                IsLocked = source.IsLocked
+            })]
+            : await GetLayers(clipboard);
+
         if (layers is null) return null;
 
         var first = layers[0];
         var manager = new LayerManager();
-        foreach (var l in layers) manager.Layers.Add(l);
+        foreach (var l in layers) 
+            manager.Layers.Add(l);
+
         manager.ActiveLayer = first;
 
         var model = new PixelModel

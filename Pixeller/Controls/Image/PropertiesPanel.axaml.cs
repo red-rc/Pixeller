@@ -23,8 +23,5 @@ public partial class PropertiesPanel : UserControl
         set => SetValue(ConfigureEnabledProperty, value);
     }
 
-    public PropertiesPanel()
-    {
-        InitializeComponent();
-    }
+    public PropertiesPanel() => InitializeComponent();
 }

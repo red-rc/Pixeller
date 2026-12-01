@@ -1,7 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
 using Pixeller.Models;
-using Pixeller.UI;
 
 namespace Pixeller.Controls.Editor;
 

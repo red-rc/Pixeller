@@ -49,14 +49,14 @@
             <ui:InstantToggleButton
                 HorizontalAlignment="Center"
                 Classes="ToolBtn"
-                IsChecked="{Binding Tools.IsFillEnabled}"
-                Tag="{DynamicResource Fill}">
+                IsChecked="{Binding Tools.IsPaintBucketEnabled}"
+                Tag="{DynamicResource PaintBucket}">
                 <Image
                     Width="18"
                     Height="18"
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center"
-                    Source="{DynamicResource FillIcon}" />
+                    Source="{DynamicResource PaintBucketIcon}" />
             </ui:InstantToggleButton>
             <ui:InstantToggleButton
                 HorizontalAlignment="Center"

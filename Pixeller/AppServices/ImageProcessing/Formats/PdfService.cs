@@ -84,9 +84,7 @@ public static class PdfService
         doc.Close();
     }
 
-    /// <summary>
-    /// Writes a single-page PDF holding the image as a Flate-compressed DeviceCMYK (or ICCBased CMYK) XObject.
-    /// </summary>
+    // Writes a single-page PDF holding the image as a Flate-compressed DeviceCMYK (or ICCBased CMYK) XObject.
     public static void SaveCmyk(Stream stream, byte[] bgra, int width, int height, float dpiX, float dpiY, byte[]? icc)
     {
         if (width <= 0 || height <= 0 || bgra.Length != checked(width * height * 4))

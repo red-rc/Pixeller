@@ -31,6 +31,6 @@ public static class LocalizationService
             Application.Current.Resources[key] = yamlData.LocalPairs[key];
     }
 
-    public static string Get(string key) =>
-        Application.Current?.Resources[key] as string ?? key;
+    public static string Get(string key)
+        => Application.Current?.Resources[key] as string ?? key;
 }

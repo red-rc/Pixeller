@@ -63,7 +63,7 @@ public class HotkeysService(LayerCmdList commands, EditorVM? viewModel, Action o
                 return true;
 
             case (KeyModifiers.None, Key.F):
-                viewModel?.Tools.SelectedTool = Models.Tools.ToolType.Fill;
+                viewModel?.Tools.SelectedTool = Models.Tools.ToolType.PaintBucket;
                 return true;
 
             case (KeyModifiers.None, Key.E):

@@ -1,6 +1,7 @@
 using Pixeller.AppServices.Bitmap;
 using Pixeller.AppServices.ImageProcessing;
 using Pixeller.Models.Canvas;
+using Pixeller.Rendering.Tiles;
 using System;
 using System.Collections.ObjectModel;
 
@@ -27,39 +28,30 @@ public class LayerManager
 
     public void ResizeLayers(int newWidth, int newHeight)
     {
-        if (Layers.Count == 0) return;
-
         foreach (var layer in Layers)
-        {
-            if (newWidth == layer.Width && newHeight == layer.Height) 
-                continue;
-
-            var newData = BitmapService.ResizePixelData(layer.Data, layer.Width, layer.Height, newWidth, newHeight);
-            layer.Resize(newWidth, newHeight, newData);
-        }
+            layer.Resize(newWidth, newHeight);
     }
 
-    public void ToIndexed(Palette palette, int width) =>
-        ApplyToLayers(data => BitmapService.QuantizeToPalette(data, width, palette));
-    public void ToGrayscale() =>
-        ApplyToLayers(data => ImageConverterService.ToGrayscale(ImageConverterService.ToRgb(data)));
+    public void ToIndexed(Palette palette, int width)
+        => ApplyToLayers(data => BitmapService.QuantizeToPalette(data, width, palette));
+    public void ToGrayscale()
+        => ApplyToLayers(data => ImageConverterService.ToGrayscale(ImageConverterService.ToRgb(data)));
     public void ToGrayscaleAlpha() => ApplyToLayers(ImageConverterService.ToGrayscale);
     public void ToRgb() => ApplyToLayers(ImageConverterService.ToRgb);
     public void ToRedGreen() => ApplyToLayers(ImageConverterService.ToRedGreen);
-    public void ToAlpha() => ApplyToLayers(ImageConverterService.ToAlpha);  
+    public void ToAlpha() => ApplyToLayers(ImageConverterService.ToAlpha);
 
     private void ApplyToLayers(Func<byte[], byte[]> transform)
     {
         foreach (var layer in Layers)
         {
-            layer.Data = transform(layer.Data);
-
-            layer.Tiles?.Dispose();
-            layer.Tiles = null!;
-            layer.ThumbDirtyRect = null;
+            layer.Pixels.Replace(transform(layer.Pixels.ToPixels()));
+            layer.MarkThumbFullDirty();
+            layer.NotifyPixelsChanged();
+            layer.RequestThumbnailUpdate();
         }
     }
 
     public byte[] GetCompositePixelData(int width, int height)
-        => BitmapService.GetCompositePixelData(Layers, width, height);
+        => LayerPixels.CompositePixels(Layers, width, height);
 }

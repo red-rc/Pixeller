@@ -66,10 +66,7 @@ public partial class EditorView : UserControl
         CompleteConfirmation();
     }
 
-    private void OnConfirm()
-    {
-        CompleteConfirmation();
-    }
+    private void OnConfirm() => CompleteConfirmation();
 
     private void CompleteConfirmation()
     {
@@ -89,8 +86,8 @@ public partial class EditorView : UserControl
         _tooltipManager = new TooltipManager(Tooltip, TooltipText, RectHost);
 
         _dropHandler = new ImageDropHandler(
-            o => { ViewModel?.DragBgOpacity = o; },
-            v => { ViewModel?.DragImageVisible = v; });
+            o => ViewModel?.DragBgOpacity = o,
+            v => ViewModel?.DragImageVisible = v);
 
         _dragController = new PanelDragController(MainLayout, FloatingHost, RectHost, _layoutManager);
 
@@ -110,7 +107,14 @@ public partial class EditorView : UserControl
         Services.Settings.WhenAnyValue(x => x.Layout).Subscribe(_ => _layoutManager.LoadLayout());
 
         MainLayout.LayoutUpdated += OnMainLayoutLayoutUpdated;
+
+        Dispatcher.UIThread.Post(PrepareCanvas, DispatcherPriority.Background);
     }
+
+    // The canvas is already arranged with a usable size and scale by the time
+    // this background post runs, so one render request is enough. The progress
+    // bar belongs to the import flow (BeginImport/EndImport), not to this.
+    private void PrepareCanvas() => CanvasControl.InvalidateVisual();
 
     protected override void OnInitialized()
     {
@@ -141,7 +145,7 @@ public partial class EditorView : UserControl
         if (files.Count == 0) return;
 
         vm.IsLoading = true;
-        Rendering.SkiaLayerCache.SuspendBuilds = true;
+        vm.BeginImport(files.Count);
 
         try
         {
@@ -149,22 +153,27 @@ public partial class EditorView : UserControl
             var models = await Task.WhenAll(files.Select(f => ImageImportService.GetPixelModelFromFile(f)));
             await minVisible;
 
-            if (ViewModel is null) return;
+            if (ViewModel is null || LayerPanelControl.ViewModel is not { } panelVm) return;
 
-            foreach (var model in models)
+            for (var i = 0; i < models.Length; i++)
             {
+                var model = models[i];
                 if (model is null)
                 {
                     await ActionService.ShowError(LocalizationService.Get("ImageLoadingError"));
                     continue;
                 }
 
-                LayerPasteHelper.InsertPasted(model, ViewModel.LayerManager, LayerPanelControl.ViewModel);
+                await LayerPasteHelper.InsertPastedAsync(model, vm.LayerManager, panelVm);
+
+                if (models.Length > 2)
+                    vm.ImportProgress = 100.0 * (i + 1) / models.Length;
             }
         }
         finally
         {
-            Rendering.SkiaLayerCache.SuspendBuilds = false;
+            PrepareCanvas();
+            vm.EndImport();
             vm.IsLoading = false;
         }
     }
@@ -217,7 +226,6 @@ public partial class EditorView : UserControl
     {
         _modelSubscription?.Dispose();
         AttachViewModel();
-
         if (ViewModel is not null)
         {
             ViewModel.SetCanvas(CanvasControl);
@@ -227,18 +235,19 @@ public partial class EditorView : UserControl
 
             ViewModel.AdjustCanvas(CanvasPanel.Bounds.Width, CanvasPanel.Bounds.Height, resetView: true);
 
+            // One model resize raises one SizeChanged after both dimensions are applied.
             _modelSubscription = Observable.Switch(ViewModel.WhenAnyValue(x => x.Model)
-                .Select(model => model.WhenAnyValue(m => m.Width, m => m.Height)))
+                .Select(model => Observable.FromEvent(
+                    handler => model.SizeChanged += handler,
+                    handler => model.SizeChanged -= handler)))
                 .Subscribe(_ =>
                 {
-                    Dispatcher.UIThread.Post(() =>
-                    {
-                        if (CanvasPanel.Bounds is not { Width: > 0, Height: > 0 }) return;
-                        ViewModel.AdjustCanvas(CanvasPanel.Bounds.Width, CanvasPanel.Bounds.Height);
-                    });
+                    if (CanvasPanel.Bounds is not { Width: > 0, Height: > 0 }) return;
+                    ViewModel.AdjustCanvas(CanvasPanel.Bounds.Width, CanvasPanel.Bounds.Height);
                 });
 
             Dispatcher.UIThread.Post(() => Root.Focus());
+            Dispatcher.UIThread.Post(PrepareCanvas, DispatcherPriority.Background);
         }
     }
 

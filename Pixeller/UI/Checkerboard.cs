@@ -94,9 +94,6 @@ public class Checkerboard : Control
             .Select(model => model.WhenAnyValue(m => m.Width, m => m.Height, m => m.Data)))
             .Subscribe(_ => InvalidateVisual());
 
-        // The offset only moves the already-tiled pattern, so it must never
-        // touch the brush: assigning a new transform to a shared DrawingBrush
-        // on every frame invalidates the visual in a loop.
         this.GetObservable(OffsetProperty).Subscribe(_ => InvalidateVisual());
         this.GetObservable(ScaleProperty).Subscribe(_ => UpdateCheckerboardBrush());
         this.GetObservable(DataWidthProperty).Subscribe(_ => InvalidateVisual());
@@ -141,8 +138,6 @@ public class Checkerboard : Control
 
     private void DrawShadow(DrawingContext context, Rect rect)
     {
-        // Tiny previews (layer thumbs) do not need a blurred shadow, and it is
-        // re-rasterized with the window on every canvas frame.
         if (Bounds.Width < 64 || Bounds.Height < 64)
             return;
 
@@ -182,8 +177,6 @@ public class Checkerboard : Control
 
             DrawShadow(context, new Rect(left, top, width, height));
 
-            // Translate the drawing instead of the shared brush. Reassigning the
-            // brush transform from Render invalidates the control every frame.
             using (context.PushTransform(Matrix.CreateTranslation(left, top)))
                 context.FillRectangle(_checkerboardBrush, new Rect(0, 0, width, height));
         }

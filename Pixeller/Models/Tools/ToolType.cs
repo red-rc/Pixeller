@@ -5,7 +5,7 @@ public enum ToolType
     None,
     Pen,
     ColorPicker,
-    Fill,
+    PaintBucket,
     Eraser,
     Hand
 }

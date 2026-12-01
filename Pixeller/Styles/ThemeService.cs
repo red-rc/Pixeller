@@ -105,11 +105,11 @@ public class BaseTheme
         resources["CloseIcon"] = ThemeHelper.LoadBitmap("avares://Pixeller.Core/Assets/Dark/WindowButtons/close-icon.png");
         resources["CloseIconHover"] = ThemeHelper.LoadBitmap("avares://Pixeller.Core/Assets/Dark/WindowButtons/close-icon.png");
 
-        resources["PenIcon"] = ThemeHelper.LoadBitmap("avares://Pixeller.Core/Assets/Dark/EditButtons/pen.png");
-        resources["ColorPickerIcon"] = ThemeHelper.LoadBitmap("avares://Pixeller.Core/Assets/Dark/EditButtons/colorpicker.png");
-        resources["FillIcon"] = ThemeHelper.LoadBitmap("avares://Pixeller.Core/Assets/Dark/EditButtons/fill.png");
-        resources["EraserIcon"] = ThemeHelper.LoadBitmap("avares://Pixeller.Core/Assets/Dark/EditButtons/eraser.png");
-        resources["HandIcon"] = ThemeHelper.LoadBitmap("avares://Pixeller.Core/Assets/Dark/EditButtons/hand.png");
+        resources["PenIcon"] = ThemeHelper.LoadBitmap("avares://Pixeller.Core/Assets/Dark/ToolButtons/pen.png");
+        resources["ColorPickerIcon"] = ThemeHelper.LoadBitmap("avares://Pixeller.Core/Assets/Dark/ToolButtons/colorpicker.png");
+        resources["PaintBucketIcon"] = ThemeHelper.LoadBitmap("avares://Pixeller.Core/Assets/Dark/ToolButtons/paintbucket.png");
+        resources["EraserIcon"] = ThemeHelper.LoadBitmap("avares://Pixeller.Core/Assets/Dark/ToolButtons/eraser.png");
+        resources["HandIcon"] = ThemeHelper.LoadBitmap("avares://Pixeller.Core/Assets/Dark/ToolButtons/hand.png");
 
         resources["AddIcon"] = ThemeHelper.LoadBitmap("avares://Pixeller.Core/Assets/Dark/LayerButtons/add.png");
         resources["DeleteIcon"] = ThemeHelper.LoadBitmap("avares://Pixeller.Core/Assets/Dark/LayerButtons/delete.png");
@@ -146,11 +146,11 @@ public class BaseTheme
         resources["CloseIcon"] = ThemeHelper.LoadBitmap("avares://Pixeller.Core/Assets/Light/WindowButtons/close-icon.png");
         resources["CloseIconHover"] = ThemeHelper.LoadBitmap("avares://Pixeller.Core/Assets/Dark/WindowButtons/close-icon.png");
 
-        resources["PenIcon"] = ThemeHelper.LoadBitmap("avares://Pixeller.Core/Assets/Light/EditButtons/pen.png");
-        resources["ColorPickerIcon"] = ThemeHelper.LoadBitmap("avares://Pixeller.Core/Assets/Light/EditButtons/colorpicker.png");
-        resources["FillIcon"] = ThemeHelper.LoadBitmap("avares://Pixeller.Core/Assets/Light/EditButtons/fill.png");
-        resources["EraserIcon"] = ThemeHelper.LoadBitmap("avares://Pixeller.Core/Assets/Light/EditButtons/eraser.png");
-        resources["HandIcon"] = ThemeHelper.LoadBitmap("avares://Pixeller.Core/Assets/Light/EditButtons/hand.png");
+        resources["PenIcon"] = ThemeHelper.LoadBitmap("avares://Pixeller.Core/Assets/Light/ToolButtons/pen.png");
+        resources["ColorPickerIcon"] = ThemeHelper.LoadBitmap("avares://Pixeller.Core/Assets/Light/ToolButtons/colorpicker.png");
+        resources["PaintBucketIcon"] = ThemeHelper.LoadBitmap("avares://Pixeller.Core/Assets/Light/ToolButtons/paintbucket.png");
+        resources["EraserIcon"] = ThemeHelper.LoadBitmap("avares://Pixeller.Core/Assets/Light/ToolButtons/eraser.png");
+        resources["HandIcon"] = ThemeHelper.LoadBitmap("avares://Pixeller.Core/Assets/Light/ToolButtons/hand.png");
 
         resources["AddIcon"] = ThemeHelper.LoadBitmap("avares://Pixeller.Core/Assets/Light/LayerButtons/add.png");
         resources["DeleteIcon"] = ThemeHelper.LoadBitmap("avares://Pixeller.Core/Assets/Light/LayerButtons/delete.png");
@@ -269,7 +269,7 @@ public static class DefaultThemes
 
     public static BaseTheme CreateSystem()
     {
-        bool isDark = Application.Current?.PlatformSettings?.GetColorValues().ThemeVariant == PlatformThemeVariant.Dark;
+        var isDark = Application.Current?.PlatformSettings?.GetColorValues().ThemeVariant == PlatformThemeVariant.Dark;
         var baseTheme = isDark ? CreateDark() : CreateLight();
         baseTheme.Name = "System";
         return baseTheme;

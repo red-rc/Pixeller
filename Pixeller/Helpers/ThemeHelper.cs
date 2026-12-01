@@ -51,7 +51,7 @@ public static class ThemeHelper
     public static Bitmap LoadBitmap(string avaresRelativePath)
     {
         var uri = new Uri(avaresRelativePath, UriKind.Absolute);
-        Stream? s = AssetLoader.Open(uri);
+        var s = AssetLoader.Open(uri);
         return new Bitmap(s);
     }
 

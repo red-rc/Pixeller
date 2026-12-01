@@ -1,5 +1,4 @@
 ﻿using Avalonia.Styling;
-using System.Collections.Generic;
 
 namespace Pixeller.Styles;
 
@@ -9,7 +8,7 @@ public static class ThemeSerializer
     {
         Name = theme.Name,
         Variant = theme.Variant.ToString(),
-        Colors = new Dictionary<string, string>(theme.Resources.Colors),
+        Colors = [with(theme.Resources.Colors)],
         AppFontSource = theme.Resources.AppFontSource,
         AppFontFamilyName = theme.Resources.AppFontFamilyName,
         HeadingFontSource = theme.Resources.HeadingFontSource,

@@ -18,7 +18,7 @@
             HorizontalAlignment="Center" />
         <Grid Grid.Row="1">
             <Border 
-                Background="#222222"
+                Background="{DynamicResource SecondaryBackgroundColor}"
                 Width="200"
                 Height="200" />
              <editor:PreviewControl

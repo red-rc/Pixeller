@@ -3,7 +3,7 @@ using Pixeller.Models.Tools;
 
 namespace Pixeller.AppServices.Tools.Implementations;
 
-public class HandTool : ITool
+public class Empty : ITool
 {
     public void OnPointerExited(ICanvasContext ctx)
     {

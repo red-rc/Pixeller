@@ -33,7 +33,7 @@ public sealed class WindowStateManager : ReactiveObject
         if (_window != null)
         {
             _window.WindowState = state;
-            _window.CanResize = state != WindowState.Maximized && state != WindowState.FullScreen;
+            _window.CanResize = state is not WindowState.Maximized and not WindowState.FullScreen;
         }
     }
 
@@ -42,9 +42,6 @@ public sealed class WindowStateManager : ReactiveObject
         _window = window;
         Current = window.WindowState;
 
-        window.GetObservable(Window.WindowStateProperty).Subscribe(state =>
-        {
-            Current = state;
-        });
+        window.GetObservable(Window.WindowStateProperty).Subscribe(state => Current = state);
     }
 }

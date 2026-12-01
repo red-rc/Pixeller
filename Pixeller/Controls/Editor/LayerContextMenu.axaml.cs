@@ -1,102 +1,101 @@
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Pixeller.AppServices;
-using Pixeller.AppServices.Bitmap;
 using Pixeller.AppServices.Shell;
-using Pixeller.AppServices.Tools;
 using Pixeller.Models.Canvas;
 using Pixeller.Models.LayerPanel;
+using Pixeller.Rendering.Tiles;
 using Pixeller.ViewModels;
 using System;
 
-namespace Pixeller.Controls.Editor
+namespace Pixeller.Controls.Editor;
+
+public partial class LayerContextMenu : UserControl
 {
-    public partial class LayerContextMenu : UserControl
+    private readonly ILayerPanelContext _ctx = null!;
+    private readonly Action _closeFlyout = null!;
+
+    public LayerContextMenu(ILayerPanelContext ctx, Action closeFlyout)
     {
-        private readonly ILayerPanelContext _ctx = null!;
-        private readonly Action _closeFlyout = null!;
+        InitializeComponent();
 
-        public LayerContextMenu(ILayerPanelContext ctx, Action closeFlyout)
+        _ctx = ctx;
+        _closeFlyout = closeFlyout;
+    }
+
+    public LayerContextMenu() => InitializeComponent();
+
+    private void RenameClick(object? sender, RoutedEventArgs e)
+    {
+        _ctx.RenameClick(sender, e);
+        _closeFlyout();
+    }
+
+    private void DuplicateClick(object? sender, RoutedEventArgs e)
+    {
+        _ctx.DuplicateClick(sender, e);
+        _closeFlyout();
+    }
+
+    private void GroupClick(object? sender, RoutedEventArgs e)
+    {
+
+    }
+
+    private void MergeClick(object? sender, RoutedEventArgs e)
+    {
+        var canvasCtx = _ctx.GetCanvasContext();
+        var activeLayer = _ctx.GetActiveLayer();
+        var selLayers = _ctx.GetSelLayers();
+
+        if (canvasCtx is not null && activeLayer is not null)
         {
-            InitializeComponent();
+            using var merged = LayerPixels.Composite(selLayers, activeLayer.Width, activeLayer.Height);
+            activeLayer.Pixels.ReplaceWith(merged);
+            activeLayer.MarkThumbFullDirty();
+            activeLayer.NotifyPixelsChanged();
+            activeLayer.RequestThumbnailUpdate();
+            canvasCtx.InvalidatePixels();
 
-            _ctx = ctx;
-            _closeFlyout = closeFlyout;
+            foreach (var item in selLayers)
+                if (item != activeLayer)
+                    _ctx.GetLayers()?.Remove(item);
         }
 
-        public LayerContextMenu() => InitializeComponent();
+        _closeFlyout();
+    }
 
-        private void RenameClick(object? sender, RoutedEventArgs e)
-        {
-            _ctx.RenameClick(sender, e);
-            _closeFlyout();
-        }
+    private void TransformClick(object? sender, RoutedEventArgs e)
+    {
 
-        private void DuplicateClick(object? sender, RoutedEventArgs e)
-        {
-            _ctx.DuplicateClick(sender, e);
-            _closeFlyout();
-        }
+    }
 
-        private void GroupClick(object? sender, RoutedEventArgs e)
-        {
+    private async void ExportClick(object? sender, RoutedEventArgs e)
+    {
+        var layer = _ctx.GetActiveLayer();
+        if (layer is null || Services.Navigation.GetViewModel() is not EditorVM editorVM) return;
 
-        }
+        await ActionService.ShowExportWindow(new PixelModel
+        { 
+            Name = layer.Name,
+            Width = layer.Width,
+            Height = layer.Height,
+            ColorMode = ColorMode.RGBA,
+            BitDepth = BitDepth.Bit8,
+            Data = layer.Pixels.ToPixels()
+        }, editorVM);
 
-        private void MergeClick(object? sender, RoutedEventArgs e)
-        {
-            var canvasCtx = _ctx.GetCanvasContext();
-            var activeLayer = _ctx.GetActiveLayer();
-            var selLayers = _ctx.GetSelLayers();
+        _closeFlyout();
+    }
 
-            if (canvasCtx is not null && activeLayer is not null)
-            {
-                activeLayer.Data = BitmapService.GetCompositePixelData(selLayers, activeLayer.Width, activeLayer.Height);
+    private void FiltersClick(object? sender, RoutedEventArgs e)
+    {
 
-                ToolManager.InvalidatePixelData(canvasCtx, activeLayer, 
-                    new PixelRect(0, 0, activeLayer.Width, activeLayer.Height));
+    }
 
-                foreach (var item in selLayers)
-                    if (item != activeLayer)
-                        _ctx.GetLayers()?.Remove(item);
-            }
-
-            _closeFlyout();
-        }
-
-        private void TransformClick(object? sender, RoutedEventArgs e)
-        {
-
-        }
-
-        private async void ExportClick(object? sender, RoutedEventArgs e)
-        {
-            var layer = _ctx.GetActiveLayer();
-            if (layer is null || Services.Navigation.GetViewModel() is not EditorVM editorVM) return;
-
-            await ActionService.ShowExportWindow(new PixelModel
-            { 
-                Name = layer.Name,
-                Width = layer.Width,
-                Height = layer.Height,
-                ColorMode = ColorMode.RGBA,
-                BitDepth = BitDepth.Bit8,
-                Data = layer.Data
-            }, editorVM);
-
-            _closeFlyout();
-        }
-
-        private void FiltersClick(object? sender, RoutedEventArgs e)
-        {
-
-        }
-
-        private void DeleteClick(object? sender, RoutedEventArgs e)
-        {
-            _ctx.DeleteClick(sender, e);
-            _closeFlyout();
-        }
+    private void DeleteClick(object? sender, RoutedEventArgs e)
+    {
+        _ctx.DeleteClick(sender, e);
+        _closeFlyout();
     }
 }

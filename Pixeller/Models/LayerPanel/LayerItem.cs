@@ -1,13 +1,15 @@
 using Avalonia;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.Threading;
 using Pixeller.AppServices;
 using Pixeller.AppServices.Bitmap;
 using Pixeller.Models.Canvas;
 using ReactiveUI.SourceGenerators;
 using System;
-using System.Reactive;
+using System.Reactive.Disposables;
 using System.Reactive.Linq;
+using System.Threading;
 
 namespace Pixeller.Models.LayerPanel;
 
@@ -89,15 +91,34 @@ public partial class LayerItem: ReactiveObject, IDisposable
 
     private const int ThumbSize = 36;
 
-    public double ThumbWidth => Math.Max(1, Math.Round(ThumbSize * Layer.Width / (double)Math.Max(1, Math.Max(Layer.Width, Layer.Height))));
-    public double ThumbHeight => Math.Max(1, Math.Round(ThumbSize * Layer.Height / (double)Math.Max(1, Math.Max(Layer.Width, Layer.Height))));
+    // The displayed box follows the bitmap currently in RenderData, not the
+    // layer size. A layer resize therefore keeps the old thumbnail at its old
+    // aspect until the rebuilt bitmap and the box switch together.
+    public double ThumbWidth => ThumbBox(RenderData.Width);
+    public double ThumbHeight => ThumbBox(RenderData.Height);
+
+    private double ThumbBox(int extent)
+    {
+        var longest = Math.Max(1, Math.Max(RenderData.Width, RenderData.Height));
+        return Math.Max(1, Math.Round(ThumbSize * extent / (double)longest));
+    }
+
+    public BitmapInterpolationMode ThumbInterpolationMode
+        => ThumbWidth < RenderData.Width && Services.Settings is { } settings
+            ? settings.InterpolationMode
+            : BitmapInterpolationMode.None;
+
+    private readonly CompositeDisposable _subscriptions = [];
+    private int _thumbQueue;
+    private int _thumbGeneration;
+    private bool _disposed;
 
     public LayerItem(LayerModel layer)
     {
         Layer = layer;
 
         _renderData = new PreviewData(layer.Width, layer.Height, CreateThumb(), null);
-
+        Layer.ClearThumbDirty();
         _name = layer.Name;
         _isVisible = layer.IsVisible;
         _isLocked = layer.IsLocked;
@@ -105,20 +126,50 @@ public partial class LayerItem: ReactiveObject, IDisposable
         HideShowTag = GetHideShowTag();
         LockUnlockTag = GetLockUnlockTag();
 
-        Layer.WhenAnyValueUnsafe(x => x.Width, x => x.Height).Subscribe(_ =>
-        {
-            this.RaisePropertyChanged(nameof(ThumbWidth));
-            this.RaisePropertyChanged(nameof(ThumbHeight));
-        });
+        _subscriptions.Add(Layer
+            .WhenAnyValueUnsafe(x => x.Width, x => x.Height, x => x.ThumbVersion, x => x.Pixels)
+            .Skip(1)
+            .Subscribe(_ => ScheduleThumbUpdate()));
 
-        Observable.Merge(
-            Layer.WhenAnyValueUnsafe(x => x.ThumbDirtyRect).Where(rect => rect is not null).Select(_ => Unit.Default),
-            Layer.WhenAnyValueUnsafe(x => x.Data).Skip(1).Select(_ => Unit.Default))
-            .Subscribe(_ =>
+        if (Services.Settings is { } settings)
         {
-            UpdateThumb();
-            RenderData.RaisePropertyChanged(nameof(PreviewData.Bitmap));
-        });
+            _subscriptions.Add(settings
+                .WhenAnyValue(x => x.InterpolationMode)
+                .Subscribe(_ => this.RaisePropertyChanged(nameof(ThumbInterpolationMode))));
+        }
+
+        Layer.ThumbnailUpdateRequested += OnThumbnailUpdateRequested;
+    }
+
+    private void OnThumbnailUpdateRequested()
+    {
+        // This request covers every change that queued a coalesced rebuild;
+
+        Interlocked.Increment(ref _thumbGeneration);
+        Volatile.Write(ref _thumbQueue, 0);
+        UpdateThumb();
+    }
+
+    // Size, tile-version, and pixel bursts coalesce into one queued UI rebuild;
+    // "LayerModel.ThumbnailUpdateRequested" updates immediately.
+    private void ScheduleThumbUpdate()
+    {
+        if (_disposed || Interlocked.CompareExchange(ref _thumbQueue, 1, 0) != 0)
+            return;
+
+        var generation = Volatile.Read(ref _thumbGeneration);
+        Dispatcher.UIThread.Post(
+            () => ApplyQueuedThumbUpdate(generation),
+            DispatcherPriority.Background);
+    }
+
+    private void ApplyQueuedThumbUpdate(int generation)
+    {
+        if (_disposed || generation != Volatile.Read(ref _thumbGeneration))
+            return;
+
+        Volatile.Write(ref _thumbQueue, 0);
+        UpdateThumb();
     }
 
     private WriteableBitmap CreateThumb()
@@ -127,35 +178,34 @@ public partial class LayerItem: ReactiveObject, IDisposable
         var thumbW = Math.Max(1, (int)(Layer.Width * scale));
         var thumbH = Math.Max(1, (int)(Layer.Height * scale));
 
-        return BitmapService.DownscaleBox(Layer.Data, Layer.Width, Layer.Height, thumbW, thumbH);
+        return BitmapService.CreateBitmap(Layer.Pixels.CreateThumbnail(thumbW, thumbH), thumbW, thumbH);
     }
 
     private void UpdateThumb()
     {
-        var bitmap = RenderData.Bitmap;
-        var dirty = Layer.ThumbDirtyRect;
-        Layer.ThumbDirtyRect = null;
-
-        if (bitmap is null || dirty is null || RenderData.Width != Layer.Width || RenderData.Height != Layer.Height)
-        {
-            RenderData.Width = Layer.Width;
-            RenderData.Height = Layer.Height;
-
-            RenderData.Bitmap = CreateThumb();
-            bitmap?.Dispose();
-
+        if (_disposed)
             return;
-        }
 
-        var region = BitmapService.ToThumbRegion(dirty.Value, Layer.Width, Layer.Height,
-            bitmap.PixelSize.Width, bitmap.PixelSize.Height);
+        Layer.ClearThumbDirty();
 
-        BitmapService.DownscaleBoxRegion(Layer.Data, Layer.Width, Layer.Height, bitmap, region);
+        var bitmap = CreateThumb();
+        var previous = RenderData.Bitmap;
+        RenderData.Width = Layer.Width;
+        RenderData.Height = Layer.Height;
         RenderData.Bitmap = bitmap;
+        this.RaisePropertyChanged(nameof(ThumbWidth));
+        this.RaisePropertyChanged(nameof(ThumbHeight));
+        this.RaisePropertyChanged(nameof(ThumbInterpolationMode));
+        previous?.Dispose();
     }
 
     public void Dispose()
     {
+        _disposed = true;
+        Interlocked.Increment(ref _thumbGeneration);
+        Volatile.Write(ref _thumbQueue, 0);
+        Layer.ThumbnailUpdateRequested -= OnThumbnailUpdateRequested;
+        _subscriptions.Dispose();
         RenderData.Bitmap?.Dispose();
         RenderData.Bitmap = null;
         GC.SuppressFinalize(this);

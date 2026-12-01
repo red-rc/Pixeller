@@ -1,10 +1,10 @@
-﻿using Pixeller.AppServices.Bitmap;
+﻿using Avalonia.Media;
 using Pixeller.Models.Canvas;
 using Pixeller.Models.Tools;
 
 namespace Pixeller.AppServices.Tools.Implementations;
 
-public class ColorPickerTool : ITool
+public class ColorPicker : ITool
 {
     public void OnPointerExited(ICanvasContext ctx)
     {
@@ -28,6 +28,7 @@ public class ColorPickerTool : ITool
         var layer = ctx.LayerManager.ActiveLayer;
         if (layer is null || ctx.HoverPixel is null) return;
 
-        ctx.PickedColor = BitmapService.GetPixelColor(layer.Data, layer.Width, ctx.HoverPixel.Value);
+        var color = layer.Pixels.ColorAt(ctx.HoverPixel.Value);
+        ctx.PickedColor = Color.FromArgb(color.Alpha, color.Red, color.Green, color.Blue);
     }
 }

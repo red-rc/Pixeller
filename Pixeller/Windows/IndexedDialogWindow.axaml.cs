@@ -6,10 +6,7 @@ namespace Pixeller.Windows;
 
 public partial class IndexedDialogWindow : Window
 {
-    public IndexedDialogWindow()
-    {
-        InitializeComponent();
-    }
+    public IndexedDialogWindow() => InitializeComponent();
 
     public IndexedDialogWindow(PixelModel model) : this()
     {

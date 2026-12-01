@@ -1,11 +1,11 @@
 ﻿using Avalonia;
-using Pixeller.AppServices.Bitmap;
 using Pixeller.Models.Canvas;
 using Pixeller.Models.Tools;
+using SkiaSharp;
 
 namespace Pixeller.AppServices.Tools.Implementations;
 
-public class FillTool : ITool
+public class PaintBucket : ITool
 {
     public void OnPointerExited(ICanvasContext ctx)
     {
@@ -29,11 +29,10 @@ public class FillTool : ITool
         var layer = ctx.LayerManager.ActiveLayer;
         if (layer is null || ctx.HoverPixel is null) return;
 
-        var dirtyRect = BitmapService.FillSimilarPixels(
-            layer.Data, 
-            layer.Width, 
-            ctx.HoverPixel.Value, 
-            ctx.DrawColor);
+        var color = ctx.DrawColor;
+        var dirtyRect = layer.Pixels.Fill(
+            ctx.HoverPixel.Value,
+            new SKColor(color.R, color.G, color.B, color.A));
 
         if (dirtyRect is PixelRect rect)
             ToolManager.InvalidatePixelData(ctx, layer, rect);

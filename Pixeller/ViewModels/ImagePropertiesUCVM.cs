@@ -19,15 +19,14 @@ public partial class ImagePropertiesUCVM(PixelModel model) : ReactiveObject
     private float _imageProportion = 0f;
     private bool _isUpdating = false;
 
-    private int _width = model.Width;
     public int Width
     {
-        get => _width;
+        get;
         set
         {
             if (_isUpdating)
             {
-                this.RaiseAndSetIfChanged(ref _width, value);
+                this.RaiseAndSetIfChanged(ref field, value);
                 return;
             }
 
@@ -39,20 +38,19 @@ public partial class ImagePropertiesUCVM(PixelModel model) : ReactiveObject
                 if (newHeight > 0) Height = newHeight;
             }
 
-            this.RaiseAndSetIfChanged(ref _width, value);
+            this.RaiseAndSetIfChanged(ref field, value);
             _isUpdating = false;
         }
-    }
+    } = model.Width;
 
-    private int _height = model.Height;
     public int Height
     {
-        get => _height;
+        get;
         set
         {
             if (_isUpdating)
             {
-                this.RaiseAndSetIfChanged(ref _height, value);
+                this.RaiseAndSetIfChanged(ref field, value);
                 return;
             }
 
@@ -64,22 +62,21 @@ public partial class ImagePropertiesUCVM(PixelModel model) : ReactiveObject
                 if (newWidth > 0) Width = newWidth;
             }
 
-            this.RaiseAndSetIfChanged(ref _height, value);
+            this.RaiseAndSetIfChanged(ref field, value);
             _isUpdating = false;
         }
-    }
+    } = model.Height;
 
-    private bool _enableProportion = false;
     public bool EnableProportion
     {
-        get => _enableProportion;
+        get;
         set
         {
             if (Width == 0 || Height == 0) return;
             else if (value) _imageProportion = (float)Width / Height;
-            this.RaiseAndSetIfChanged(ref _enableProportion, value);
+            this.RaiseAndSetIfChanged(ref field, value);
         }
-    }
+    } = false;
 
     // --- DPI ---
     [Reactive] public partial float DpiX { get; set; } = model.DpiX;
@@ -102,22 +99,21 @@ public partial class ImagePropertiesUCVM(PixelModel model) : ReactiveObject
 
     public List<string> ColorModeNames { get; } = [.. Enum.GetValues<ColorMode>().Select(cm => ColorModeToDisplay(cm.ToString()))];
 
-    private string _colorModeName = ColorModeToDisplay(model.ColorMode.ToString());
     public string ColorModeName
     {
-        get => _colorModeName;
+        get;
         set
         {
             var display = ColorModeToDisplay(ColorModeFromDisplay(value));
-            if (_colorModeName == display) return;
+            if (field == display) return;
             ColorMode = EnumHelper.StringToEnum<ColorMode>(ColorModeFromDisplay(value));
             this.RaisePropertyChanged(nameof(IsIndexed));
-            this.RaiseAndSetIfChanged(ref _colorModeName, display);
+            this.RaiseAndSetIfChanged(ref field, display);
 
-            AlphaFormatEnabled = ColorMode == ColorMode.RGBA || ColorMode == ColorMode.L;
+            AlphaFormatEnabled = ColorMode is ColorMode.RGBA or ColorMode.L;
             UpdateAvailableProperties();
         }
-    }
+    } = ColorModeToDisplay(model.ColorMode.ToString());
 
     public ColorMode ColorMode = model.ColorMode;
 
@@ -144,17 +140,16 @@ public partial class ImagePropertiesUCVM(PixelModel model) : ReactiveObject
     [Reactive] public partial List<string> BitDepthNames { get; set; } = 
         [.. ValidBitDepths[model.ColorMode].Select(b => b.ToString())];
 
-    private string _bitDepthName = model.BitDepth.ToString();
     public string BitDepthName
     {
-        get => _bitDepthName;
+        get;
         set 
         {
-            if (_bitDepthName == value || !BitDepthNames.Contains(value)) return;
+            if (field == value || !BitDepthNames.Contains(value)) return;
             BitDepth = EnumHelper.StringToEnum<BitDepth>(value);
-            this.RaiseAndSetIfChanged(ref _bitDepthName, value);
+            this.RaiseAndSetIfChanged(ref field, value);
         }
-    }
+    } = model.BitDepth.ToString();
 
     [Reactive] public partial bool BitDepthEnabled { get; set; } = true;
 
@@ -185,17 +180,16 @@ public partial class ImagePropertiesUCVM(PixelModel model) : ReactiveObject
     [Reactive] public partial List<string> ColorSpaceNames { get; set; } = 
         [.. ValidColorSpaces[model.ColorMode].Select(c => c.Id)];
 
-    private string _colorSpaceName = model.SrcColorSpace.Id;
     public string ColorSpaceName
     {
-        get => _colorSpaceName;
+        get;
         set
         {
-            if (_colorSpaceName == value || !ColorSpaceNames.Contains(value)) return;
+            if (field == value || !ColorSpaceNames.Contains(value)) return;
             ColorSpace = ColorSpace.All.First(c => c.Id == value);
-            this.RaiseAndSetIfChanged(ref _colorSpaceName, value);
+            this.RaiseAndSetIfChanged(ref field, value);
         }
-    }
+    } = model.SrcColorSpace.Id;
 
     [Reactive] public partial bool ColorSpaceEnabled { get; set; } = true;
 
@@ -222,17 +216,16 @@ public partial class ImagePropertiesUCVM(PixelModel model) : ReactiveObject
     [Reactive] public partial List<string> AlphaFormatNames { get; set; } = 
         [.. ValidAlphaFormats[model.ColorMode].Select(a => a.ToString())];
 
-    private string _alphaFormatName = model.AlphaFormat.ToString();
     public string AlphaFormatName
     {
-        get => _alphaFormatName;
+        get;
         set
         {
-            if (_alphaFormatName == value || !AlphaFormatNames.Contains(value)) return;
+            if (field == value || !AlphaFormatNames.Contains(value)) return;
             AlphaFormat = EnumHelper.StringToEnum<AlphaFormat>(value);
-            this.RaiseAndSetIfChanged(ref _alphaFormatName, value);
+            this.RaiseAndSetIfChanged(ref field, value);
         }
-    }
+    } = model.AlphaFormat.ToString();
 
     [Reactive] public partial bool AlphaFormatEnabled { get; set; } = true;
 
@@ -279,17 +272,16 @@ public partial class ImagePropertiesUCVM(PixelModel model) : ReactiveObject
 
     public List<string> CompressionNames { get; } = [.. Enum.GetValues<TiffCompressionMode>().Select(c => c.ToString())];
 
-    private string _compressionName = model.Compression.ToString();
     public string CompressionName
     {
-        get => _compressionName;
+        get;
         set
         {
-            if (_compressionName == value || !CompressionNames.Contains(value)) return;
+            if (field == value || !CompressionNames.Contains(value)) return;
             Compression = EnumHelper.StringToEnum<TiffCompressionMode>(value);
-            this.RaiseAndSetIfChanged(ref _compressionName, value);
+            this.RaiseAndSetIfChanged(ref field, value);
         }
-    }
+    } = model.Compression.ToString();
 
     public TiffCompressionMode Compression = model.Compression;
 
@@ -303,17 +295,16 @@ public partial class ImagePropertiesUCVM(PixelModel model) : ReactiveObject
 
     public List<string> PngFilterNames { get; } = [.. Enum.GetValues<PngFilterMethod>().Select(f => f.ToString())];
 
-    private string _pngFilterName = model.PngFilter.ToString();
     public string PngFilterName
     {
-        get => _pngFilterName;
+        get;
         set
         {
-            if (_pngFilterName == value || !PngFilterNames.Contains(value)) return;
+            if (field == value || !PngFilterNames.Contains(value)) return;
             PngFilter = EnumHelper.StringToEnum<PngFilterMethod>(value);
-            this.RaiseAndSetIfChanged(ref _pngFilterName, value);
+            this.RaiseAndSetIfChanged(ref field, value);
         }
-    }
+    } = model.PngFilter.ToString();
 
     public PngFilterMethod PngFilter = model.PngFilter;
 
@@ -327,17 +318,16 @@ public partial class ImagePropertiesUCVM(PixelModel model) : ReactiveObject
 
     public List<string> PngCompressionNames { get; } = [.. PngCompressionLevels.Select(PngCompressionToDisplay)];
 
-    private string _pngCompressionName = PngCompressionToDisplay(model.PngCompression);
     public string PngCompressionName
     {
-        get => _pngCompressionName;
+        get;
         set
         {
-            if (_pngCompressionName == value || !PngCompressionNames.Contains(value)) return;
+            if (field == value || !PngCompressionNames.Contains(value)) return;
             PngCompression = EnumHelper.StringToEnum<PngCompressionLevel>(value.Replace(" ", ""));
-            this.RaiseAndSetIfChanged(ref _pngCompressionName, value);
+            this.RaiseAndSetIfChanged(ref field, value);
         }
-    }
+    } = PngCompressionToDisplay(model.PngCompression);
 
     public PngCompressionLevel PngCompression = model.PngCompression;
 
@@ -349,13 +339,11 @@ public partial class ImagePropertiesUCVM(PixelModel model) : ReactiveObject
         => ReactiveCommand.CreateFromTask(async () => await ActionService.ShowIndexedPropertiesWindow(Model));
 
     [Reactive] public partial WriteableBitmap? RenderBitmap { get; set; }
-
-    private PreviewData _renderData = new(0, 0, null, null);
     public PreviewData RenderData
     {
-        get => _renderData;
-        private set => this.RaiseAndSetIfChanged(ref _renderData, value);
-    }
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    } = new(0, 0, null, null);
 
     public void PushRenderData()
     {

@@ -6,10 +6,7 @@ namespace Pixeller.Windows;
 
 public partial class ExportDialogWindow : Window
 {
-    public ExportDialogWindow()
-    {
-        InitializeComponent();
-    }
+    public ExportDialogWindow() => InitializeComponent();
 
     public ExportDialogWindow(PixelModel model, EditorVM editorVM) : this()
     {

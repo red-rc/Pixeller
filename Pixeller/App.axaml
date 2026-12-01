@@ -17,7 +17,6 @@
     </Application.DataTemplates>
 
     <Application.Resources>
-        <conv:AddConverter x:Key="AddConverter"/>
         <conv:TabToViewConverter x:Key="TabToViewConverter" />
     </Application.Resources>
 

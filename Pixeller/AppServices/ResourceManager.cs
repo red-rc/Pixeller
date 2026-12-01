@@ -13,10 +13,26 @@ namespace Pixeller.AppServices;
 
 public static class ResourceManager
 {
-    public const string AppVersion = "0.1.24";
+    public const string AppVersion = "0.1.25";
 
-    /// <summary>Shows the on-canvas FPS counter. Hardcoded on purpose.</summary>
-    public const bool DeveloperMode = true;
+    /// <summary>
+    /// Enables the single on-canvas FPS overlay. Debug builds turn it on;
+    /// release builds stay quiet unless the PIXELLER_DEVELOPER_MODE
+    /// environment variable is "1" or "true".
+    /// </summary>
+    public static bool DeveloperMode { get; } = ResolveDeveloperMode();
+
+    private static bool ResolveDeveloperMode()
+    {
+        #if DEBUG
+            return true;
+        #else
+            var value = Environment.GetEnvironmentVariable("PIXELLER_DEVELOPER_MODE");
+            return string.Equals(value, "1", StringComparison.Ordinal)
+                || string.Equals(value, "true", StringComparison.OrdinalIgnoreCase);
+        #endif
+    }
+
     public const string SettingsPath = "settings.json";
     public const string ThemesPath = "Styles/themes.json";
 

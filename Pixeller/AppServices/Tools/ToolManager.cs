@@ -2,6 +2,7 @@
 using Pixeller.AppServices.Tools.Implementations;
 using Pixeller.Models.Canvas;
 using Pixeller.Models.Tools;
+using Pixeller.Rendering.Tiles;
 using System.Collections.Generic;
 
 namespace Pixeller.AppServices.Tools;
@@ -10,22 +11,33 @@ public static class ToolManager
 {
     private static readonly Dictionary<ToolType, ITool> _tools = new()
     {
-        [ToolType.Pen] = new PenTool(),
-        [ToolType.Eraser] = new EraserTool(),
-        [ToolType.ColorPicker] = new ColorPickerTool(),
-        [ToolType.Fill] = new FillTool(),
-        [ToolType.Hand] = new HandTool(),
-        [ToolType.None] = new EmptyTool(),
+        [ToolType.Pen] = new Pen(),
+        [ToolType.Eraser] = new Eraser(),
+        [ToolType.ColorPicker] = new ColorPicker(),
+        [ToolType.PaintBucket] = new PaintBucket(),
+        [ToolType.Hand] = new Hand(),
+        [ToolType.None] = new Empty(),
     };
 
     public static ITool Get(ToolType type) => _tools[type];
 
     public static void InvalidatePixelData(ICanvasContext ctx, LayerModel layer, PixelRect dirtyRect)
     {
-        var cache = ctx.RenderCache[layer];
+        var tiles = new HashSet<TileCoord>();
+        TileGrid.AddTilesInRect(tiles, dirtyRect, layer.Width, layer.Height);
+        layer.MarkThumbDirty(tiles);
+        ctx.NotifyPixelsPainted(tiles);
+        ctx.InvalidatePixels();
+    }
 
-        cache.RenderBitmapDirty = true;
-        cache.DirtyRect = cache.DirtyRect is PixelRect existing ? existing.Union(dirtyRect) : dirtyRect;
-        layer.ThumbDirtyRect = layer.ThumbDirtyRect is PixelRect rect ? rect.Union(dirtyRect) : dirtyRect;
+    public static void NotifyStrokeCommitted(ICanvasContext ctx, LayerModel layer, IReadOnlyCollection<TileCoord> dirtyTiles)
+    {
+        if (dirtyTiles.Count == 0)
+            return;
+
+        layer.MarkThumbDirty(dirtyTiles);
+        layer.RequestThumbnailUpdate();
+        ctx.NotifyPixelsPainted(dirtyTiles);
+        ctx.InvalidatePixels();
     }
 }

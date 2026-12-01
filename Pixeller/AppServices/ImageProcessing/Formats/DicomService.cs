@@ -56,7 +56,7 @@ public static class DicomService
         }
         else
         {
-            dataset = new DicomDataset(DicomTransferSyntax.ExplicitVRLittleEndian);
+            dataset = [with(DicomTransferSyntax.ExplicitVRLittleEndian)];
             var uidGenerator = new DicomUIDGenerator();
             var sopInstanceUid = uidGenerator.Generate(DicomUID.SecondaryCaptureImageStorage);
             var now = DateTime.Now;

@@ -28,7 +28,7 @@ public class PaletteService
         var count = 0;
         fixed (byte* scrPtr = data)
         {
-            uint* src = (uint*)scrPtr;
+            var src = (uint*)scrPtr;
             var total = data.Length / 4;
 
             for (var i = 0; i < total; i++)
@@ -57,10 +57,8 @@ public class PaletteService
 
     public static Color GetClosestPaletteColor(Color color, Palette palette)
     {
-        if (palette.Colors.Count > 0 && GetClosestPaletteColorIdx(color, palette) is byte idx)
-            return palette.Colors[idx];
-
-        return color;
+        return palette.Colors.Count > 0 && GetClosestPaletteColorIdx(color, palette) is byte idx
+            ? palette.Colors[idx] : color;
     }
 
     public static byte? GetClosestPaletteColorIdx(Color color, Palette palette)

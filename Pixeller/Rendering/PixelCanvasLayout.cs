@@ -5,11 +5,7 @@ using System.Numerics;
 
 namespace Pixeller.Rendering;
 
-/// <summary>
-/// The single source of truth for canvas geometry. The image shader, the grid,
-/// the hover rectangle and the hover hit-testing all use these float operations,
-/// so they cannot disagree about where a source-pixel cell starts.
-/// </summary>
+// Single source of truth for canvas geometry; the shader, grid and hit-testing share these operations.
 internal readonly struct PixelCanvasLayout(Size viewport, int modelW, int modelH, double scale, Vector2 offset, double renderScaling)
 {
     public Size Viewport { get; } = viewport;
@@ -46,11 +42,11 @@ internal readonly struct PixelCanvasLayout(Size viewport, int modelW, int modelH
         return cell;
     }
 
-    public float CellToDipX(int cell) =>
-        SnapDevice(OriginDeviceX + cell * ScaleDevice) / (float)RenderScaling;
+    public float CellToDipX(int cell)
+        => SnapDevice(OriginDeviceX + cell * ScaleDevice) / (float)RenderScaling;
 
-    public float CellToDipY(int cell) =>
-        SnapDevice(OriginDeviceY + cell * ScaleDevice) / (float)RenderScaling;
+    public float CellToDipY(int cell)
+        => SnapDevice(OriginDeviceY + cell * ScaleDevice) / (float)RenderScaling;
 
     public double SrcToDipX(double srcX) => OriginX + srcX * Scale;
 
@@ -75,9 +71,7 @@ internal readonly struct PixelCanvasLayout(Size viewport, int modelW, int modelH
 
         if (Scale < 1)
         {
-            // Below 1x cell edges are closer than one DIP and snapping them
-            // would make several cells share a boundary. Hit-testing stays
-            // continuous; the image is drawn with the same continuous layout.
+            // Below 1x, snapping would make several cells share a boundary; keep hit-testing continuous.
             var imageLeft = OriginX;
             var imageTop = OriginY;
             var imageRight = OriginX + ImageW;
@@ -90,10 +84,7 @@ internal readonly struct PixelCanvasLayout(Size viewport, int modelW, int modelH
             var srcX = (int)Math.Floor((point.X - imageLeft) / Scale);
             var srcY = (int)Math.Floor((point.Y - imageTop) / Scale);
 
-            if ((uint)srcX >= (uint)ModelW || (uint)srcY >= (uint)ModelH)
-                return null;
-
-            return new PixelPoint(srcX, srcY);
+            return (uint)srcX >= (uint)ModelW || (uint)srcY >= (uint)ModelH ? null : new PixelPoint(srcX, srcY);
         }
 
         var left = CellToDipX(0);
@@ -107,21 +98,9 @@ internal readonly struct PixelCanvasLayout(Size viewport, int modelW, int modelH
         var x = CellXAt(point);
         var y = CellYAt(point);
 
-        if ((uint)x >= (uint)ModelW || (uint)y >= (uint)ModelH)
-            return null;
-
-        return new PixelPoint(x, y);
+        return (uint)x >= (uint)ModelW || (uint)y >= (uint)ModelH ? null : new PixelPoint(x, y);
     }
 
-    public static PixelCanvasLayout Create(
-        PixelModel model,
-        ICanvasContext context,
-        double renderScaling) =>
-        new(
-            context.Bounds.Size,
-            model.Width,
-            model.Height,
-            context.Scale,
-            context.Offset,
-            renderScaling);
+    public static PixelCanvasLayout Create(PixelModel model, ICanvasContext ctx, double renderScaling)
+        => new(ctx.Bounds.Size,model.Width, model.Height, ctx.Scale, ctx.Offset, renderScaling);
 }

@@ -82,12 +82,19 @@ public static class ImageImportService
         }
     }
 
-    public static async Task<PixelModel?> GetPixelModelFromStream(Stream? sourceStream, string? fileName = null, bool showError = true)
+    public static async Task<PixelModel?> GetPixelModelFromStream(Stream? srcStream, string? fileName = null, bool showError = true)
     {
-        if (sourceStream is null) return null;
+        if (srcStream is null) return null;
 
-        var ms = new MemoryStream();
-        await sourceStream.CopyToAsync(ms);
+        var ms = await Task.Run(async () =>
+        {
+            var buffer = srcStream.CanSeek && srcStream.Length > 0 && srcStream.Length < int.MaxValue
+                ? new MemoryStream((int)srcStream.Length)
+                : new MemoryStream();
+
+            await srcStream.CopyToAsync(buffer);
+            return buffer;
+        });
 
         var ext = !string.IsNullOrEmpty(fileName) ? Path.GetExtension(fileName).ToLowerInvariant() : string.Empty;
         var name = Path.GetFileNameWithoutExtension(fileName);
@@ -226,7 +233,7 @@ public static class ImageImportService
 
             if (info is null) return (null, null, $"{LocalizationService.Get("CantRead")}");
 
-            string? formatExt = info.Metadata.DecodedImageFormat?.FileExtensions.FirstOrDefault();
+            var formatExt = info.Metadata.DecodedImageFormat?.FileExtensions.FirstOrDefault();
 
             ms.Position = 0;
             using var image = SharpImage.Load(ms);
@@ -248,7 +255,7 @@ public static class ImageImportService
                    : (result, formatExt, (string?)null);
             }
 
-            PixelModel model = image switch
+            var model = image switch
             {
                 Image<Rgb24> img => ImageReader.ReadRgb24(img),
                 Image<Rgb48> img => ImageReader.ReadRgb48(img),

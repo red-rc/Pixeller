@@ -449,10 +449,6 @@ internal static class JpegCmykCodec
         }
     }
 
-    /// <summary>
-    /// Encodes interleaved CMYK ink data (255 = full ink) as an Adobe-style CMYK JPEG (no subsampling,
-    /// inverted samples, Adobe transform 0) and embeds <paramref name="icc"/> in APP2 chunks.
-    /// </summary>
     public static void Encode(Stream stream, byte[] cmyk, int width, int height, int quality, byte[]? icc)
     {
         quality = Math.Clamp(quality, 1, 100);

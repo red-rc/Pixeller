@@ -12,10 +12,7 @@ public partial class SettingsDialogWindow : Window
         var viewModel = new SettingsDialogVM(this);
         DataContext = viewModel;
 
-        Closing += (_, _) =>
-        {
-            viewModel.OnClosing();
-        };
+        Closing += (_, _) => viewModel.OnClosing();
     }
 
     public void RestartWindow()

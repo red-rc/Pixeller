@@ -3,7 +3,6 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
-using Avalonia.Threading;
 using DynamicData;
 using DynamicData.Binding;
 using Pixeller.AppServices;
@@ -16,7 +15,9 @@ using Pixeller.Helpers;
 using Pixeller.Models.Canvas;
 using Pixeller.Models.Tools;
 using Pixeller.Rendering;
+using Pixeller.Rendering.Tiles;
 using Pixeller.ViewModels;
+using SkiaSharp;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -29,7 +30,6 @@ namespace Pixeller.UI;
 public class Canvas : Control, ICanvasContext
 {
     private static ISettingsManager Settings => Services.Settings;
-    private Pen _gridPen = new(new SolidColorBrush(ColorHelper.HexToColor(Settings.GridColor)));
 
     public static readonly StyledProperty<PixelModel> ModelProperty =
         AvaloniaProperty.Register<Canvas, PixelModel>(nameof(Model));
@@ -76,7 +76,7 @@ public class Canvas : Control, ICanvasContext
         set => SetValue(SelectedToolProperty, value);
     }
 
-    private ITool _currentTool = new EmptyTool();
+    private ITool _currentTool = new Empty();
 
     public static bool CanEdit => Services.Navigation.GetViewModel() is EditorVM editorVM && !editorVM.IsTransforming;
 
@@ -111,33 +111,28 @@ public class Canvas : Control, ICanvasContext
         : ColorResolver.Resolve(PickedColor, Model.ColorMode, Model.Palette, Model.BitDepth);
 
     public LayerManager LayerManager { get; private set; } = null!;
-    public Dictionary<LayerModel, LayerRenderCache> RenderCache { get; } = [];
     private CompositeDisposable? _layersSubscription;
 
-    private readonly PixelCanvasRenderer _pixelRenderer = new();
-    private DispatcherTimer? _levelRefreshTimer;
     private double RenderScaling => TopLevel.GetTopLevel(this)?.RenderScaling ?? 1.0;
-
-    private static double Snap(double value) => Math.Round(value);
 
     public Canvas()
     {
         Settings.WhenAnyValue(x => x.InterpolationMode, x => x.InterpolateOnlyWhenScalingDown)
             .Subscribe(_ => UpdateInterpolationMode());
 
-        Settings.WhenAnyValue(x => x.GridColor).Subscribe(_ =>
-        {
-            _gridPen = new(new SolidColorBrush(ColorHelper.HexToColor(Settings.GridColor)));
-            InvalidateVisual();
-        });
-
+        Settings.WhenAnyValue(x => x.GridColor).Subscribe(_ => InvalidateVisual());
         Settings.WhenAnyValue(x => x.EnableGrid, x => x.GridMaxSize).Subscribe(_ => InvalidateVisual());
 
         var modelChanges = this.WhenAnyValue(x => x.Model).Where(m => m is not null);
 
-        Observable.Switch(modelChanges.Select(m => m.WhenAnyValue(x => x.Width, x => x.Height)))
+        // One resize call for the final pair of dimensions.
+        Observable.Switch(modelChanges.Select(m => Observable.FromEvent(
+            handler => m.SizeChanged += handler,
+            handler => m.SizeChanged -= handler)))
             .Subscribe(_ =>
             {
+                if (LayerManager is null || Model is null) return;
+
                 LayerManager.ResizeLayers(Model.Width, Model.Height);
                 InvalidateVisual();
             });
@@ -150,11 +145,14 @@ public class Canvas : Control, ICanvasContext
         this.GetObservable(ScaleProperty).Subscribe(_ => UpdateInterpolationMode());
     }
 
-    private void UpdateInterpolationMode()
-    {
-        var mode = Settings.InterpolateOnlyWhenScalingDown
+    private BitmapInterpolationMode CurrentInterpolationMode()
+        => Settings.InterpolateOnlyWhenScalingDown
             ? (Scale < 1 ? Settings.InterpolationMode : BitmapInterpolationMode.None)
             : Settings.InterpolationMode;
+
+    private void UpdateInterpolationMode()
+    {
+        var mode = CurrentInterpolationMode();
 
         if (RenderOptions.GetBitmapInterpolationMode(this) != mode)
             RenderOptions.SetBitmapInterpolationMode(this, mode);
@@ -165,7 +163,7 @@ public class Canvas : Control, ICanvasContext
     public void AttachLayerManager(LayerManager layerManager)
     {
         _layersSubscription?.Dispose();
-        RenderCache.Clear();
+
         LayerManager = layerManager;
         _hoverPixelColor = null;
 
@@ -173,32 +171,17 @@ public class Canvas : Control, ICanvasContext
 
         _layersSubscription = new CompositeDisposable(
             changeSet
-                .OnItemAdded(layer => RenderCache[layer] = new LayerRenderCache { RenderBitmapDirty = false })
-                .OnItemRemoved(layer => RenderCache.Remove(layer))
+                .OnItemRemoved(layer => layer.Dispose())
                 .Subscribe(_ =>
                 {
                     _hoverPixelColor = null;
                     InvalidateVisual();
                 }),
             changeSet
-                .MergeMany(layer => layer.WhenAnyValue(x => x.ThumbDirtyRect).Where(rect => rect is not null))
+                .MergeMany(layer => layer.WhenAnyValue(x => x.Pixels))
                 .Subscribe(_ =>
                 {
                     _hoverPixelColor = null;
-                    InvalidateVisual();
-                }),
-            changeSet
-                .MergeMany(layer => layer.WhenAnyValue(x => x.Data).Select(_ => layer))
-                .Subscribe(layer =>
-                {
-                    _hoverPixelColor = null;
-
-                    if (RenderCache.TryGetValue(layer, out var cache))
-                    {
-                        cache.RenderBitmapDirty = true;
-                        cache.DirtyRect = new PixelRect(0, 0, layer.Width, layer.Height);
-                    }
-
                     InvalidateVisual();
                 }),
             changeSet
@@ -215,12 +198,13 @@ public class Canvas : Control, ICanvasContext
     {
         base.OnPointerPressed(e);
 
-        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed ||
+        if (LayerManager is null ||
+            !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed ||
             LayerManager.ActiveLayer is { IsVisible: false } or { IsLocked: true } || !CanEdit) return;
 
         HoverPixel = Model is null
             ? null
-            : PixelCanvasRenderer.GetPixelAt(this, e.GetPosition(this), RenderScaling);
+            : PixelCanvasLayout.Create(Model, this, RenderScaling).PixelAt(e.GetPosition(this));
 
         _currentTool.OnPointerPressed(this);
     }
@@ -232,11 +216,11 @@ public class Canvas : Control, ICanvasContext
         var point = e.GetCurrentPoint(this);
         var hover = Model is null
             ? null
-            : PixelCanvasRenderer.GetPixelAt(this, e.GetPosition(this), RenderScaling);
+            : PixelCanvasLayout.Create(Model, this, RenderScaling).PixelAt(e.GetPosition(this));
 
         HoverPixel = Scale >= 1 || point.Properties.IsLeftButtonPressed ? hover : null;
 
-        if (!point.Properties.IsLeftButtonPressed
+        if (LayerManager is null || !point.Properties.IsLeftButtonPressed
             || LayerManager.ActiveLayer is { IsVisible: false } or { IsLocked: true } || !CanEdit) return;
 
         _currentTool.OnPointerMoved(this);
@@ -246,12 +230,31 @@ public class Canvas : Control, ICanvasContext
     {
         base.OnPointerExited(e);
         HoverPixel = null;
+        _currentTool.OnPointerExited(this);
     }
 
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
         base.OnPointerReleased(e);
-        _currentTool.OnPointerReleased(this);
+        if (LayerManager is not null)
+            _currentTool.OnPointerReleased(this);
+
+        InvalidateVisual();
+    }
+
+    private HashSet<TileCoord> _paintDirty = [];
+    private readonly List<TileLayer> _renderLayers = [];
+
+    public void InvalidatePixels()
+    {
+        _hoverPixelColor = null;
+        InvalidateVisual();
+    }
+
+    public void NotifyPixelsPainted(IEnumerable<TileCoord> dirtyTiles)
+    {
+        foreach (var tile in dirtyTiles)
+            _paintDirty.Add(tile);
     }
 
     private Color? GetHoverColor()
@@ -263,131 +266,67 @@ public class Canvas : Control, ICanvasContext
         return _hoverPixelColor;
     }
 
-    private void DrawHoverPixel(DrawingContext context, double offsetX, double offsetY)
-    {
-        if (HoverPixel is null) return;
-
-        var x0 = Snap(offsetX + HoverPixel.Value.X * Scale);
-        var y0 = Snap(offsetY + HoverPixel.Value.Y * Scale);
-        var x1 = Snap(offsetX + (HoverPixel.Value.X + 1) * Scale);
-        var y1 = Snap(offsetY + (HoverPixel.Value.Y + 1) * Scale);
-
-        var rect = new Rect(x0, y0, x1 - x0, y1 - y0);
-
-        _hoverPixelColor
-            ??= CanvasHelper.GetHighlightColor(BitmapService.GetCompositePixelColor(LayerManager.Layers, HoverPixel.Value));
-
-        if (_hoverPixelColor is Color color)
-            context.DrawRectangle(new SolidColorBrush(color), null, rect);
-    }
-
-    private void DrawGrid(DrawingContext context, double offsetX, double offsetY, double bmpW, double bmpH)
-    {
-        if (!Settings.EnableGrid) return;
-
-        var startX = Math.Max(0, (int)Math.Floor((0 - offsetX) / Scale));
-        var endX = Math.Min(Model.Width, (int)Math.Ceiling((Bounds.Width - offsetX) / Scale));
-        var startY = Math.Max(0, (int)Math.Floor((0 - offsetY) / Scale));
-        var endY = Math.Min(Model.Height, (int)Math.Ceiling((Bounds.Height - offsetY) / Scale));
-
-        if (!(Bounds.Width / Scale > Settings.GridMaxSize || Bounds.Height / Scale > Settings.GridMaxSize))
-        {
-            for (var x = startX; x <= endX; x++)
-            {
-                var posX = Snap(offsetX + x * Scale);
-                context.DrawLine(_gridPen, new Point(posX, Snap(offsetY)), new Point(posX, Snap(offsetY + bmpH)));
-            }
-            for (var y = startY; y <= endY; y++)
-            {
-                var posY = Snap(offsetY + y * Scale);
-                context.DrawLine(_gridPen, new Point(Snap(offsetX), posY), new Point(Snap(offsetX + bmpW), posY));
-            }
-        }
-    }
-
     public override void Render(DrawingContext context)
     {
         base.Render(context);
 
-        if (Model is null || LayerManager is null) return;
+        if (Model is null || LayerManager is null || Model.Width <= 0 || Model.Height <= 0) return;
 
-        var (bmpW, bmpH, offsetX, offsetY) = CanvasHelper.GetBitmapRenderInfo(Scale, Offset, Bounds, Model);
-        if (bmpW <= 0 || bmpH <= 0) return;
-
-        if (_pixelRenderer.IsAvailable)
+        foreach (var layer in LayerManager.Layers)
         {
-            var operation = _pixelRenderer.CreateOperation(
-                LayerManager.Layers,
-                RenderCache,
-                Model,
-                Bounds,
-                Scale,
-                Offset,
-                RenderScaling,
-                interpolation: RenderOptions.GetBitmapInterpolationMode(this),
-                HoverPixel,
-                Scale >= 1 ? GetHoverColor() : null,
-                Settings.EnableGrid,
-                ColorHelper.HexToColor(Settings.GridColor),
-                Settings.GridMaxSize);
+            if (!layer.Pixels.IsStroking)
+                continue;
 
-            if (operation is not null)
-            {
-                context.Custom(operation);
-                KeepRenderingWhileLevelsBuild();
-                return;
-            }
+            var committed = layer.Pixels.FlushStroke();
+            if (committed.Length > 0)
+                NotifyPixelsPainted(committed);
         }
 
-        foreach (var layer in LayerManager.Layers.Reverse())
+        _renderLayers.Clear();
+        for (var i = LayerManager.Layers.Count - 1; i >= 0; i--)
         {
-            if (!RenderCache.TryGetValue(layer, out var cache) || !layer.IsVisible) continue;
-
-            if (cache.RenderBitmapDirty && cache.DirtyRect is PixelRect dirtyRect)
-            {
-                layer.Tiles.Update(layer.Data, dirtyRect);
-
-                cache.RenderBitmapDirty = false;
-                cache.DirtyRect = null;
-            }
+            var layer = LayerManager.Layers[i];
+            if (layer.IsVisible && layer.Opacity > 0)
+                _renderLayers.Add(new TileLayer(layer.Pixels.Grid, layer.Opacity, true));
         }
 
-        context.DrawRectangle(new SolidColorBrush(Colors.Transparent), null, 
-            new Rect(offsetX, offsetY, Model.Width * Scale, Model.Height * Scale));
-
-        foreach (var layer in LayerManager.Layers.Reverse())
-            if (layer.IsVisible)
-                layer.Tiles.Draw(context, offsetX, offsetY, Scale, new Rect(Bounds.Size), layer.Opacity);
-
-        if (Scale >= 1)
+        HashSet<TileCoord>? paintDirty = null;
+        if (_paintDirty.Count > 0)
         {
-            DrawHoverPixel(context, offsetX, offsetY);
-            DrawGrid(context, offsetX, offsetY, bmpW, bmpH);
+            paintDirty = _paintDirty;
+            _paintDirty = [];
         }
-    }
 
-    /// <summary>
-    /// A zoom defers building a new level until the scale settles, and a finished
-    /// build is only drawn on the next frame. This timer keeps producing those
-    /// frames so the sharper level appears without any further user input.
-    /// </summary>
-    private void KeepRenderingWhileLevelsBuild()
-    {
-        if (_levelRefreshTimer is not null || !_pixelRenderer.HasPendingWork)
-            return;
+        var viewport = new SKRect(0, 0, (float)Bounds.Width, (float)Bounds.Height);
+        var layout = PixelCanvasLayout.Create(Model, this, RenderScaling);
 
-        _levelRefreshTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
-        _levelRefreshTimer.Tick += (_, _) =>
-        {
-            if (_pixelRenderer.HasPendingWork)
-            {
-                InvalidateVisual();
-                return;
-            }
+        var plan = TileScenePlan.Rent();
+        plan.Build(
+            _renderLayers,
+            Model.Width,
+            Model.Height,
+            viewport,
+            (float)layout.OriginX,
+            (float)layout.OriginY,
+            (float)layout.Scale);
 
-            _levelRefreshTimer?.Stop();
-            _levelRefreshTimer = null;
-        };
-        _levelRefreshTimer.Start();
+        var hoverColor = Scale >= 1 ? GetHoverColor() : null;
+
+        var operation = new TileCanvasDrawOperation(
+            plan,
+            Bounds.Size,
+            Model.Width,
+            Model.Height,
+            Scale,
+            Offset,
+            RenderScaling,
+            CurrentInterpolationMode(),
+            HoverPixel,
+            hoverColor,
+            Settings.EnableGrid,
+            ColorHelper.HexToColor(Settings.GridColor),
+            Settings.GridMaxSize,
+            paintDirty);
+        context.Custom(operation);
     }
 }

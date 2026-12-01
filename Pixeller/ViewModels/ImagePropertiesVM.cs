@@ -2,7 +2,6 @@ using Avalonia.Controls;
 using Pixeller.AppServices;
 using Pixeller.AppServices.Bitmap;
 using Pixeller.AppServices.ImageProcessing;
-using Pixeller.AppServices.Shell;
 using Pixeller.Models.Canvas;
 using System;
 using System.Collections.Generic;
@@ -20,9 +19,16 @@ public class ImagePropertiesVM : ViewBase
     public ReactiveCommand<RxVoid, RxVoid> SaveCommand { get; }
 
     private Dictionary<uint, int>? _histogram;
+    private readonly byte[] _srcData;
+    private readonly int _srcW;
+    private readonly int _srcH;
 
     public ImagePropertiesVM(Window dialog, PixelModel model, EditorVM editorVM, bool isExport = false)
     {
+        _srcData = model.Data;
+        _srcW = model.Width;
+        _srcH = model.Height;
+
         ImageProps = new ImagePropertiesUCVM(model);
 
         ImageProps.WhenAnyValue(x => x.Width, x => x.Height).Subscribe(_ => UpdatePreview(model, PreviewTrigger.Size));
@@ -31,7 +37,9 @@ public class ImagePropertiesVM : ViewBase
 
         ResetCommand = ReactiveCommand.Create(() => {
             ImageProps.LoadFrom(model);
-            ImageProps.RenderBitmap = BitmapService.CreateBitmap(model.Data, model.Width, model.Height);
+            ImageProps.RenderBitmap?.Dispose();
+            ImageProps.RenderBitmap = BitmapService.CreateBitmap(_srcData, _srcW, _srcH);
+            ImageProps.PushRenderData();
         });
 
         CancelCommand = ReactiveCommand.Create(() =>
@@ -50,7 +58,7 @@ public class ImagePropertiesVM : ViewBase
                 var layers = editorVM.LayerManager;
 
                 if (mode == ColorMode.Indexed && editorVM.Model.Palette is not null)
-                    layers.ToIndexed(editorVM.Model.Palette, model.Width);
+                    layers.ToIndexed(editorVM.Model.Palette, editorVM.Model.Width);
                 else if (mode == ColorMode.L)
                     layers.ToGrayscale();
                 else if (mode == ColorMode.LA)
@@ -64,8 +72,12 @@ public class ImagePropertiesVM : ViewBase
             }
             else
             {
+                var data = ImageProps.Width == _srcW && ImageProps.Height == _srcH
+                    ? _srcData
+                    : ResizeData(_srcData, _srcW, _srcH);
+
                 var finalModel = ImageProps.GetFinalPixelModel(
-                    model.Data, model.Name, model.Extension, model.Palette, model.DicomDataset);
+                    data, model.Name, model.Extension, model.Palette, model.DicomDataset);
 
                 var file = await ImageExportService.PickExportFileAsync(dialog, finalModel);
                 if (file is null) return;
@@ -77,21 +89,15 @@ public class ImagePropertiesVM : ViewBase
         });
     }
 
-    private byte[] ResizeData(byte[] data, int width, int height)
-    {
-        var result = BitmapService.ResizePixelData(data, width, height, ImageProps.Width, ImageProps.Height);
-
-        ImageProps.Model.Width = ImageProps.Width;
-        ImageProps.Model.Height = ImageProps.Height;
-
-        return result;
-    }
+    private byte[] ResizeData(byte[] data, int srcW, int srcH)
+        => BitmapService.ResizePixelData(data, srcW, srcH, ImageProps.Width, ImageProps.Height);
 
     private byte[] ConvertData(PixelModel model, PreviewTrigger trigger)
     {
-        byte[] result;
+        if (ImageProps.ColorMode == model.ColorMode)
+            return _srcData;
 
-        if (ImageProps.ColorMode == model.ColorMode) return model.Data;
+        byte[] result;
 
         if (ImageProps.ColorMode == ColorMode.Indexed)
         {
@@ -101,7 +107,7 @@ public class ImagePropertiesVM : ViewBase
             var srcPalette = ImageProps.isPaletteSetByUser ? ImageProps.Model.Palette : null;
 
             var (quantized, palette) = 
-                BitmapService.GetQuantized(model.Data, ImageProps.Width, ImageProps.BitDepth, srcPalette, ref _histogram);
+                BitmapService.GetQuantized(_srcData, _srcW, ImageProps.BitDepth, srcPalette, ref _histogram);
 
             if (palette != srcPalette)
                 ImageProps.isPaletteSetByUser = false;
@@ -114,12 +120,12 @@ public class ImagePropertiesVM : ViewBase
         {
             result = ImageProps.ColorMode switch
             {
-                ColorMode.L => ImageConverterService.ToGrayscale(ImageConverterService.ToRgb(model.Data)),
-                ColorMode.LA => ImageConverterService.ToGrayscale(model.Data),
-                ColorMode.RGB or ColorMode.BGR => ImageConverterService.ToRgb(model.Data),
-                ColorMode.RG => ImageConverterService.ToRedGreen(model.Data),
-                ColorMode.A => ImageConverterService.ToAlpha(model.Data),
-                _ => model.Data
+                ColorMode.L => ImageConverterService.ToGrayscale(ImageConverterService.ToRgb(_srcData)),
+                ColorMode.LA => ImageConverterService.ToGrayscale(_srcData),
+                ColorMode.RGB or ColorMode.BGR => ImageConverterService.ToRgb(_srcData),
+                ColorMode.RG => ImageConverterService.ToRedGreen(_srcData),
+                ColorMode.A => ImageConverterService.ToAlpha(_srcData),
+                _ => _srcData
             };
         }
 
@@ -136,11 +142,11 @@ public class ImagePropertiesVM : ViewBase
         {
             previewData = ConvertData(model, trigger);
 
-            if (ImageProps.Width != model.Width || ImageProps.Height != model.Height)
-                previewData = ResizeData(previewData, model.Width, model.Height);
+            if (ImageProps.Width != _srcW || ImageProps.Height != _srcH)
+                previewData = ResizeData(previewData, _srcW, _srcH);
         }
         else
-            previewData = ResizeData(ImageProps.Model.Data, model.Width, model.Height);
+            previewData = ResizeData(_srcData, _srcW, _srcH);
         
         ImageProps.RenderBitmap?.Dispose();
         ImageProps.RenderBitmap = BitmapService.CreateBitmap(previewData, ImageProps.Width, ImageProps.Height);

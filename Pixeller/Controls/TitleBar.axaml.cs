@@ -106,10 +106,7 @@ public partial class TitleBar : UserControl
         _pressedArgs = null;
     }
 
-    private void OnPointerReleased(object? sender, PointerReleasedEventArgs e)
-    {
-        _pressedArgs = null;
-    }
+    private void OnPointerReleased(object? sender, PointerReleasedEventArgs e) => _pressedArgs = null;
 
     private void OnMinimizeClick(object? sender, RoutedEventArgs e)
     {

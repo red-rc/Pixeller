@@ -64,7 +64,7 @@
 
         <Grid Grid.ColumnSpan="2" IsHitTestVisible="False">
             <ProgressBar
-                IsVisible="{Binding IsLoading}"
+                IsVisible="{Binding IsProgressVisible}"
                 Width="300"
                 Height="30"
                 HorizontalAlignment="Center"

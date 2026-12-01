@@ -20,8 +20,8 @@ public partial class StartMenuView : UserControl
         InitializeComponent();
 
         _dropHandler = new ImageDropHandler(
-            o => { (DataContext as StartMenuVM)?.DragBgOpacity = o; },
-            v => { (DataContext as StartMenuVM)?.DragImageVisible = v; });
+            o => (DataContext as StartMenuVM)?.DragBgOpacity = o,
+            v => (DataContext as StartMenuVM)?.DragImageVisible = v);
 
         DragDrop.AddDragOverHandler(this, OnDragOver);
         DragDrop.AddDragLeaveHandler(this, OnDragLeave);

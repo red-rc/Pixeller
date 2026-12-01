@@ -18,68 +18,62 @@ public sealed partial class SettingsManager : ReactiveObject, ISettingsManager
     private SettingsManager() => SetDefaults();
 
     [Reactive] public partial int GridMaxSize { get; set; }
-
-    private string _gridColor = null!;
     public string GridColor
     {
-        get => _gridColor;
-        set => this.RaiseAndSetIfChanged(ref _gridColor, value);
-    }
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    } = null!;
 
     [Reactive] public partial bool EnableGrid { get; set; }
     [Reactive] public partial bool EnableAutosave { get; set; }
     [Reactive] public partial int AutosaveFrequency { get; set; }
 
-    private string _language = null!;
     public string Language
     {
-        get => _language;
+        get;
         set
         {
-            if (_language == value) return;
+            if (field == value) return;
             LocalizationService.SetLanguage(value);
-            this.RaiseAndSetIfChanged(ref _language, value);
+            this.RaiseAndSetIfChanged(ref field, value);
         }
-    }
+    } = null!;
 
     [Reactive] public partial bool ScaleCheckerboardWithCanvas { get; set; }
     [Reactive] public partial CheckerboardScale CheckerboardScale { get; set; }
     [Reactive] public partial BitmapInterpolationMode InterpolationMode { get; set; }
     [Reactive] public partial bool InterpolateOnlyWhenScalingDown { get; set; }
 
-    private string _accentColor = null!;
     public string AccentColor
     {
-        get => _accentColor;
+        get;
         set
         {
-            if (_accentColor == value) return;
+            if (field == value) return;
 
             foreach (var theme in ResourceManager.ThemeOptions)
                 theme.ChangeAccentColor(value);
 
-            this.RaiseAndSetIfChanged(ref _accentColor, value);
+            this.RaiseAndSetIfChanged(ref field, value);
         }
-    }
+    } = null!;
 
-    private string _theme = null!;
     public string Theme
     {
-        get => _theme;
+        get;
         set
         {
-            if (_theme == value) return;
+            if (field == value) return;
             Array.Find(ResourceManager.ThemeOptions, x => x.Name == value)?.Apply();
-            this.RaiseAndSetIfChanged(ref _theme, value);
+            this.RaiseAndSetIfChanged(ref field, value);
         }
-    }
+    } = null!;
 
-    private List<PanelLayout> _layout = [];
     public List<PanelLayout> Layout
     {
-        get => _layout;
-        set => this.RaiseAndSetIfChanged(ref _layout, value);
-    }
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    } = [];
 
     public SettingsData GetSnapshot()
     {

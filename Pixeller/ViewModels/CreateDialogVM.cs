@@ -9,23 +9,21 @@ namespace Pixeller.ViewModels;
 
 public class CreateDialogVM : ReactiveObject
 {
-    private Color _backgroundColor = Colors.White;
     public Color BackgroundColor
     {
-        get => _backgroundColor;
+        get;
         set 
         {
-            this.RaiseAndSetIfChanged(ref _backgroundColor, value);
+            this.RaiseAndSetIfChanged(ref field, value);
             PushRenderData();
         }
-    }
+    } = Colors.White;
 
-    private PreviewData _renderData = new(0, 0, null, null);
     public PreviewData RenderData
     {
-        get => _renderData;
-        private set => this.RaiseAndSetIfChanged(ref _renderData, value);
-    }
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    } = new(0, 0, null, null);
 
     private void PushRenderData()
     {

@@ -1,6 +1,7 @@
 ﻿using FellowOakDicom;
 using ReactiveUI.SourceGenerators;
 using SixLabors.ImageSharp.Formats.Png;
+using System;
 
 namespace Pixeller.Models.Canvas;
 
@@ -43,6 +44,20 @@ public partial class PixelModel : ReactiveObject
 
     [Reactive] public partial int Width { get; set; }
     [Reactive] public partial int Height { get; set; }
+
+    // Raised once after both dimensions were applied by "Resize".
+    public event Action? SizeChanged;
+
+    public void Resize(int width, int height)
+    {
+        if (width == Width && height == Height)
+            return;
+
+        Width = width;
+        Height = height;
+        SizeChanged?.Invoke();
+    }
+
     [Reactive] public partial float DpiX { get; set; } = 96f;
     [Reactive] public partial float DpiY { get; set; } = 96f;
 

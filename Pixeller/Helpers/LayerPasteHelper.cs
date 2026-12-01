@@ -4,25 +4,35 @@ using Pixeller.AppServices.Canvas;
 using Pixeller.Models.Canvas;
 using Pixeller.ViewModels;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace Pixeller.Helpers;
 
 public static class LayerPasteHelper
 {
-    public static void InsertPasted(PixelModel model, LayerManager layerManager, LayerPanelVM vm)
+    public static async Task InsertPastedAsync(PixelModel model, LayerManager layerManager, LayerPanelVM vm)
     {
-        var (targetW, targetH) = BitmapService.FitToCanvas(model.Width, model.Height, vm.OriginalWidth, vm.OriginalHeight);
+        var canvasW = vm.OriginalWidth;
+        var canvasH = vm.OriginalHeight;
 
-        if (targetW != model.Width || targetH != model.Height)
-            model.Data = BitmapService.ResizePixelDataScaled(model.Data, model.Width, model.Height, targetW, targetH);
+        var data = await Task.Run(() =>
+        {
+            var (targetW, targetH) = BitmapService.FitToCanvas(model.Width, model.Height, canvasW, canvasH);
 
-        model.Data = BitmapService.CenterOnCanvas(model.Data, targetW, targetH, vm.OriginalWidth, vm.OriginalHeight);
+            var pixels = targetW != model.Width || targetH != model.Height
+                ? BitmapService.ResizePixelDataScaled(model.Data, model.Width, model.Height, targetW, targetH)
+                : model.Data;
 
-        var newLayer = new LayerModel(
-            vm.OriginalWidth,
-            vm.OriginalHeight,
-            model.Data,
-            model.Name ?? $"{LocalizationService.Get("Layer")} {layerManager.Layers.Count + 1}");
+            return BitmapService.CenterOnCanvas(pixels, targetW, targetH, canvasW, canvasH);
+        });
+
+        model.Data = data;
+
+        var newLayer = await Task.Run(() => new LayerModel(
+            canvasW,
+            canvasH,
+            data,
+            model.Name ?? $"{LocalizationService.Get("Layer")} {layerManager.Layers.Count + 1}"));
 
         var activeLayerItem = vm.LayerItems.FirstOrDefault(x => x.Layer == layerManager.ActiveLayer);
         var index = activeLayerItem is not null ? vm.LayerItems.IndexOf(activeLayerItem) : 0;
@@ -30,7 +40,7 @@ public static class LayerPasteHelper
         layerManager.Layers.Insert(index, newLayer);
         vm.SelLayerItem = vm.LayerItems.FirstOrDefault(x => x.Layer == newLayer);
 
-        if (Services.Navigation.GetViewModel() is not EditorVM editorvm) return;
-        editorvm.NotifyLayersPasted([newLayer]);
+        if (Services.Navigation.GetViewModel() is EditorVM editorvm)
+            editorvm.NotifyLayersPasted([newLayer]);
     }
 }

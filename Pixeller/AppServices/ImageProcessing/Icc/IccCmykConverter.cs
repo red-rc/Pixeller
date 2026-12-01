@@ -3,11 +3,9 @@ using System.Threading.Tasks;
 
 namespace Pixeller.AppServices.ImageProcessing.Icc;
 
-/// <summary>
-/// Minimal ICC engine: CMYK (device) &lt;-&gt; sRGB through the profile's A2B0 / B2A0 tables.
-/// The PCS (D50 Lab or XYZ) is adapted to the sRGB D65 white point with the Bradford matrices baked into
-/// the sRGB &lt;-&gt; XYZ(D50) matrices below. Editor data stays BGRA sRGB.
-/// </summary>
+// Minimal ICC engine: CMYK (device) &lt;-&gt; sRGB through the profile's A2B0 / B2A0 tables.
+// The PCS (D50 Lab or XYZ) is adapted to the sRGB D65 white point with the Bradford matrices baked into
+// the sRGB &lt;-&gt; XYZ(D50) matrices below. Editor data stays BGRA sRGB.
 public sealed class IccCmykConverter
 {
     private const int Chunk = 2048;
@@ -37,7 +35,7 @@ public sealed class IccCmykConverter
     public bool CanImport => _profile.A2B is not null;
     public bool CanExport => _profile.B2A is not null;
 
-    /// <summary>Parses a CMYK ICC profile; null if it is not a usable CMYK profile.</summary>
+    // Parses a CMYK ICC profile; null if it is not a usable CMYK profile.
     public static IccCmykConverter? TryCreate(byte[]? icc)
     {
         var profile = IccCmykProfile.TryParse(icc);
@@ -69,7 +67,7 @@ public sealed class IccCmykConverter
 
     // --- PCS encoding ---
 
-    /// <summary>Normalised LUT output (0..1) -> XYZ (D50, Y of media white = 1).</summary>
+    // Normalised LUT output (0..1) -> XYZ (D50, Y of media white = 1).
     private static void PcsToXyz(PcsEncoding enc, float a, float b, float c, out float x, out float y, out float z)
     {
         if (enc == PcsEncoding.Xyz)
@@ -129,9 +127,7 @@ public sealed class IccCmykConverter
 
     // --- CMYK -> BGRA ---
 
-    /// <summary>
-    /// Converts interleaved 8-bit CMYK (ink coverage, 255 = full ink) into opaque BGRA sRGB.
-    /// </summary>
+    // Converts interleaved 8-bit CMYK (ink coverage, 255 = full ink) into opaque BGRA sRGB.
     public byte[] CmykToBgra(byte[] cmyk, int pixels)
     {
         var lut = _profile.A2B ?? throw new InvalidOperationException("Profile has no A2B table");
@@ -174,10 +170,8 @@ public sealed class IccCmykConverter
 
     // --- BGRA -> CMYK ---
 
-    /// <summary>
-    /// Converts BGRA sRGB into interleaved 8-bit CMYK (255 = full ink) via B2A0.
-    /// Transparent pixels are composited onto white since CMYK has no alpha.
-    /// </summary>
+    // Converts BGRA sRGB into interleaved 8-bit CMYK (255 = full ink) via B2A0.
+    // Transparent pixels are composited onto white since CMYK has no alpha.
     public byte[] BgraToCmyk(byte[] bgra)
     {
         var lut = _profile.B2A ?? throw new InvalidOperationException("Profile has no B2A table");

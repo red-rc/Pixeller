@@ -1,31 +1,28 @@
 using System;
+using System.Threading;
 
 namespace Pixeller.Rendering;
 
-/// <summary>Smoothed frames-per-second value for the developer overlay.</summary>
-internal static class FrameCounter
+// Smoothed interval between render callbacks; not compositor-present FPS.
+internal sealed class FrameCounter
 {
-    private static readonly object Gate = new();
-    private static long _windowStart;
-    private static int _frames;
-    private static double _fps = 60;
+    public static readonly FrameCounter Canvas = new();
 
-    public static double Tick()
+    private readonly Lock _gate = new();
+    private long _last;
+    private double _fps = 60;
+
+    public double Tick()
     {
         var now = Environment.TickCount64;
-        lock (Gate)
+        lock (_gate)
         {
-            if (_windowStart == 0)
-                _windowStart = now;
+            var delta = now - _last;
+            _last = now;
 
-            _frames++;
-            var elapsed = now - _windowStart;
-            if (elapsed >= 750)
-            {
-                _fps = _frames * 1000.0 / elapsed;
-                _frames = 0;
-                _windowStart = now;
-            }
+            // A pause between gestures is not a slow frame.
+            if (delta is > 0 and < 250)
+                _fps = _fps * 0.9 + 1000.0 / delta * 0.1;
 
             return _fps;
         }

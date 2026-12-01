@@ -5,11 +5,7 @@ using System.Collections.Generic;
 
 namespace Pixeller.AppServices.Settings;
 
-/// <summary>
-/// DTO для серіалізації налаштувань у JSON.
-/// Розділений з <see cref="SettingsManager"/> (синглтон з побічними ефектами в сеттерах),
-/// щоб System.Text.Json міг коректно десеріалізувати config.json.
-/// </summary>
+// DTO for JSON serialization.
 public sealed class SettingsData
 {
     public int GridMaxSize { get; set; }

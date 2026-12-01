@@ -55,35 +55,29 @@ public static class ImageExportService
 
     public static async Task<IStorageFile?> PickExportFileAsync(Window dialog, PixelModel model)
     {
-        List<FilePickerFileType>? validFileTypes;
-
-        if (model.ColorMode is ColorMode.Indexed)
+        var validFileTypes = model.ColorMode switch
         {
-            validFileTypes = [.. ExportFileTypes.Where(t => t.Patterns is not null && t.Patterns.Any(p =>
+            ColorMode.Indexed => [.. ExportFileTypes.Where(t => t.Patterns is not null && t.Patterns.Any(p =>
                 p.Equals("*.png", StringComparison.OrdinalIgnoreCase) ||
                 p.Equals("*.bmp", StringComparison.OrdinalIgnoreCase) ||
-                p.Equals("*.gif", StringComparison.OrdinalIgnoreCase)))];
-        }
-        else if (model.ColorMode is ColorMode.LA)
-        {
-            validFileTypes = [.. ExportFileTypes.Where(t => t.Patterns is not null && t.Patterns.Any(p =>
+                p.Equals("*.gif", StringComparison.OrdinalIgnoreCase)))],
+
+                    ColorMode.LA => [.. ExportFileTypes.Where(t => t.Patterns is not null && t.Patterns.Any(p =>
                 !p.Equals("*.jpg", StringComparison.OrdinalIgnoreCase) &&
                 !p.Equals("*.jpeg", StringComparison.OrdinalIgnoreCase) &&
                 !p.Equals("*.dcm", StringComparison.OrdinalIgnoreCase) &&
                 !p.Equals("*.dicom", StringComparison.OrdinalIgnoreCase) &&
-                !p.Equals("*.pbm", StringComparison.OrdinalIgnoreCase)))];
-        }
-        else if (model.ColorMode is ColorMode.CMYK)
-        {
-            validFileTypes = [.. ExportFileTypes.Where(t => t.Patterns is not null && t.Patterns.Any(p =>
+                !p.Equals("*.pbm", StringComparison.OrdinalIgnoreCase)))],
+
+                    ColorMode.CMYK => [.. ExportFileTypes.Where(t => t.Patterns is not null && t.Patterns.Any(p =>
                 p.Equals("*.jpg", StringComparison.OrdinalIgnoreCase) ||
                 p.Equals("*.jpeg", StringComparison.OrdinalIgnoreCase) ||
                 p.Equals("*.pdf", StringComparison.OrdinalIgnoreCase) ||
                 p.Equals("*.tif", StringComparison.OrdinalIgnoreCase) ||
-                p.Equals("*.tiff", StringComparison.OrdinalIgnoreCase)))];
-        }
-        else
-            validFileTypes = ExportFileTypes;
+                p.Equals("*.tiff", StringComparison.OrdinalIgnoreCase)))],
+
+            _ => ExportFileTypes
+        };
 
         var defaultType = validFileTypes.FirstOrDefault(t =>
             t.Patterns is not null && t.Patterns.Any(p => p.TrimStart('*', '.').Equals(model.Extension, StringComparison.OrdinalIgnoreCase)));
@@ -218,9 +212,9 @@ public static class ImageExportService
             {
                 for (var i = 0; i < result.Length; i += 4)
                 {
-                    byte* pixel = ptr + i;
-        
-                    byte a = pixel[3];
+                    var pixel = ptr + i;
+
+                    var a = pixel[3];
                     if (a == 0) continue;
         
                     pixel[0] = (byte)(pixel[0] * a / 255);

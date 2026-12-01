@@ -9,8 +9,8 @@ public class ImageConverterService
         fixed (byte* srcPtr = bgraData)
         fixed (byte* dstPtr = result)
         {
-            uint* src = (uint*)srcPtr;
-            uint* dst = (uint*)dstPtr;
+            var src = (uint*)srcPtr;
+            var dst = (uint*)dstPtr;
 
             for (var i = 0; i < bgraData.Length / 4; i++)
             {
@@ -36,8 +36,8 @@ public class ImageConverterService
         fixed (byte* srcPtr = bgraData)
         fixed (byte* dstPtr = result)
         {
-            uint* src = (uint*)srcPtr;
-            uint* dst = (uint*)dstPtr;
+            var src = (uint*)srcPtr;
+            var dst = (uint*)dstPtr;
 
             for (var i = 0; i < bgraData.Length / 4; i++)
                 dst[i] = src[i] | 0xFF000000;
@@ -53,8 +53,8 @@ public class ImageConverterService
         fixed (byte* srcPtr = bgraData)
         fixed (byte* dstPtr = result)
         {
-            uint* src = (uint*)srcPtr;
-            uint* dst = (uint*)dstPtr;
+            var src = (uint*)srcPtr;
+            var dst = (uint*)dstPtr;
 
             for (var i = 0; i < bgraData.Length / 4; i++)
                 dst[i] = src[i] & 0xFFFFFF00u;
@@ -70,8 +70,8 @@ public class ImageConverterService
         fixed (byte* srcPtr = bgraData)
         fixed (byte* dstPtr = result)
         {
-            uint* src = (uint*)srcPtr;
-            uint* dst = (uint*)dstPtr;
+            var src = (uint*)srcPtr;
+            var dst = (uint*)dstPtr;
 
             for (var i = 0; i < bgraData.Length / 4; i++)
             {

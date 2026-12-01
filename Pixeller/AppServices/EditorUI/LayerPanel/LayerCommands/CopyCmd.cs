@@ -1,4 +1,4 @@
-﻿using Avalonia.Controls;
+using Avalonia.Controls;
 using Avalonia.Input;
 using Pixeller.AppServices.Canvas;
 using Pixeller.Helpers;
@@ -6,6 +6,7 @@ using Pixeller.Models.Canvas;
 using Pixeller.ViewModels;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
 
 namespace Pixeller.AppServices.EditorUI.LayerPanel.LayerCommands;
@@ -16,26 +17,23 @@ public class CopyCmd(LayerPanelVM vm, ListBox layerListBox, TopLevel topLevel) :
     {
         if (Vm.SelLayerItems is null || Vm.SelLayerItems.Count == 0 || layerManager is null || !CanExecute) return;
 
-        var sources = GetSources();
-        var layers = GetLayers(layerManager);
-        if (TopLevel.Clipboard is not { } clipboard || layers is null || layers.Count == 0) return;
+        var layers = await GetLayersAsync(layerManager);
+        if (layers is null || layers.Count == 0) return;
 
-        var shared = sources is not null && sources.Count == layers.Count;
-        if (shared)
-            Pixeller.Rendering.ClipboardSnapshots.Replace(sources!, layers);
+        if (TopLevel.Clipboard is not { } clipboard)
+        {
+            foreach (var layer in layers)
+                layer.Dispose();
 
-        var item = await Task.Run(() => 
-            DataTransferItem.Create(LayerClipboardSerializer.FormatId, LayerClipboardSerializer.Serialize(layers)));
+            return;
+        }
+
+        // The snapshot owns the copy-on-write layers. Replacing it releases the previous Ctrl+C;
+        var token = LayerClipboard.Replace(layers);
+        var item = DataTransferItem.Create(LayerClipboardSerializer.TokenFormat, Encoding.UTF8.GetBytes(token));
 
         var dataTransfer = new DataTransfer();
         dataTransfer.Add(item);
-
-        if (shared && Pixeller.Rendering.ClipboardSnapshots.Token is string token)
-        {
-            dataTransfer.Add(DataTransferItem.Create(
-                LayerClipboardSerializer.TokenFormat,
-                System.Text.Encoding.UTF8.GetBytes(token)));
-        }
 
         await clipboard.SetDataAsync(dataTransfer);
     }
@@ -48,25 +46,32 @@ public class CopyCmd(LayerPanelVM vm, ListBox layerListBox, TopLevel topLevel) :
         return ordered.Count == 0 ? null : [.. ordered.Select(x => x.Layer)];
     }
 
-    public List<LayerModel>? GetLayers(LayerManager layerManager)
+    public Task<List<LayerModel>?> GetLayersAsync(LayerManager layerManager)
     {
-        if (Vm.SelLayerItems is null || Vm.SelLayerItems.Count == 0) return null;
+        if (Vm.SelLayerItems is null || Vm.SelLayerItems.Count == 0)
+            return Task.FromResult<List<LayerModel>?>(null);
 
         var ordered = GetOrdered(Vm.SelLayerItems);
-        if (ordered.Count == 0) return null;
+        if (ordered.Count == 0)
+            return Task.FromResult<List<LayerModel>?>(null);
 
-        List<LayerModel> layers = [.. ordered.Select(x => new LayerModel(
-            x.Layer.Width,
-            x.Layer.Height,
-            (byte[])x.Layer.Data.Clone(),
-            LayerNameHelper.GetLayerName(layerManager, x.Layer.Name),
-            x.Layer.IsEmpty)
+        var sources = ordered.Select(x => x.Layer).ToList();
+
+        var layers = new List<LayerModel>(sources.Count);
+        foreach (var source in sources)
         {
-            Opacity = x.Layer.Opacity,
-            IsVisible = x.Layer.IsVisible,
-            IsLocked = x.Layer.IsLocked
-        })];
+            layers.Add(new LayerModel(
+                source.Width,
+                source.Height,
+                source.Pixels.Clone(),
+                LayerNameHelper.GetLayerName(layerManager, source.Name))
+            {
+                Opacity = source.Opacity,
+                IsVisible = source.IsVisible,
+                IsLocked = source.IsLocked
+            });
+        }
 
-        return layers;
+        return Task.FromResult<List<LayerModel>?>(layers);
     }
 }

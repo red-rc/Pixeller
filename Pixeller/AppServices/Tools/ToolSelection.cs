@@ -4,16 +4,15 @@ namespace Pixeller.AppServices.Tools;
 
 public class ToolSelection : ReactiveObject
 {
-    private ToolType _selectedTool;
     public ToolType SelectedTool
     {
-        get => _selectedTool;
+        get;
         set
         {
-            this.RaiseAndSetIfChanged(ref _selectedTool, value);
+            this.RaiseAndSetIfChanged(ref field, value);
             this.RaisePropertyChanged(nameof(IsPenEnabled));
             this.RaisePropertyChanged(nameof(IsColorPickerEnabled));
-            this.RaisePropertyChanged(nameof(IsFillEnabled));
+            this.RaisePropertyChanged(nameof(IsPaintBucketEnabled));
             this.RaisePropertyChanged(nameof(IsEraserEnabled));
             this.RaisePropertyChanged(nameof(IsHandEnabled));
         }
@@ -43,14 +42,14 @@ public class ToolSelection : ReactiveObject
         }
     }
 
-    public bool IsFillEnabled
+    public bool IsPaintBucketEnabled
     {
-        get => SelectedTool == ToolType.Fill;
+        get => SelectedTool == ToolType.PaintBucket;
         set
         {
             if (value)
-                SelectedTool = ToolType.Fill;
-            else if (SelectedTool == ToolType.Fill)
+                SelectedTool = ToolType.PaintBucket;
+            else if (SelectedTool == ToolType.PaintBucket)
                 SelectedTool = ToolType.None;
         }
     }

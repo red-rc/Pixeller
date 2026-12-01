@@ -38,13 +38,11 @@ public class MenuCommandsVM : ReactiveObject
     public ReactiveCommand<RxVoid, RxVoid> ReportCommand { get; }
     public ReactiveCommand<RxVoid, RxVoid> ContactUsCommand { get; }
     public ReactiveCommand<RxVoid, RxVoid> AboutCommand { get; }
-
-    private string _windowStateHeader = LocalizationService.Get("FullScreen");
     public string WindowStateHeader
     {
-        get => _windowStateHeader;
-        set => this.RaiseAndSetIfChanged(ref _windowStateHeader, value);
-    }
+        get;
+        set => this.RaiseAndSetIfChanged(ref field, value);
+    } = LocalizationService.Get("FullScreen");
 
     public MenuCommandsVM()
     {
@@ -53,20 +51,15 @@ public class MenuCommandsVM : ReactiveObject
             .Select(view => view is EditorVM)
             .DistinctUntilChanged();
 
-        Settings.WhenAnyValue(x => x.Language).Subscribe(_ =>
-        {
-            WindowStateHeader = LocalizationService.Get(Services.WindowState.Current == WindowState.FullScreen
+        Settings.WhenAnyValue(x => x.Language)
+            .Subscribe(_ => WindowStateHeader = LocalizationService.Get(Services.WindowState.Current == WindowState.FullScreen
                 ? "Windowed"
-                : "FullScreen");
-        });
+                : "FullScreen"));
 
-        Services.WindowState.WhenAnyValue(x => x.Current).Subscribe(state =>
-        { 
-            if (state == WindowState.FullScreen)
-                WindowStateHeader = LocalizationService.Get("Windowed");
-            else
-                WindowStateHeader = LocalizationService.Get("FullScreen");
-        });
+        Services.WindowState.WhenAnyValue(x => x.Current)
+            .Subscribe(state => WindowStateHeader = state == WindowState.FullScreen
+                ? LocalizationService.Get("Windowed")
+                : LocalizationService.Get("FullScreen"));
 
         CreateCommand = ReactiveCommand.CreateFromTask(ActionService.ShowCreateWindow);
         OpenCommand = ReactiveCommand.Create(OnOpen);
@@ -160,12 +153,7 @@ public class MenuCommandsVM : ReactiveObject
     }
 
     private static void OnWindowState(bool isFullscreen) 
-    {
-        if (isFullscreen)
-            Services.WindowState.Current = Services.WindowState.PrevWindowState;
-        else
-            Services.WindowState.Current = WindowState.FullScreen;
-    }
+        => Services.WindowState.Current = isFullscreen ? Services.WindowState.PrevWindowState : WindowState.FullScreen;
 
     private static void OnLightTheme()
     {

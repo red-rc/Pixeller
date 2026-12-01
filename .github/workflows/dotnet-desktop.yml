@@ -35,7 +35,7 @@ jobs:
       - name: Install .NET SDK
         uses: actions/setup-dotnet@v4.3.0
         with:
-          dotnet-version: '10.0.302'
+          dotnet-version: '11.0.100'
 
       - name: Publish Application
         run: >

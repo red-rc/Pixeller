@@ -4,6 +4,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:ui="using:Pixeller.UI"
+    xmlns:editor="using:Pixeller.Controls.Editor"
     mc:Ignorable="d" d:DesignWidth="300" d:DesignHeight="450"
     x:Class="Pixeller.Controls.Editor.LayerPanel"
     xmlns:model="clr-namespace:Pixeller.Models.LayerPanel"
@@ -99,21 +100,24 @@
             <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="model:LayerItem">
                     <Grid ColumnDefinitions="Auto,*,Auto,Auto" Background="Transparent">
-                        <Border
+                        <ui:ThumbnailShadow
                             Grid.Column="0"
-                            Margin="5,5,10,5"
-                            Width="{Binding ThumbWidth}"
-                            Height="{Binding ThumbHeight}"
+                            Margin="-2,-2,3,-2"
+                            Padding="7"
                             VerticalAlignment="Center"
-                            Background="{x:Static ui:ThumbnailBackground.Brush}"
-                            BoxShadow="{DynamicResource CardShadow}">
-                            <Image
-                                Source="{Binding RenderData.Bitmap}"
+                            Shadow="{DynamicResource CardShadow}">
+                            <Border
                                 Width="{Binding ThumbWidth}"
                                 Height="{Binding ThumbHeight}"
-                                Stretch="Fill"
-                                RenderOptions.BitmapInterpolationMode="LowQuality" />
-                        </Border>
+                                Background="{x:Static ui:ThumbnailBackground.Brush}">
+                                <ui:ThumbnailImage
+                                    Source="{Binding RenderData.Bitmap}"
+                                    Width="{Binding ThumbWidth}"
+                                    Height="{Binding ThumbHeight}"
+                                    Stretch="Fill"
+                                    InterpolationMode="{Binding ThumbInterpolationMode}" />
+                            </Border>
+                        </ui:ThumbnailShadow>
 
                         <Grid Grid.Column="1" VerticalAlignment="Center">
                             <TextBlock 

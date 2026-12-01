@@ -48,10 +48,7 @@ public class ColorBox
         int r = MaxR - MinR, g = MaxG - MinG, b = MaxB - MinB, a = MaxA - MinA;
         var max = Math.Max(Math.Max(r, g), Math.Max(b, a));
 
-        if (max == r) return ChannelType.Red;
-        if (max == g) return ChannelType.Green;
-        if (max == b) return ChannelType.Blue;
-        return ChannelType.Alpha;
+        return max == r ? ChannelType.Red : max == g ? ChannelType.Green : max == b ? ChannelType.Blue : ChannelType.Alpha;
     }
 
     private interface IKey { byte Get(Color c); }
@@ -121,11 +118,10 @@ public class ColorBox
     
             sumWeight += weight;
         }
-    
-        if (sumWeight == 0)
-            return Color.FromArgb(0, 0, 0, 0);
-    
-        return Color.FromArgb(
+
+        return sumWeight == 0
+            ? Color.FromArgb(0, 0, 0, 0)
+            : Color.FromArgb(
             (byte)(sumA / sumWeight),
             (byte)(sumR / sumWeight),
             (byte)(sumG / sumWeight),

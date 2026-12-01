@@ -66,13 +66,12 @@ public partial class EditorVM : ViewBase
 
     private const int ScaleStep = 8;
 
-    private double _scale;
     public double Scale
     {
-        get => _scale;
+        get;
         set
         {
-            this.RaiseAndSetIfChanged(ref _scale, Math.Clamp(value, MinScale, MaxScale));
+            this.RaiseAndSetIfChanged(ref field, Math.Clamp(value, MinScale, MaxScale));
             UpdateScaleText();
             this.RaisePropertyChanged(nameof(ScaleText));
         }
@@ -182,9 +181,7 @@ public partial class EditorVM : ViewBase
         MaxScale = (int)(Math.Ceiling(borderSize / 8 / ScaleStep) * ScaleStep);
         BaseScale = Math.Max(MinScale, minRatio * 0.8);
 
-        if (_viewAdjusted)
-            Scale = _scale;
-        else
+        if (!_viewAdjusted)
         {
             Scale = BaseScale;
             Offset = Vector2.Zero;

@@ -8,6 +8,10 @@
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <DebugType>none</DebugType>
     <DebugSymbols>false</DebugSymbols>
+	<CopyOutputSymbolsToPublishDirectory>false</CopyOutputSymbolsToPublishDirectory>
+    <PublishAot>true</PublishAot>
+    <IsAotCompatible>true</IsAotCompatible>
+	<StripSymbols>true</StripSymbols>
   </PropertyGroup>
 
   <PropertyGroup>
@@ -43,10 +47,10 @@
     <ProjectReference Include="..\Pixeller\Pixeller.csproj" />
   </ItemGroup>
 
-  <Target Name="RemoveNativePdb" AfterTargets="Publish">
-    <ItemGroup>
-      <FilesToDelete Include="$(PublishDir)**\*.pdb" />
-    </ItemGroup>
-    <Delete Files="@(FilesToDelete)" />
-  </Target>
+	<Target Name="RemovePdbs" AfterTargets="ComputeResolvedFilesToPublishList">
+	<ItemGroup>
+		<ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
+			Condition="'%(Extension)' == '.pdb'" />
+	</ItemGroup>
+	</Target>
 </Project>

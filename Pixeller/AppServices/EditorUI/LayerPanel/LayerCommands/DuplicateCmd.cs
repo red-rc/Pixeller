@@ -13,9 +13,11 @@ public class DuplicateCmd(LayerPanelVM vm, ListBox layerListBox, TopLevel topLev
 
         var copy = new CopyCmd(Vm, LayerListBox, TopLevel);
         var sources = copy.GetSources();
-        var layers = copy.GetLayers(layerManager);
+        if (sources is null || sources.Count == 0) return;
+
+        var layers = await copy.GetLayersAsync(layerManager);
         if (layers is null || layers.Count == 0) return;
 
-        new PasteCmd(Vm, LayerListBox, TopLevel).InsertLayers(layers, layerManager, sources, cloneData: false);
+        new PasteCmd(Vm, LayerListBox, TopLevel).InsertLayers(layers, layerManager, clonePixels: false);
     }
 }

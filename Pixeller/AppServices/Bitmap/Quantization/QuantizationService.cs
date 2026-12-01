@@ -18,7 +18,7 @@ public class QuantizationService
 
         fixed (byte* srcPtr = data)
         {
-            uint* src = (uint*)srcPtr;
+            var src = (uint*)srcPtr;
             var count = data.Length / 4;
 
             for (var i = 0; i < count; i++)

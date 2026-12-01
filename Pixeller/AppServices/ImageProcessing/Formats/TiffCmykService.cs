@@ -54,9 +54,9 @@ public static class TiffCmykService
 
         public byte[]? Bytes(ushort tag)
         {
-            if (!Entries.TryGetValue(tag, out var e)) return null;
-            if (e.valueOffset < 0 || e.valueOffset + e.count > Data.Length) return null;
-            return Data.AsSpan((int)e.valueOffset, e.count).ToArray();
+            return !Entries.TryGetValue(tag, out var e)
+                ? null
+                : e.valueOffset < 0 || e.valueOffset + e.count > Data.Length ? null : Data.AsSpan((int)e.valueOffset, e.count).ToArray();
         }
 
         public double Rational(ushort tag, double def)
@@ -112,9 +112,7 @@ public static class TiffCmykService
         return ifd;
     }
 
-    /// <summary>
-    /// True when the stream holds a TIFF this service can decode (CMYK, chunky, stripped).
-    /// </summary>
+    // True when the stream holds a TIFF this service can decode (CMYK, chunky, stripped).
     public static bool IsCmyk(Stream stream)
     {
         var pos = stream.Position;
@@ -442,9 +440,7 @@ public static class TiffCmykService
         ms.CopyTo(stream);
     }
 
-    /// <summary>
-    /// True if an ICC profile header declares the CMYK colour space ('CMYK' at offset 16).
-    /// </summary>
-    public static bool IsCmykIcc(byte[] icc) =>
-        icc.Length > 20 && icc[16] == 'C' && icc[17] == 'M' && icc[18] == 'Y' && icc[19] == 'K';
+    // True if an ICC profile header declares the CMYK colour space ('CMYK' at offset 16).
+    public static bool IsCmykIcc(byte[] icc)
+        => icc.Length > 20 && icc[16] == 'C' && icc[17] == 'M' && icc[18] == 'Y' && icc[19] == 'K';
 }

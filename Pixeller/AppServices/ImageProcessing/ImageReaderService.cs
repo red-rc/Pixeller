@@ -26,9 +26,7 @@ public static class ImageReaderService
         return (x, y);
     }
 
-    /// <summary>
-    /// Converts any image into a 32-bit BGRA byte array (native to the UI).
-    /// </summary>
+    // Converts any image into a 32-bit BGRA byte array (native to the UI).
     private static PixelModel ReadAsBgra32(Image image, ColorMode mode, BitDepth bitDepth, AlphaFormat alpha = AlphaFormat.None,
         ColorSpace? colorSpace = null, Palette? palette = null)
     {
@@ -49,8 +47,7 @@ public static class ImageReaderService
         if (icc is not null && effectiveColorSpace.Family == ColorFamily.Rgb)
         {
             var detected = Detect(icc);
-            if (detected is null) effectiveColorSpace = ColorSpace.Custom;
-            else effectiveColorSpace = detected;
+            effectiveColorSpace = detected is null ? ColorSpace.Custom : detected;
         }
 
         var bgraData = BitmapService.SwapRB(rgbaData);
@@ -83,10 +80,10 @@ public static class ImageReaderService
             return hay.IndexOf(ascii) >= 0 || hay.IndexOf(be) >= 0;
         }
 
-        if (Has(head, "Adobe RGB")) return ColorSpace.AdobeRgb;
-        if (Has(head, "Display P3")) return ColorSpace.DisplayP3;
-        if (Has(head, "sRGB")) return ColorSpace.SRgb;
-        return null;
+        return Has(head, "Adobe RGB")
+            ? ColorSpace.AdobeRgb : Has(head, "Display P3") 
+            ? ColorSpace.DisplayP3 : Has(head, "sRGB") 
+            ? ColorSpace.SRgb : null;
     }
 
     public static PixelModel ReadRgb24(Image<Rgb24> image)
@@ -145,14 +142,13 @@ public static class ImageReaderService
 
     public static PixelModel? ReadIndexed(Image<Rgba32> image, Palette palette, BitDepth bitDepth)
     {
-        if (palette.Colors.Count == 0 || palette.Colors.Count > 256) return null;
-        return ReadAsBgra32(image, ColorMode.Indexed, bitDepth, AlphaFormat.Straight, ColorSpace.SRgb, palette);
+        return palette.Colors.Count is 0 or > 256
+            ? null
+            : ReadAsBgra32(image, ColorMode.Indexed, bitDepth, AlphaFormat.Straight, ColorSpace.SRgb, palette);
     }
 
-    /// <summary>
-    /// CMYK JPEG: raw ink planes are decoded and converted through the embedded ICC profile (when it has an A2B table);
-    /// otherwise the RGB that ImageSharp produced is kept. The model keeps the CMYK mode and profile for export.
-    /// </summary>
+    // CMYK JPEG: raw ink planes are decoded and converted through the embedded ICC profile (when it has an A2B table);
+    // otherwise the RGB that ImageSharp produced is kept. The model keeps the CMYK mode and profile for export.
     public static PixelModel ReadCmyk(Image image, byte[] original)
     {
         var model = ReadAsBgra32(image, ColorMode.CMYK, BitDepth.Bit8, AlphaFormat.None, ColorSpace.Cmyk);

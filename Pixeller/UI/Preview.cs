@@ -41,7 +41,7 @@ public class Preview : Control
             throw new InvalidOperationException(LocalizationService.Get("PreviewSquareError"));
 
         var bitmap = data.Bitmap;
-        Color? color = data.Color;
+        var color = data.Color;
         if (bitmap is null && color is null) return;
 
         var rect = PreviewHelper.GetAspectRect(Bounds.Width, data.Width, data.Height);
@@ -49,7 +49,7 @@ public class Preview : Control
         if (bitmap is not null)
         {
             var scale = rect.Width / data.Width;
-            var mode = scale < 1 ? BitmapInterpolationMode.HighQuality : BitmapInterpolationMode.None;
+            var mode = scale < 1 ? Services.Settings.InterpolationMode : BitmapInterpolationMode.None;
 
             using (context.PushRenderOptions(new RenderOptions { BitmapInterpolationMode = mode }))
                 context.DrawImage(bitmap, rect);

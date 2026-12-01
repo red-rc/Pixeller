@@ -171,14 +171,15 @@
 
         <Grid IsHitTestVisible="False">
             <ProgressBar
-                IsVisible="{Binding IsLoading}"
+                IsVisible="{Binding IsProgressVisible}"
                 Width="300"
                 Height="30"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
                 Minimum="0"
                 Maximum="100"
-                IsIndeterminate="True" />
+                Value="{Binding ImportProgress}"
+                IsIndeterminate="{Binding !IsImporting}" />
         </Grid>
     </Grid>
 </UserControl>

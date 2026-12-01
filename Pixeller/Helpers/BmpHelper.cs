@@ -47,9 +47,9 @@ public class BmpHelper
 
         for (var i = 0; i < colorsCount; i++)
         {
-            byte b = reader.ReadByte();
-            byte g = reader.ReadByte();
-            byte r = reader.ReadByte();
+            var b = reader.ReadByte();
+            var g = reader.ReadByte();
+            var r = reader.ReadByte();
 
             if (bytesPerEntry == 4)
                 reader.ReadByte(); // Пропускаємо падінг (Reserved/Alpha)

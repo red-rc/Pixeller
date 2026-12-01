@@ -23,8 +23,8 @@ public partial class LayerPanel : UserControl, ILayerPanelContext
 {
     private readonly LayerPanelVM? _vm;
     public LayerPanelVM ViewModel => _vm!;
-    public ICanvasContext? GetCanvasContext() =>
-        Services.Navigation.GetViewModel() is EditorVM vm ? vm.Canvas : null;
+    public ICanvasContext? GetCanvasContext()
+        => Services.Navigation.GetViewModel() is EditorVM vm ? vm.Canvas : null;
 
     public static readonly StyledProperty<LayerManager?> LayerManagerProperty =
         AvaloniaProperty.Register<LayerPanel, LayerManager?>(nameof(LayerManager));
@@ -56,12 +56,11 @@ public partial class LayerPanel : UserControl, ILayerPanelContext
     public ObservableCollection<LayerModel>? GetLayers() => LayerManager?.Layers;
     public ObservableCollection<LayerModel> GetSelLayers()
     {
-        return new ObservableCollection<LayerModel>(
-            _vm?.SelLayerItems?
-                .OrderBy(LayerListBox.Items.IndexOf)
-                .Select(x => x.Layer)
-                .Where(x => x != null)!
-        );
+        return [with(_vm?.SelLayerItems?
+            .OrderBy(LayerListBox.Items.IndexOf)
+            .Select(x => x.Layer)
+            .Where(x => x != null)!
+        )];
     }
 
     public LayerPanel()
@@ -114,7 +113,7 @@ public partial class LayerPanel : UserControl, ILayerPanelContext
     private void LayerListBox_PointerPressed(object? sender, PointerPressedEventArgs e) => LayerListBox.SelectedItems?.Clear();
 
     private void LayerListBox_SelectionChanged(object? sender, SelectionChangedEventArgs e)
-        => _vm?.SelLayerItems = new ObservableCollection<LayerItem>(LayerListBox.SelectedItems?.OfType<LayerItem>() ?? []);
+        => _vm?.SelLayerItems = [with(LayerListBox.SelectedItems?.OfType<LayerItem>() ?? [])];
 
     private void OnItemPointerPressed(object? sender, PointerPressedEventArgs e)
     {
@@ -124,7 +123,7 @@ public partial class LayerPanel : UserControl, ILayerPanelContext
             return;
         }
 
-        if (e.Source is not Control source) return;
+        if (e.Source is not Control source || !CanPress(e)) return;
 
         if (AncestorElementNotNull<InstantToggleButton>(source))
         {
@@ -143,8 +142,6 @@ public partial class LayerPanel : UserControl, ILayerPanelContext
             ShowFlyout(e.GetPosition(this));
         }
 
-        if (!CanPress(e)) return;
-
         var pressedListBoxItem = source?.FindAncestorOfType<ListBoxItem>();
 
         if (pressedListBoxItem is not null
@@ -162,10 +159,9 @@ public partial class LayerPanel : UserControl, ILayerPanelContext
             .OfType<ListBoxItem>()
             .ToList() ?? [];
 
-        if (pressedListBoxItem is not null && !selected.Contains(pressedListBoxItem))
-            DndManager.DraggedItems = [pressedListBoxItem];
-        else
-            DndManager.DraggedItems = selected;
+        DndManager.DraggedItems = pressedListBoxItem is not null && !selected.Contains(pressedListBoxItem)
+            ? [pressedListBoxItem]
+            : selected;
 
         _mousePressPos = e.GetPosition(this);
         DndManager.ItemHeight = (int)(DndManager.DraggedItems.FirstOrDefault()?.Bounds.Height ?? 0);
@@ -344,25 +340,23 @@ public partial class LayerPanel : UserControl, ILayerPanelContext
 
     private bool CanStartDrag(PointerEventArgs e)
     {
-        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed
-            || LayerManager is null || LayerManager.Layers.Count <= 1
-            || DndManager.DraggedItems.Count == 0
-            || Services.Navigation.GetViewModel() is not EditorVM editorVM || editorVM.IsTransforming
-            || AncestorElementNotNull<ScrollBar>(e.Source as Control)) return false;
-
-        return true;
+        return e.GetCurrentPoint(this).Properties.IsLeftButtonPressed
+            && LayerManager is not null && LayerManager.Layers.Count > 1
+            && DndManager.DraggedItems.Count != 0
+            && Services.Navigation.GetViewModel() is EditorVM editorVM && !editorVM.IsTransforming
+            && !AncestorElementNotNull<ScrollBar>(e.Source as Control)
+            && !AncestorElementNotNull<TextBox>(e.Source as Control);
     }
 
     private bool CanPress(PointerEventArgs e)
     {
         var properties = e.GetCurrentPoint(this).Properties;
 
-        if (!(properties.IsLeftButtonPressed || properties.IsRightButtonPressed)
-            || _dragging
-            || LayerManager?.Layers.Count <= 1
-            || AncestorElementNotNull<ScrollBar>(e.Source as Control)) return false;
-
-        return true;
+        return (properties.IsLeftButtonPressed || properties.IsRightButtonPressed)
+            && !_dragging
+            && !(LayerManager?.Layers.Count <= 1)
+            && !AncestorElementNotNull<ScrollBar>(e.Source as Control)
+            && !AncestorElementNotNull<TextBox>(e.Source as Control);
     }
 
     private static bool AncestorElementNotNull<T>(Control? source) where T : Control

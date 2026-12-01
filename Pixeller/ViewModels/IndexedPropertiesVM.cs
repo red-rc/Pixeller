@@ -17,17 +17,16 @@ public partial class IndexedPropertiesVM : ReactiveObject
 {
     [Reactive] public partial List<string> QuantizationNames { get; set; } = [.. Enum.GetNames<PaletteQuantization>()];
 
-    private string _quantizationName = "MedianCut";
     public string QuantizationName
     {
-        get => _quantizationName;
+        get;
         set
         {
-            if (_quantizationName == value || !QuantizationNames.Contains(value)) return;
+            if (field == value || !QuantizationNames.Contains(value)) return;
             Quantization = EnumHelper.StringToEnum<PaletteQuantization>(value);
-            this.RaiseAndSetIfChanged(ref _quantizationName, value);
+            this.RaiseAndSetIfChanged(ref field, value);
         }
-    }
+    } = "MedianCut";
 
     public PaletteQuantization Quantization = PaletteQuantization.MedianCut;
 
@@ -38,12 +37,11 @@ public partial class IndexedPropertiesVM : ReactiveObject
     private Palette? _palette;
     private Dictionary<uint, int>? _histogram;
 
-    private PreviewData _renderData = new(0, 0, null, null);
     public PreviewData RenderData
     {
-        get => _renderData;
-        private set => this.RaiseAndSetIfChanged(ref _renderData, value);
-    }
+        get;
+        private set => this.RaiseAndSetIfChanged(ref field, value);
+    } = new(0, 0, null, null);
 
     [Reactive] public partial bool IsLoading { get; set; }
     [Reactive] public partial int ProgressValue { get; set; } = 0;

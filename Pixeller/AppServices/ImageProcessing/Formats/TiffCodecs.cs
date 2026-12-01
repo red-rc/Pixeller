@@ -143,11 +143,7 @@ internal static class TiffCodecs
                 continue;
             }
 
-            int entry;
-            if (code < next) entry = code;
-            else if (code == next) entry = -1;
-            else throw new InvalidDataException("Invalid LZW stream.");
-
+            var entry = code < next ? code : code == next ? -1 : throw new InvalidDataException("Invalid LZW stream.");
             if (next < 4096)
             {
                 prefix[next] = prev;

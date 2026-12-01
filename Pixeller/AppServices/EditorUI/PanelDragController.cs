@@ -17,14 +17,13 @@ public class PanelDragController(Grid mainLayout, Avalonia.Controls.Canvas float
     private DockState? _dockState;
     private Point _mousePressPos;
     private bool _pressedOnPanel;
-    private bool _dragging;
     private double _dragOffsetX, _dragOffsetY;
 
-    public bool IsDragging => _dragging;
+    public bool IsDragging { get; private set; }
 
     public void OnPointerPressed(Control root, PointerPressedEventArgs e) 
     {
-        if (_dragging) return;
+        if (IsDragging) return;
 
         var source = e.Source as Control;
         var isExcludedControl = source is Button or InstantToggleButton or TextBox or ComboBox or ListBox or ListBoxItem;
@@ -39,7 +38,7 @@ public class PanelDragController(Grid mainLayout, Avalonia.Controls.Canvas float
     {
         if (!_pressedOnPanel) return;
 
-        if (!_dragging)
+        if (!IsDragging)
         {
             var mousePos = e.GetPosition(root);
             var dx = mousePos.X - _mousePressPos.X;
@@ -62,7 +61,7 @@ public class PanelDragController(Grid mainLayout, Avalonia.Controls.Canvas float
             e.Pointer.Capture(draggedPanel);
         }
 
-        _dragging = true;
+        IsDragging = true;
 
         var pos = e.GetPosition(floatingHost);
         Avalonia.Controls.Canvas.SetLeft(draggedPanel, pos.X - _dragOffsetX);
@@ -71,7 +70,7 @@ public class PanelDragController(Grid mainLayout, Avalonia.Controls.Canvas float
     public void OnPointerReleased(Control? draggedPanel, PointerReleasedEventArgs e)
     {
         _pressedOnPanel = false;
-        _dragging = false;
+        IsDragging = false;
 
         if (draggedPanel is null || _dockState is null) return;
         e.Pointer.Capture(null);

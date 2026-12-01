@@ -9,35 +9,7 @@ namespace Pixeller.AppServices.EditorUI.LayerPanel;
 public static class LayerClipboardSerializer
 {
     public static readonly DataFormat<byte[]> FormatId = DataFormat.CreateBytesApplicationFormat("x-pixeller-layers");
-
     public static readonly DataFormat<byte[]> TokenFormat = DataFormat.CreateBytesApplicationFormat("x-pixeller-layers-token");
-
-    public static byte[] Serialize(List<LayerModel> layers)
-    {
-        var capacity = 4;
-        foreach (var layer in layers)
-            capacity += 4 + 4 + 1 + System.Text.Encoding.UTF8.GetByteCount(layer.Name) + 4 + 3 + 4 + layer.Data.Length;
-
-        using var ms = new MemoryStream(capacity);
-        using var w = new BinaryWriter(ms);
-
-        w.Write(layers.Count);
-
-        foreach (var l in layers)
-        {
-            w.Write(l.Width);
-            w.Write(l.Height);
-            w.Write(l.Name);
-            w.Write(l.Opacity);
-            w.Write(l.IsVisible);
-            w.Write(l.IsLocked);
-            w.Write(l.IsEmpty);
-            w.Write(l.Data.Length);
-            w.Write(l.Data);
-        }
-
-        return ms.ToArray();
-    }
 
     public static List<LayerModel>? Deserialize(byte[] data)
     {
@@ -57,21 +29,26 @@ public static class LayerClipboardSerializer
                 var opacity = r.ReadSingle();
                 var isVisible = r.ReadBoolean();
                 var isLocked = r.ReadBoolean();
-                var isEmpty = r.ReadBoolean();
                 var dataLen = r.ReadInt32();
-                var pixelData = new byte[dataLen];
-                r.Read(pixelData.AsSpan());
+                var layer = dataLen == 0
+                    ? new LayerModel(width, height, name)
+                    : new LayerModel(width, height, ReadPixels(r, dataLen), name);
 
-                result.Add(new LayerModel(width, height, pixelData, name, isEmpty)
-                {
-                    Opacity = opacity,
-                    IsVisible = isVisible,
-                    IsLocked = isLocked
-                });
+                layer.Opacity = opacity;
+                layer.IsVisible = isVisible;
+                layer.IsLocked = isLocked;
+                result.Add(layer);
             }
 
             return result;
         }
         catch { return null; }
+    }
+
+    private static byte[] ReadPixels(BinaryReader reader, int length)
+    {
+        var pixels = new byte[length];
+        reader.Read(pixels.AsSpan());
+        return pixels;
     }
 }

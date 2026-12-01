@@ -1,6 +1,7 @@
 ﻿using Avalonia;
 using Avalonia.Media;
 using Pixeller.AppServices.Canvas;
+using Pixeller.Rendering.Tiles;
 using System.Collections.Generic;
 using System.Numerics;
 
@@ -14,7 +15,10 @@ public interface ICanvasContext
     Color DrawColor { get; }
 
     LayerManager LayerManager { get; }
-    Dictionary<LayerModel, LayerRenderCache> RenderCache { get; }
+
+    void InvalidatePixels();
+
+    void NotifyPixelsPainted(IEnumerable<TileCoord> dirtyTiles);
 
     Vector2 Offset { get; }
     double Scale { get; }

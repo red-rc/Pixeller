@@ -17,7 +17,7 @@ public static class ColorHelper
         }
         else
         {
-            double k = 1 + factor;
+            var k = 1 + factor;
             r = (byte)(color.R * k);
             g = (byte)(color.G * k);
             b = (byte)(color.B * k);
