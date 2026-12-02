@@ -1,7 +1,4 @@
-using System;
-using System.Threading;
-
-namespace Pixeller.Rendering;
+namespace Pixeller.TileRasterEngine;
 
 // Smoothed interval between render callbacks; not compositor-present FPS.
 internal sealed class FrameCounter

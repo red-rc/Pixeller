@@ -1,8 +1,6 @@
 using SkiaSharp;
-using System;
-using System.Collections.Generic;
 
-namespace Pixeller.Rendering.Tiles;
+namespace Pixeller.TileRasterEngine.Tiles;
 
 // Uploads tile pixels as GPU mipmapped textures; Skia builds the mip chain on the GPU.
 internal sealed class GpuTilePipeline(GRContext context)

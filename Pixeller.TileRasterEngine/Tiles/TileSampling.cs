@@ -1,8 +1,7 @@
 using Avalonia.Media.Imaging;
 using SkiaSharp;
-using System;
 
-namespace Pixeller.Rendering.Tiles;
+namespace Pixeller.TileRasterEngine.Tiles;
 
 // Interpolation modes: nearest, bilinear with mipmaps, cubic over the reduced level chain.
 internal static class TileSampling

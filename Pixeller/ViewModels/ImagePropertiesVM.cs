@@ -3,6 +3,7 @@ using Pixeller.AppServices;
 using Pixeller.AppServices.Bitmap;
 using Pixeller.AppServices.ImageProcessing;
 using Pixeller.Models.Canvas;
+using Pixeller.TileRasterEngine;
 using System;
 using System.Collections.Generic;
 
@@ -90,7 +91,7 @@ public class ImagePropertiesVM : ViewBase
     }
 
     private byte[] ResizeData(byte[] data, int srcW, int srcH)
-        => BitmapService.ResizePixelData(data, srcW, srcH, ImageProps.Width, ImageProps.Height);
+        => PixelBuffer.Resize(data, srcW, srcH, ImageProps.Width, ImageProps.Height);
 
     private byte[] ConvertData(PixelModel model, PreviewTrigger trigger)
     {

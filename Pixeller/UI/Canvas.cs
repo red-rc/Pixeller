@@ -14,8 +14,8 @@ using Pixeller.AppServices.Tools.Implementations;
 using Pixeller.Helpers;
 using Pixeller.Models.Canvas;
 using Pixeller.Models.Tools;
-using Pixeller.Rendering;
-using Pixeller.Rendering.Tiles;
+using Pixeller.TileRasterEngine;
+using Pixeller.TileRasterEngine.Tiles;
 using Pixeller.ViewModels;
 using SkiaSharp;
 using System;
@@ -204,7 +204,7 @@ public class Canvas : Control, ICanvasContext
 
         HoverPixel = Model is null
             ? null
-            : PixelCanvasLayout.Create(Model, this, RenderScaling).PixelAt(e.GetPosition(this));
+            : new PixelCanvasLayout(Bounds.Size, Model.Width, Model.Height, Scale, Offset, RenderScaling).PixelAt(e.GetPosition(this));
 
         _currentTool.OnPointerPressed(this);
     }
@@ -216,7 +216,7 @@ public class Canvas : Control, ICanvasContext
         var point = e.GetCurrentPoint(this);
         var hover = Model is null
             ? null
-            : PixelCanvasLayout.Create(Model, this, RenderScaling).PixelAt(e.GetPosition(this));
+            : new PixelCanvasLayout(Bounds.Size, Model.Width, Model.Height, Scale, Offset, RenderScaling).PixelAt(e.GetPosition(this));
 
         HoverPixel = Scale >= 1 || point.Properties.IsLeftButtonPressed ? hover : null;
 
@@ -298,7 +298,7 @@ public class Canvas : Control, ICanvasContext
         }
 
         var viewport = new SKRect(0, 0, (float)Bounds.Width, (float)Bounds.Height);
-        var layout = PixelCanvasLayout.Create(Model, this, RenderScaling);
+        var layout = new PixelCanvasLayout(Bounds.Size, Model.Width, Model.Height, Scale, Offset, RenderScaling);
 
         var plan = TileScenePlan.Rent();
         plan.Build(
@@ -326,7 +326,8 @@ public class Canvas : Control, ICanvasContext
             Settings.EnableGrid,
             ColorHelper.HexToColor(Settings.GridColor),
             Settings.GridMaxSize,
-            paintDirty);
+            paintDirty,
+            ResourceManager.DeveloperMode);
         context.Custom(operation);
     }
 }

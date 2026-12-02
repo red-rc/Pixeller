@@ -1,10 +1,8 @@
 using Avalonia;
 using SkiaSharp;
-using System;
-using System.Collections.Generic;
 using System.Runtime.InteropServices;
 
-namespace Pixeller.Rendering.Tiles;
+namespace Pixeller.TileRasterEngine.Tiles;
 
 // Edits re-render one tile into a new surface; neighbour border strips are mirrored so filtering never reads a seam.
 internal sealed class TilePainter

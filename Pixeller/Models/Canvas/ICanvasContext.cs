@@ -1,7 +1,7 @@
 ﻿using Avalonia;
 using Avalonia.Media;
 using Pixeller.AppServices.Canvas;
-using Pixeller.Rendering.Tiles;
+using Pixeller.TileRasterEngine.Tiles;
 using System.Collections.Generic;
 using System.Numerics;
 

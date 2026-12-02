@@ -1,13 +1,11 @@
 using SkiaSharp;
-using System;
-using System.Threading;
 
-namespace Pixeller.Rendering.Tiles;
+namespace Pixeller.TileRasterEngine.Tiles;
 
 // Tile images are immutable; caches and leases are reference counted so a draw never samples a freed image.
-internal readonly record struct TileImage(SKImage Image, int Width, int Height);
+public readonly record struct TileImage(SKImage Image, int Width, int Height);
 
-internal sealed class TileLevelSet(object context, TileImage[] levels)
+public sealed class TileLevelSet(object context, TileImage[] levels)
 {
     private int _refs = 1;
 
@@ -38,7 +36,7 @@ internal sealed class TileLevelSet(object context, TileImage[] levels)
     }
 }
 
-internal readonly struct TileImageLease(TileImage image, TileLevelSet? owner) : IDisposable
+public readonly struct TileImageLease(TileImage image, TileLevelSet? owner) : IDisposable
 {
     private readonly TileLevelSet? _owner = owner;
 
@@ -47,7 +45,7 @@ internal readonly struct TileImageLease(TileImage image, TileLevelSet? owner) : 
     public void Dispose() => _owner?.Release();
 }
 
-internal sealed class TileTexture
+public sealed class TileTexture
 {
     public const int MaxLevels = 4;
     public const int ThumbnailSize = 32;
@@ -77,7 +75,7 @@ internal sealed class TileTexture
 
     public TileImage Base { get; }
 
-    public TileImageLease AcquireMipmapped(GpuTilePipeline pipeline)
+    internal TileImageLease AcquireMipmapped(GpuTilePipeline pipeline)
     {
         lock (_gate)
         {
@@ -106,7 +104,7 @@ internal sealed class TileTexture
     }
 
     // A failed or short build is remembered per context and depth; a partial chain stays cached for smaller requests.
-    public TileImageLease AcquireLevels(GpuTilePipeline pipeline, int count)
+    internal TileImageLease AcquireLevels(GpuTilePipeline pipeline, int count)
         => AcquireLevels(pipeline.Context, count, pipeline.BuildLevels);
 
     internal TileImageLease AcquireLevels(object context, int count, Func<TileImage, int, TileImage[]?> build)
@@ -147,8 +145,8 @@ internal sealed class TileTexture
         }
     }
 
-    public void WarmMipmap(GpuTilePipeline pipeline) => AcquireMipmapped(pipeline).Dispose();
-    public void WarmLevels(GpuTilePipeline pipeline, int count) => AcquireLevels(pipeline, count).Dispose();
+    internal void WarmMipmap(GpuTilePipeline pipeline) => AcquireMipmapped(pipeline).Dispose();
+    internal void WarmLevels(GpuTilePipeline pipeline, int count) => AcquireLevels(pipeline, count).Dispose();
 
     private void ReleaseLevelsLocked()
     {
@@ -213,23 +211,15 @@ internal sealed class TileTexture
     }
 }
 
-internal sealed class TileData
+internal sealed class TileData(TileData.Kind kind, SKColor solid, TileTexture? texture, bool opaque)
 {
     public enum Kind { Solid, Textured, }
     private int _refs = 1;
 
-    private TileData(Kind kind, SKColor solid, TileTexture? texture, bool opaque)
-    {
-        TileKind = kind;
-        SolidColor = solid;
-        Texture = texture;
-        IsOpaque = opaque;
-    }
-
-    public Kind TileKind { get; }
-    public SKColor SolidColor { get; }
-    public TileTexture? Texture { get; }
-    public bool IsOpaque { get; private set; }
+    public Kind TileKind { get; } = kind;
+    public SKColor SolidColor { get; } = solid;
+    public TileTexture? Texture { get; } = texture;
+    public bool IsOpaque { get; private set; } = opaque;
 
     // Derived occlusion flag only moves from conservative to proven opaque.
     internal void MarkOpaque() => IsOpaque = true;

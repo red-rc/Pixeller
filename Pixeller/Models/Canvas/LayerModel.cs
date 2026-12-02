@@ -1,11 +1,11 @@
-using Pixeller.Rendering.Tiles;
+using Pixeller.TileRasterEngine.Tiles;
 using ReactiveUI.SourceGenerators;
 using System;
 using System.Collections.Generic;
 
 namespace Pixeller.Models.Canvas;
 
-public sealed partial class LayerModel : ReactiveObject, IDisposable
+public sealed partial class LayerModel : ReactiveObject, IDisposable, ILayerSource
 {
     // ClearThumbDirty starts the next cycle, so a burst bumps the version once per tile.
     private readonly HashSet<TileCoord> _thumbDirtyTiles = [];
@@ -32,6 +32,8 @@ public sealed partial class LayerModel : ReactiveObject, IDisposable
     [Reactive] public partial int Height { get; set; }
 
     internal LayerPixels Pixels { get; }
+
+    LayerPixels ILayerSource.Pixels => Pixels;
 
     [Reactive] public partial string Name { get; set; }
     [Reactive] public partial bool IsVisible { get; set; } = true;

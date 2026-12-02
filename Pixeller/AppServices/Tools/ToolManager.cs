@@ -2,7 +2,7 @@
 using Pixeller.AppServices.Tools.Implementations;
 using Pixeller.Models.Canvas;
 using Pixeller.Models.Tools;
-using Pixeller.Rendering.Tiles;
+using Pixeller.TileRasterEngine.Tiles;
 using System.Collections.Generic;
 
 namespace Pixeller.AppServices.Tools;

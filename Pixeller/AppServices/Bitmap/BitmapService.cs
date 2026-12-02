@@ -81,26 +81,9 @@ public static class BitmapService
         return Color.FromArgb(255, (byte)r, (byte)g, (byte)b);
     }
 
-    public static byte[] ResizePixelData(byte[] src, int srcW, int srcH, int dstW, int dstH)
-    {
-        var copyWidth = Math.Min(srcW, dstW);
-        var copyHeight = Math.Min(srcH, dstH);
-        var newData = new byte[dstW * dstH * 4];
-
-        for (var y = 0; y < copyHeight; y++)
-        {
-            var srcOffset = y * srcW * 4;
-            var dstOffset = y * dstW * 4;
-
-            Buffer.BlockCopy(src, srcOffset, newData, dstOffset, copyWidth * 4);
-        }
-
-        return newData;
-    }
-
     public static unsafe byte[] ResizePixelDataScaled(byte[] src, int srcW, int srcH, int dstW, int dstH)
     {
-        var dst = new byte[dstW * dstH * 4];
+        var dst = new byte[(long)dstW * dstH * 4];
 
         fixed (byte* srcPtr = src)
         fixed (byte* dstPtr = dst)

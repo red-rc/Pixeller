@@ -3,18 +3,15 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Rendering.SceneGraph;
 using Avalonia.Skia;
-using Pixeller.AppServices;
-using Pixeller.Rendering.Tiles;
+using Pixeller.TileRasterEngine.Tiles;
 using SkiaSharp;
-using System;
-using System.Collections.Generic;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 
-namespace Pixeller.Rendering;
+namespace Pixeller.TileRasterEngine;
 
 // Draws the tile scene, grid and hover highlight in one Skia command stream.
-internal sealed class TileCanvasDrawOperation(
+public sealed class TileCanvasDrawOperation(
     TileScenePlan plan,
     Size viewport,
     int modelW,
@@ -28,7 +25,8 @@ internal sealed class TileCanvasDrawOperation(
     bool gridEnabled,
     Color gridColor,
     int gridMaxSize,
-    IReadOnlySet<TileCoord>? dirtyTiles) : ICustomDrawOperation
+    IReadOnlySet<TileCoord>? dirtyTiles,
+    bool developerMode = false) : ICustomDrawOperation
 {
     private static readonly SKColor Transparent = new(0, 0, 0, 0);
 
@@ -101,7 +99,7 @@ internal sealed class TileCanvasDrawOperation(
 
     public void Render(ImmediateDrawingContext context)
     {
-        var fps = ResourceManager.DeveloperMode ? FrameCounter.Canvas.Tick() : 0;
+        var fps = developerMode ? FrameCounter.Canvas.Tick() : 0;
         var feature = context.TryGetFeature<ISkiaSharpApiLeaseFeature>();
         if (feature is null)
             return;

@@ -1,16 +1,13 @@
 using Avalonia;
 using SkiaSharp;
-using System;
-using System.Collections.Generic;
 using System.Runtime.InteropServices;
-using System.Threading.Tasks;
 
-namespace Pixeller.Rendering.Tiles;
+namespace Pixeller.TileRasterEngine.Tiles;
 
 public readonly record struct TileCoord(int X, int Y);
 
 // Sparse tile storage; an absent entry means empty pixels.
-internal sealed class TileGrid : IDisposable
+public sealed class TileGrid : IDisposable
 {
     public const int TileSize = 256;
     public const int Border = 4;
@@ -59,10 +56,10 @@ internal sealed class TileGrid : IDisposable
     public bool IsInside(int tileX, int tileY)
         => tileX >= 0 && tileY >= 0 && tileX < Columns && tileY < Rows;
 
-    public TileData? Get(int tileX, int tileY)
+    internal TileData? Get(int tileX, int tileY)
         => IsInside(tileX, tileY) && _tiles.TryGetValue(Index(tileX, tileY), out var tile) ? tile : null;
 
-    public void Set(int tileX, int tileY, TileData? tile)
+    internal void Set(int tileX, int tileY, TileData? tile)
     {
         if (!IsInside(tileX, tileY))
             return;
@@ -82,7 +79,7 @@ internal sealed class TileGrid : IDisposable
             _tiles[index] = tile;
     }
 
-    public IEnumerable<(int TileX, int TileY, TileData Tile)> Entries()
+    internal IEnumerable<(int TileX, int TileY, TileData Tile)> Entries()
     {
         foreach (var (index, tile) in _tiles)
             yield return (index % Columns, index / Columns, tile);

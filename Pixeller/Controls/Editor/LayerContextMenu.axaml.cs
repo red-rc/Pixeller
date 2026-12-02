@@ -4,7 +4,7 @@ using Pixeller.AppServices;
 using Pixeller.AppServices.Shell;
 using Pixeller.Models.Canvas;
 using Pixeller.Models.LayerPanel;
-using Pixeller.Rendering.Tiles;
+using Pixeller.TileRasterEngine.Tiles;
 using Pixeller.ViewModels;
 using System;
 

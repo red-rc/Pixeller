@@ -1,7 +1,7 @@
 using Pixeller.AppServices.Bitmap;
 using Pixeller.AppServices.ImageProcessing;
 using Pixeller.Models.Canvas;
-using Pixeller.Rendering.Tiles;
+using Pixeller.TileRasterEngine.Tiles;
 using System;
 using System.Collections.ObjectModel;
 

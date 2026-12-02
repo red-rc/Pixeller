@@ -41,7 +41,7 @@ Some are already implemented, while others are planned:
 ## Technology
 
 - **Language:** C#
-- **Framework:** .NET 10
+- **Framework:** .NET 11
 - **UI:** Avalonia
 - **Platforms:** Windows, macOS, Linux
 - **App size:** Approximately 85 MB

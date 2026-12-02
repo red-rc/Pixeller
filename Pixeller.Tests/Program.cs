@@ -3,8 +3,8 @@ using Avalonia.Media.Imaging;
 using Pixeller.AppServices.Bitmap;
 using Pixeller.AppServices.Canvas;
 using Pixeller.Models.Canvas;
-using Pixeller.Rendering;
-using Pixeller.Rendering.Tiles;
+using Pixeller.TileRasterEngine;
+using Pixeller.TileRasterEngine.Tiles;
 using ReactiveUI.Builder;
 using SkiaSharp;
 using System.Diagnostics;
@@ -1439,6 +1439,47 @@ Run("layer resize crops instead of scaling", () =>
     var kept = pixels.ColorAt(new PixelPoint(149, 99));
     if (pixels.Width != 150 || pixels.Height != 100 || kept.Blue != 149 || kept.Green != 99 || kept.Red != 50)
         throw new InvalidOperationException($"the resize scaled or shifted the content: {kept}");
+});
+
+Run("layer resize pads new region with transparent pixels", () =>
+{
+    const int width = 100;
+    const int height = 50;
+    var source = new byte[width * height * 4];
+    for (var y = 0; y < height; y++)
+    {
+        for (var x = 0; x < width; x++)
+        {
+            var i = (y * width + x) * 4;
+            source[i] = (byte)(x % 251);
+            source[i + 1] = (byte)(y % 241);
+            source[i + 2] = 50;
+            source[i + 3] = 255;
+        }
+    }
+
+    using var pixels = LayerPixels.Import(source, width, height);
+    pixels.Resize(200, 100);
+
+    var kept = pixels.ColorAt(new PixelPoint(99, 49));
+    if (pixels.Width != 200 || pixels.Height != 100 ||
+        kept.Alpha != 255 || kept.Blue != 99 || kept.Green != 49 || kept.Red != 50)
+    {
+        throw new InvalidOperationException($"the resize dropped or changed the source pixels: {kept}");
+    }
+
+    foreach (var point in new[]
+    {
+        new PixelPoint(100, 49),
+        new PixelPoint(150, 25),
+        new PixelPoint(99, 50),
+        new PixelPoint(199, 99),
+    })
+    {
+        var padded = pixels.ColorAt(point);
+        if (padded.Alpha != 0)
+            throw new InvalidOperationException($"the padded pixel {point.X},{point.Y} is not transparent: {padded}");
+    }
 });
 
 Run("layer model notifies pixel replacement on resize", () =>

@@ -1,17 +1,14 @@
 using Avalonia;
 using Avalonia.Media.Imaging;
 using SkiaSharp;
-using System;
-using System.Collections.Generic;
-using System.Threading;
 
-namespace Pixeller.Rendering.Tiles;
+namespace Pixeller.TileRasterEngine.Tiles;
 
-internal readonly record struct TileLayer(TileGrid Grid, float Opacity, bool Visible);
+public readonly record struct TileLayer(TileGrid Grid, float Opacity, bool Visible);
 internal readonly record struct TileDrawItem(TileCoord Coord, TileData Tile, PixelRect Bounds, float Opacity);
 
 // Per-frame retained draw list; top-down scan for occlusion, bottom-up draw order.
-internal sealed class TileScenePlan : IDisposable
+public sealed class TileScenePlan : IDisposable
 {
     private static readonly Stack<TileScenePlan> Pool = [];
     private static readonly Lock PoolLock = new();
@@ -21,7 +18,7 @@ internal sealed class TileScenePlan : IDisposable
     private bool _returned;
 
     public int Count => _items.Count;
-    public IReadOnlyList<TileDrawItem> Items => _items;
+    internal IReadOnlyList<TileDrawItem> Items => _items;
 
     public static TileScenePlan Rent()
     {

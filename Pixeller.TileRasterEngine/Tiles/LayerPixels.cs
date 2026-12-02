@@ -1,15 +1,11 @@
 using Avalonia;
-using Pixeller.AppServices.Bitmap;
-using Pixeller.Models.Canvas;
 using SkiaSharp;
-using System;
-using System.Collections.Generic;
 using System.Runtime.InteropServices;
 
-namespace Pixeller.Rendering.Tiles;
+namespace Pixeller.TileRasterEngine.Tiles;
 
 // Layer pixels: sparse tile grid plus pixel readback for export, clipboard and thumbnails.
-internal sealed class LayerPixels : IDisposable
+public sealed class LayerPixels : IDisposable
 {
     public LayerPixels(int width, int height) => Grid = new TileGrid(width, height);
 
@@ -607,16 +603,15 @@ internal sealed class LayerPixels : IDisposable
             return;
 
         var data = ToPixels();
-        var resized = BitmapService.ResizePixelData(data, Width, Height, width, height);
+        var resized = PixelBuffer.Resize(data, Width, Height, width, height);
         var grid = TileGrid.Import(resized, width, height);
         var previous = Grid;
         Grid = grid;
         previous.Dispose();
     }
-
-    public static LayerPixels Composite(IReadOnlyList<LayerModel> layers, int width, int height)
+    public static LayerPixels Composite(IReadOnlyList<ILayerSource> layers, int width, int height)
     {
-        LayerModel? single = null;
+        ILayerSource? single = null;
         var visible = 0;
         for (var i = layers.Count - 1; i >= 0; i--)
         {
@@ -656,9 +651,9 @@ internal sealed class LayerPixels : IDisposable
         return new LayerPixels(TileGrid.Import(bitmap));
     }
 
-    public static byte[] CompositePixels(IReadOnlyList<LayerModel> layers, int width, int height)
+    public static byte[] CompositePixels(IReadOnlyList<ILayerSource> layers, int width, int height)
     {
-        LayerModel? single = null;
+        ILayerSource? single = null;
         var visible = 0;
         for (var i = layers.Count - 1; i >= 0; i--)
         {
