@@ -28,7 +28,8 @@ public class DeleteCmd(LayerPanelVM vm, ListBox layerListBox, TopLevel topLevel)
             && Vm.LayerItems.Count > 0)
         {
             index = Math.Clamp(index, 0, Vm.LayerItems.Count - 1);
-            Vm.SelLayerItem = Vm.LayerItems[index];
+            LayerListBox.SelectedItems?.Clear();
+            LayerListBox.SelectedItems?.Add(Vm.LayerItems[index]);
         }
     }
 }

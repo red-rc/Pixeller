@@ -9,8 +9,5 @@ public partial class ImagePropertiesWindow : Window
     public ImagePropertiesWindow() => InitializeComponent();
 
     public ImagePropertiesWindow(PixelModel model, EditorVM editorVM) : this()
-    {
-        InitializeComponent();
-        DataContext = new ImagePropertiesVM(this, model, editorVM);
-    }
+        => DataContext = new ImagePropertiesVM(this, model, editorVM);
 }

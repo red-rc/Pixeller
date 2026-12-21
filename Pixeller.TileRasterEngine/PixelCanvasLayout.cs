@@ -40,11 +40,8 @@ public readonly struct PixelCanvasLayout(Size viewport, int modelW, int modelH, 
         return cell;
     }
 
-    public float CellToDipX(int cell)
-        => SnapDevice(OriginDeviceX + cell * ScaleDevice) / (float)RenderScaling;
-
-    public float CellToDipY(int cell)
-        => SnapDevice(OriginDeviceY + cell * ScaleDevice) / (float)RenderScaling;
+    public float CellToDipX(int cell) => SnapDevice(OriginDeviceX + cell * ScaleDevice) / (float)RenderScaling;
+    public float CellToDipY(int cell) => SnapDevice(OriginDeviceY + cell * ScaleDevice) / (float)RenderScaling;
 
     public double SrcToDipX(double srcX) => OriginX + srcX * Scale;
     public double SrcToDipY(double srcY) => OriginY + srcY * Scale;

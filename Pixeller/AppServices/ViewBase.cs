@@ -1,5 +1,4 @@
-﻿using Avalonia;
-using Pixeller.AppServices.Shell;
+﻿using Pixeller.AppServices.Shell;
 using Pixeller.Models.Canvas;
 using ReactiveUI.SourceGenerators;
 using System;
@@ -9,9 +8,6 @@ namespace Pixeller.AppServices;
 
 public abstract partial class ViewBase : ReactiveObject
 {
-    private const int ProgressDelayMs = 500;
-    private int _progressToken;
-
     public bool IsLoading
     {
         get;
@@ -23,29 +19,14 @@ public abstract partial class ViewBase : ReactiveObject
             field = value;
             this.RaisePropertyChanged();
 
-            if (value)
-                _ = ShowProgressAsync();
-            else
-            {
-                _progressToken++;
-                IsProgressVisible = false;
-            }
+            IsProgressBarVisible = value;
         }
     }
 
-    [Reactive] public partial bool IsProgressVisible { get; set; } = false;
-
+    [Reactive] public partial bool IsProgressBarVisible { get; set; } = false;
     [Reactive] public partial bool IsImporting { get; set; } = false;
     [Reactive] public partial double ImportProgress { get; set; } = 0;
-
-    private async Task ShowProgressAsync()
-    {
-        var token = ++_progressToken;
-        await Task.Delay(ProgressDelayMs);
-
-        if (token == _progressToken && IsLoading)
-            IsProgressVisible = true;
-    }
+    private bool _compositeBuildActive;
 
     public async Task<PixelModel?> RunLoadAsync(Task<PixelModel?> load)
     {
@@ -53,9 +34,7 @@ public abstract partial class ViewBase : ReactiveObject
 
         try
         {
-            var minVisible = Task.Delay(300);
             var model = await load;
-            await minVisible;
 
             if (model is null)
             {
@@ -72,18 +51,13 @@ public abstract partial class ViewBase : ReactiveObject
     {
         IsLoading = true;
 
-        try
-        {
-            var minVisible = Task.Delay(300);
-            await load;
-            await minVisible;
-        }
+        try { await load; }
         finally { IsLoading = false; }
     }
 
     public void BeginImport(int fileCount)
     {
-        ImportProgress = 0;
+        IsLoading = true;
         IsImporting = fileCount > 2;
 
         if (IsImporting)
@@ -94,15 +68,33 @@ public abstract partial class ViewBase : ReactiveObject
     {
         ImportProgress = 100;
         IsImporting = false;
+        IsLoading = false;
     }
+
+    public void BeginCompositeBuild()
+    {
+        _compositeBuildActive = true;
+        ImportProgress = 0;
+        IsImporting = true;
+    }
+
+    public void ReportCompositeBuild(double fraction)
+    {
+        if (!_compositeBuildActive)
+            return;
+
+        ImportProgress = Math.Max(ImportProgress, Math.Clamp(fraction, 0d, 1d) * 100d);
+    }
+
+    public void EndCompositeBuild() => _compositeBuildActive = false;
 
     private async Task CrawlImportProgressAsync()
     {
-        while (IsImporting && ImportProgress < 90)
+        while (IsImporting && _compositeBuildActive && ImportProgress < 90)
         {
             await Task.Delay(100);
 
-            if (!IsImporting)
+            if (!IsImporting || !_compositeBuildActive)
                 return;
 
             ImportProgress = Math.Min(90, ImportProgress + 2);

@@ -15,7 +15,6 @@ public class App : Application
     {
         AvaloniaXamlLoader.Load(this);
 
-        // Do not change the order of these initializations, they depend on each other
         Services.Navigation = new NavigationService();
         Services.WindowState = new WindowStateManager();
 
@@ -39,7 +38,7 @@ public class App : Application
         base.OnFrameworkInitializationCompleted();
 
         #if DEBUG
-                this.AttachDeveloperTools();
+            this.AttachDeveloperTools();
         #endif
     }
 }

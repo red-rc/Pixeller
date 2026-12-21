@@ -37,6 +37,11 @@ public partial class LayerPanel : UserControl, ILayerPanelContext
 
     private Point _mousePressPos;
     private bool _dragging;
+    private LayerItem? _pressedItem;
+    private ListBoxItem? _pressedContainer;
+    private bool _pressedInMultiSelection;
+    private bool _pressedLeftButton;
+    private KeyModifiers _pressModifiers;
 
     public LayerCmdList LayerCommands { get; private set; } = null!;
     private LayerDnDManager DndManager { get; set; } = null!;
@@ -54,6 +59,35 @@ public partial class LayerPanel : UserControl, ILayerPanelContext
 
     public LayerModel? GetActiveLayer() => LayerManager?.ActiveLayer;
     public ObservableCollection<LayerModel>? GetLayers() => LayerManager?.Layers;
+
+    public void MoveListSelection(int delta)
+    {
+        if (_vm is null) return;
+
+        var count = LayerListBox.ItemCount;
+        if (count == 0) return;
+
+        var selected = LayerListBox.SelectedItems?.OfType<LayerItem>().LastOrDefault() ?? _vm.SelLayerItem;
+        var currentIndex = selected is not null ? LayerListBox.Items.IndexOf(selected) : -1;
+        var nextIndex = currentIndex < 0
+            ? (delta >= 0 ? 0 : count - 1)
+            : Math.Clamp(currentIndex + delta, 0, count - 1);
+
+        if (nextIndex < 0 || nextIndex >= _vm.LayerItems.Count) return;
+        if (nextIndex == currentIndex) return;
+        var target = _vm.LayerItems[nextIndex];
+
+        var selectedItems = LayerListBox.SelectedItems;
+        if (selectedItems is null)
+        {
+            _vm.SelectLayerItem(target);
+            return;
+        }
+
+        selectedItems.Clear();
+        selectedItems.Add(target);
+    }
+
     public ObservableCollection<LayerModel> GetSelLayers()
     {
         return [with(_vm?.SelLayerItems?
@@ -73,6 +107,13 @@ public partial class LayerPanel : UserControl, ILayerPanelContext
         LayerListBox.AddHandler(PointerMovedEvent, OnItemPointerMoved, RoutingStrategies.Tunnel);
         LayerListBox.AddHandler(PointerReleasedEvent, OnItemPointerReleased, RoutingStrategies.Tunnel);
         LayerListBox.AddHandler(PointerPressedEvent, OnLockButtonPointerPressed, RoutingStrategies.Tunnel);
+
+        _vm.SelectRequested = item =>
+        {
+            LayerListBox.SelectedItems?.Clear();
+            if (item is not null)
+                LayerListBox.SelectedItems?.Add(item);
+        };
 
         this.GetObservable(LayerManagerProperty).Subscribe(_ =>
         {
@@ -110,13 +151,23 @@ public partial class LayerPanel : UserControl, ILayerPanelContext
         DndManager = new LayerDnDManager(LayerListBox, FloatingHost, CountBadge, CountBadgeText, LayerManager);
     }
 
-    private void LayerListBox_PointerPressed(object? sender, PointerPressedEventArgs e) => LayerListBox.SelectedItems?.Clear();
-
     private void LayerListBox_SelectionChanged(object? sender, SelectionChangedEventArgs e)
-        => _vm?.SelLayerItems = [with(LayerListBox.SelectedItems?.OfType<LayerItem>() ?? [])];
+    {
+        if (_vm is null) return;
+
+        var selected = LayerListBox.SelectedItems?.OfType<LayerItem>().ToList() ?? [];
+        _vm.SelLayerItems = [with(selected)];
+        _vm.SelLayerItem = e.AddedItems?.OfType<LayerItem>().LastOrDefault() ?? selected.LastOrDefault();
+    }
 
     private void OnItemPointerPressed(object? sender, PointerPressedEventArgs e)
     {
+        _pressedItem = null;
+        _pressedContainer = null;
+        _pressedInMultiSelection = false;
+        _pressedLeftButton = false;
+        _pressModifiers = e.KeyModifiers;
+
         if (Services.Navigation.GetViewModel() is EditorVM editorVM && editorVM.IsTransforming)
         {
             e.Handled = true;
@@ -143,6 +194,10 @@ public partial class LayerPanel : UserControl, ILayerPanelContext
         }
 
         var pressedListBoxItem = source?.FindAncestorOfType<ListBoxItem>();
+        var pressedItem = pressedListBoxItem?.DataContext as LayerItem;
+        var wasInMultiSelection = pressedItem is not null
+            && LayerListBox.SelectedItems is { Count: > 1 } selectedItems
+            && selectedItems.OfType<LayerItem>().Contains(pressedItem);
 
         if (pressedListBoxItem is not null
             && e.GetCurrentPoint(this).Properties.IsRightButtonPressed
@@ -157,11 +212,17 @@ public partial class LayerPanel : UserControl, ILayerPanelContext
             .OrderBy(LayerListBox.Items.IndexOf)
             .Select(item => LayerListBox.ContainerFromItem(item) as ListBoxItem)
             .OfType<ListBoxItem>()
+            .Distinct()
             .ToList() ?? [];
 
         DndManager.DraggedItems = pressedListBoxItem is not null && !selected.Contains(pressedListBoxItem)
             ? [pressedListBoxItem]
             : selected;
+
+        _pressedItem = pressedItem;
+        _pressedContainer = pressedListBoxItem;
+        _pressedInMultiSelection = wasInMultiSelection;
+        _pressedLeftButton = e.GetCurrentPoint(this).Properties.IsLeftButtonPressed;
 
         _mousePressPos = e.GetPosition(this);
         DndManager.ItemHeight = (int)(DndManager.DraggedItems.FirstOrDefault()?.Bounds.Height ?? 0);
@@ -214,13 +275,27 @@ public partial class LayerPanel : UserControl, ILayerPanelContext
 
     private void OnItemPointerReleased(object? sender, PointerReleasedEventArgs e)
     {
+        var wasDragging = _dragging;
         _dragging = false;
         DndManager.ResetItemsTransform();
 
-        if (DndManager.TargetIdx.HasValue && DndManager.DraggedItems.Count > 0 && LayerManager is not null)
+        if (wasDragging && DndManager.TargetIdx.HasValue && DndManager.DraggedItems.Count > 0 && LayerManager is not null)
             DndManager.MoveGroupTo(DndManager.TargetIdx.Value);
+        else if (!wasDragging && _pressedLeftButton && _pressedInMultiSelection
+            && _pressedContainer is not null && _pressedItem is not null
+            && (_pressModifiers & (KeyModifiers.Control | KeyModifiers.Shift | KeyModifiers.Meta)) == 0)
+        {
+            LayerListBox.SelectedItems?.Clear();
+            LayerListBox.SelectedItems?.Add(_pressedItem);
+        }
 
         DndManager.CleanupDrag();
+
+        _pressedItem = null;
+        _pressedContainer = null;
+        _pressedInMultiSelection = false;
+        _pressedLeftButton = false;
+        _pressModifiers = KeyModifiers.None;
     }
 
     private void OnLockButtonPointerPressed(object? sender, PointerPressedEventArgs e)
@@ -351,10 +426,11 @@ public partial class LayerPanel : UserControl, ILayerPanelContext
     private bool CanPress(PointerEventArgs e)
     {
         var properties = e.GetCurrentPoint(this).Properties;
+        var canLeft = properties.IsLeftButtonPressed && LayerManager?.Layers.Count > 1;
+        var canRight = properties.IsRightButtonPressed;
 
-        return (properties.IsLeftButtonPressed || properties.IsRightButtonPressed)
+        return (canLeft || canRight)
             && !_dragging
-            && !(LayerManager?.Layers.Count <= 1)
             && !AncestorElementNotNull<ScrollBar>(e.Source as Control)
             && !AncestorElementNotNull<TextBox>(e.Source as Control);
     }

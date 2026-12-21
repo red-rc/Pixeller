@@ -13,7 +13,7 @@ namespace Pixeller.ViewModels;
 
 public partial class SettingsDialogVM : ReactiveObject
 {
-    private static ISettingsManager Settings => Services.Settings;
+    private static SettingsManager Settings => Services.Settings;
 
     public static Dictionary<string, string> LanguagePairs => ResourceManager.LanguageOptions;
 

@@ -21,7 +21,7 @@ public partial class StartMenuView : UserControl
 
         _dropHandler = new ImageDropHandler(
             o => (DataContext as StartMenuVM)?.DragBgOpacity = o,
-            v => (DataContext as StartMenuVM)?.DragImageVisible = v);
+            v => (DataContext as StartMenuVM)?.IsDragImageVisible = v);
 
         DragDrop.AddDragOverHandler(this, OnDragOver);
         DragDrop.AddDragLeaveHandler(this, OnDragLeave);
@@ -42,7 +42,7 @@ public partial class StartMenuView : UserControl
         var file = files.OfType<IStorageFile>().FirstOrDefault();
 
         vm.DragBgOpacity = 0;
-        vm.DragImageVisible = false;
+        vm.IsDragImageVisible = false;
 
         var model = await vm.RunLoadAsync(ImageImportService.GetPixelModelFromFile(file));
         if (model is null) return;

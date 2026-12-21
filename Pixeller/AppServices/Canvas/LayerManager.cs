@@ -46,7 +46,6 @@ public class LayerManager
         foreach (var layer in Layers)
         {
             layer.Pixels.Replace(transform(layer.Pixels.ToPixels()));
-            layer.MarkThumbFullDirty();
             layer.NotifyPixelsChanged();
             layer.RequestThumbnailUpdate();
         }

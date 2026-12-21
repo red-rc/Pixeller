@@ -32,7 +32,7 @@
                 <MenuItem Header="{DynamicResource Rename}" Click="RenameClick" />
                 <MenuItem Header="{DynamicResource Duplicate}" Click="DuplicateClick" />
                 <MenuItem Header="{DynamicResource CreateGroup}" Click="GroupClick" />
-                <MenuItem Header="{DynamicResource MergeLayers}" Click="MergeClick" />
+                <MenuItem x:Name="MergeItem" Header="{DynamicResource MergeLayers}" Click="MergeClick" />
                 <MenuItem Header="{DynamicResource Transform}" Click="TransformClick" />
                 <Separator />
                 <MenuItem Header="{DynamicResource Export}" Click="ExportClick" />

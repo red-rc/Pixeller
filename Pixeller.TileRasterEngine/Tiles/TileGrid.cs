@@ -1,6 +1,5 @@
 using Avalonia;
 using SkiaSharp;
-using System.Runtime.InteropServices;
 
 namespace Pixeller.TileRasterEngine.Tiles;
 
@@ -90,6 +89,7 @@ public sealed class TileGrid : IDisposable
     {
         var copy = new TileGrid(Width, Height);
         copy._tiles.EnsureCapacity(_tiles.Count);
+
         foreach (var (index, tile) in _tiles)
         {
             if (tile.Retain())
@@ -107,44 +107,28 @@ public sealed class TileGrid : IDisposable
     }
 
     // Input is straight-alpha BGRA; stored tiles are premultiplied.
-    public static TileGrid Import(byte[] data, int width, int height)
+    public static unsafe TileGrid Import(byte[] data, int width, int height)
     {
         if (data.Length < (long)width * height * 4)
             throw new ArgumentException("The pixel buffer is smaller than the image.", nameof(data));
 
-        var grid = new TileGrid(width, height);
-        var tiles = new TileData?[grid.Columns * grid.Rows];
-
-        Parallel.For(0, tiles.Length, index =>
-        {
-            var tileX = index % grid.Columns;
-            var tileY = index / grid.Columns;
-            tiles[index] = BuildTile(data, width, height, tileX, tileY);
-        });
-
-        for (var i = 0; i < tiles.Length; i++)
-        {
-            if (tiles[i] is { } tile)
-                grid._tiles[i] = tile;
-        }
-
-        return grid;
+        fixed (byte* pixels = data)
+            return Import(pixels, width * 4, width, height, premultiplied: false);
     }
 
     public static unsafe TileGrid Import(SKBitmap bitmap)
+        => Import((byte*)bitmap.GetPixels(), bitmap.RowBytes, bitmap.Width, bitmap.Height, premultiplied: true);
+
+    private static unsafe TileGrid Import(byte* pixels, int rowBytes, int width, int height, bool premultiplied)
     {
-        var width = bitmap.Width;
-        var height = bitmap.Height;
         var grid = new TileGrid(width, height);
         var tiles = new TileData?[grid.Columns * grid.Rows];
-        var pixels = (byte*)bitmap.GetPixels();
-        var rowBytes = bitmap.RowBytes;
 
         Parallel.For(0, tiles.Length, index =>
         {
             var tileX = index % grid.Columns;
             var tileY = index / grid.Columns;
-            tiles[index] = BuildTilePremultiplied(pixels, rowBytes, width, height, tileX, tileY);
+            tiles[index] = BuildTile(pixels, rowBytes, width, height, tileX, tileY, premultiplied);
         });
 
         for (var i = 0; i < tiles.Length; i++)
@@ -156,13 +140,13 @@ public sealed class TileGrid : IDisposable
         return grid;
     }
 
-    private static unsafe TileData? BuildTilePremultiplied(byte* data, int rowBytes, int width, int height, int tileX, int tileY)
+    private static unsafe TileData? BuildTile(byte* data, int rowBytes, int width, int height, int tileX, int tileY, bool premultiplied)
     {
         var x0 = tileX * TileSize;
         var y0 = tileY * TileSize;
-        var w = Math.Min(TileSize, width - x0);
-        var h = Math.Min(TileSize, height - y0);
-        if (w <= 0 || h <= 0)
+        var tileW = Math.Min(TileSize, width - x0);
+        var tileH = Math.Min(TileSize, height - y0);
+        if (tileW <= 0 || tileH <= 0)
             return null;
 
         var empty = true;
@@ -171,10 +155,10 @@ public sealed class TileGrid : IDisposable
         var first = 0u;
         var firstSet = false;
 
-        done: for (var y = 0; y < h; y++)
+        done: for (var y = 0; y < tileH; y++)
         {
             var row = (uint*)(data + (y0 + y) * rowBytes);
-            for (var x = 0; x < w; x++)
+            for (var x = 0; x < tileW; x++)
             {
                 var value = row[x0 + x];
                 var alpha = (byte)(value >> 24);
@@ -200,15 +184,16 @@ public sealed class TileGrid : IDisposable
         if (empty)
             return null;
 
+        var firstAlpha = (byte)(first >> 24);
         if (solid)
         {
-            var alpha = (byte)(first >> 24);
-            var divisor = Math.Max(1, (int)alpha);
-            var color = new SKColor(
-                (byte)Math.Min(255, (int)((first >> 16) & 0xFF) * 255 / divisor),
-                (byte)Math.Min(255, (int)((first >> 8) & 0xFF) * 255 / divisor),
-                (byte)Math.Min(255, (int)(first & 0xFF) * 255 / divisor),
-                alpha);
+            var color = premultiplied
+                ? Unpremultiply(first, firstAlpha)
+                : new SKColor(
+                    (byte)((first >> 16) & 0xFF),
+                    (byte)((first >> 8) & 0xFF),
+                    (byte)(first & 0xFF),
+                    firstAlpha);
             return TileData.Solid(color);
         }
 
@@ -225,10 +210,21 @@ public sealed class TileGrid : IDisposable
                 var srcX = Math.Clamp(x0 + x - Border, 0, width - 1);
                 var value = srcRow[srcX];
                 var dst = dstRow + x * 4;
-                buffer[dst] = (byte)value;
-                buffer[dst + 1] = (byte)(value >> 8);
-                buffer[dst + 2] = (byte)(value >> 16);
-                buffer[dst + 3] = (byte)(value >> 24);
+                if (premultiplied)
+                {
+                    buffer[dst] = (byte)value;
+                    buffer[dst + 1] = (byte)(value >> 8);
+                    buffer[dst + 2] = (byte)(value >> 16);
+                    buffer[dst + 3] = (byte)(value >> 24);
+                }
+                else
+                {
+                    var alpha = (byte)(value >> 24);
+                    buffer[dst] = (byte)(((byte)value * alpha + 127) / 255);
+                    buffer[dst + 1] = (byte)(((byte)(value >> 8) * alpha + 127) / 255);
+                    buffer[dst + 2] = (byte)(((byte)(value >> 16) * alpha + 127) / 255);
+                    buffer[dst + 3] = alpha;
+                }
             }
         }
 
@@ -237,84 +233,14 @@ public sealed class TileGrid : IDisposable
         return TileData.Textured(new TileTexture(image), opaque);
     }
 
-    private static TileData? BuildTile(byte[] data, int width, int height, int tileX, int tileY)
+    private static SKColor Unpremultiply(uint pixel, byte alpha)
     {
-        var x0 = tileX * TileSize;
-        var y0 = tileY * TileSize;
-        var w = Math.Min(TileSize, width - x0);
-        var h = Math.Min(TileSize, height - y0);
-        if (w <= 0 || h <= 0)
-            return null;
-
-        var empty = true;
-        var opaque = true;
-        var solid = true;
-        uint first = 0;
-        var firstSet = false;
-
-        done: for (var y = 0; y < h; y++)
-        {
-            var row = ((y0 + y) * width + x0) * 4;
-            var pixels = MemoryMarshal.Cast<byte, uint>(data.AsSpan(row, w * 4));
-            for (var i = 0; i < pixels.Length; i++)
-            {
-                var value = pixels[i];
-                var alpha = (byte)(value >> 24);
-
-                if (alpha != 0)
-                    empty = false;
-                if (alpha != 255)
-                    opaque = false;
-
-                if (!firstSet)
-                {
-                    first = value;
-                    firstSet = true;
-                }
-                else if (solid && value != first)
-                    solid = false;
-
-                if (!empty && !opaque && !solid)
-                    break done;
-            }
-        }
-
-        if (empty)
-            return null;
-
-        if (solid)
-        {
-            var color = new SKColor(
-                (byte)((first >> 16) & 0xFF),
-                (byte)((first >> 8) & 0xFF),
-                (byte)(first & 0xFF),
-                (byte)(first >> 24));
-            return TileData.Solid(color);
-        }
-
-        var info = new SKImageInfo(TextureSize, TextureSize, SKColorType.Bgra8888, SKAlphaType.Premul);
-        var buffer = new byte[TextureSize * TextureSize * 4];
-        var rowBytes = TextureSize * 4;
-
-        for (var y = 0; y < TextureSize; y++)
-        {
-            var srcY = Math.Clamp(y0 + y - Border, 0, height - 1);
-            var dstRow = y * rowBytes;
-            for (var x = 0; x < TextureSize; x++)
-            {
-                var srcX = Math.Clamp(x0 + x - Border, 0, width - 1);
-                var src = (srcY * width + srcX) * 4;
-                var dst = dstRow + x * 4;
-                var alpha = data[src + 3];
-                buffer[dst] = (byte)((data[src] * alpha + 127) / 255);
-                buffer[dst + 1] = (byte)((data[src + 1] * alpha + 127) / 255);
-                buffer[dst + 2] = (byte)((data[src + 2] * alpha + 127) / 255);
-                buffer[dst + 3] = alpha;
-            }
-        }
-
-        var image = SKImage.FromPixelCopy(info, buffer, rowBytes);
-        return TileData.Textured(new TileTexture(image), opaque);
+        var divisor = Math.Max(1, (int)alpha);
+        return new SKColor(
+            (byte)Math.Min(255, (int)((pixel >> 16) & 0xFF) * 255 / divisor),
+            (byte)Math.Min(255, (int)((pixel >> 8) & 0xFF) * 255 / divisor),
+            (byte)Math.Min(255, (int)(pixel & 0xFF) * 255 / divisor),
+            alpha);
     }
 
     public void Dispose()

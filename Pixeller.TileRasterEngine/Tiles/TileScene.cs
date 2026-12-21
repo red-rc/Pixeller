@@ -4,136 +4,6 @@ using SkiaSharp;
 
 namespace Pixeller.TileRasterEngine.Tiles;
 
-public readonly record struct TileLayer(TileGrid Grid, float Opacity, bool Visible);
-internal readonly record struct TileDrawItem(TileCoord Coord, TileData Tile, PixelRect Bounds, float Opacity);
-
-// Per-frame retained draw list; top-down scan for occlusion, bottom-up draw order.
-public sealed class TileScenePlan : IDisposable
-{
-    private static readonly Stack<TileScenePlan> Pool = [];
-    private static readonly Lock PoolLock = new();
-
-    private readonly List<TileDrawItem> _items = [];
-    private bool[] _covered = [];
-    private bool _returned;
-
-    public int Count => _items.Count;
-    internal IReadOnlyList<TileDrawItem> Items => _items;
-
-    public static TileScenePlan Rent()
-    {
-        lock (PoolLock)
-        {
-            if (Pool.Count == 0)
-                return new TileScenePlan();
-
-            var plan = Pool.Pop();
-            plan._returned = false;
-            return plan;
-        }
-    }
-
-    public void Build(
-        IReadOnlyList<TileLayer> layers,
-        int modelW,
-        int modelH,
-        SKRect viewport,
-        float originX,
-        float originY,
-        float scale)
-    {
-        Reset();
-
-        if (layers.Count == 0 || modelW <= 0 || modelH <= 0 || scale <= 0)
-            return;
-
-        if (!TileScene.TryGetRange(
-            modelW,
-            modelH,
-            viewport,
-            originX,
-            originY,
-            scale,
-            out var tileX0,
-            out var tileY0,
-            out var tileX1,
-            out var tileY1))
-        {
-            return;
-        }
-
-        var visibleW = tileX1 - tileX0 + 1;
-        var visibleH = tileY1 - tileY0 + 1;
-        var visibleCount = visibleW * visibleH;
-        if (_covered.Length < visibleCount)
-            _covered = new bool[visibleCount];
-
-        Array.Clear(_covered, 0, visibleCount);
-
-        // Top-down: a covered slot is never drawn by a lower layer, so stop once all are covered.
-        var coveredCount = 0;
-        for (var layerIndex = layers.Count - 1; layerIndex >= 0; layerIndex--)
-        {
-            var layer = layers[layerIndex];
-            if (!layer.Visible || layer.Opacity <= 0f)
-                continue;
-
-            for (var tileY = tileY0; tileY <= tileY1; tileY++)
-            {
-                var localRow = (tileY - tileY0) * visibleW;
-                for (var tileX = tileX0; tileX <= tileX1; tileX++)
-                {
-                    var localIndex = localRow + tileX - tileX0;
-                    if (_covered[localIndex])
-                        continue;
-
-                    var tile = layer.Grid.Get(tileX, tileY);
-                    if (tile is null || !tile.Retain())
-                        continue;
-
-                    var coord = new TileCoord(tileX, tileY);
-                    _items.Add(new TileDrawItem(
-                        coord,
-                        tile,
-                        layer.Grid.Bounds(tileX, tileY),
-                        layer.Opacity));
-
-                    if (layer.Opacity >= 1f && tile.IsOpaque)
-                    {
-                        _covered[localIndex] = true;
-                        coveredCount++;
-                    }
-                }
-            }
-
-            if (coveredCount == visibleCount)
-                break;
-        }
-
-        _items.Reverse();
-    }
-
-    private void Reset()
-    {
-        for (var i = 0; i < _items.Count; i++)
-            _items[i].Tile.Release();
-
-        _items.Clear();
-    }
-
-    public void Dispose()
-    {
-        if (_returned)
-            return;
-
-        _returned = true;
-        Reset();
-
-        lock (PoolLock)
-            Pool.Push(this);
-    }
-}
-
 internal static class TileScene
 {
     public static bool TryGetRange(
@@ -167,36 +37,29 @@ internal static class TileScene
         float scale,
         BitmapInterpolationMode mode,
         float renderScaling,
-        GpuTilePipeline? pipeline)
+        GRContext? context)
     {
         if (plan.Count == 0 || scale <= 0)
             return;
 
         var renderScale = renderScaling > 0 ? renderScaling : 1f;
         var zoomDevice = scale * renderScale;
-        var useMips = mode == BitmapInterpolationMode.MediumQuality && zoomDevice < 1f;
-        var useLevels = mode == BitmapInterpolationMode.HighQuality && zoomDevice < 1f;
-        var level = useLevels
-            ? TileSampling.LevelForZoom(zoomDevice, TileTexture.MaxLevels)
-            : 0;
-        var sampling = TileSampling.For(mode, zoomDevice, level);
 
+        var useMips = mode is BitmapInterpolationMode.MediumQuality or BitmapInterpolationMode.HighQuality;
+        var sampling = TileSamplingFor(mode, zoomDevice);
         using var paint = new SKPaint { IsAntialias = false };
 
         for (var i = 0; i < plan.Items.Count; i++)
         {
-            DrawTile(
-                canvas,
+            DrawTile(canvas,
                 plan.Items[i],
                 originX,
                 originY,
                 scale,
                 useMips,
-                useLevels,
-                level,
                 sampling,
                 renderScaling,
-                pipeline,
+                context,
                 paint);
         }
     }
@@ -208,11 +71,9 @@ internal static class TileScene
         float originY,
         float scale,
         bool useMips,
-        bool useLevels,
-        int level,
         SKSamplingOptions sampling,
         float renderScaling,
-        GpuTilePipeline? pipeline,
+        GRContext? context,
         SKPaint paint)
     {
         var tile = item.Tile;
@@ -224,6 +85,7 @@ internal static class TileScene
         var top = snap ? Snap(originY + bounds.Y * scale, renderScaling) : originY + bounds.Y * scale;
         var right = snap ? Snap(originX + bounds.Right * scale, renderScaling) : originX + bounds.Right * scale;
         var bottom = snap ? Snap(originY + bounds.Bottom * scale, renderScaling) : originY + bounds.Bottom * scale;
+
         if (right <= left || bottom <= top)
             return;
 
@@ -239,20 +101,13 @@ internal static class TileScene
         }
 
         var texture = tile.Texture;
-        if (texture is null)
-            return;
+        if (texture is null) return;
 
         var image = texture.Base;
 
-        if (useLevels && pipeline is not null && level > 0)
+        if (useMips && context is not null)
         {
-            using var lease = texture.AcquireLevels(pipeline, level);
-            if (lease.HasImage)
-                image = lease.Image;
-        }
-        else if (useMips && pipeline is not null)
-        {
-            using var lease = texture.AcquireMipmapped(pipeline);
+            using var lease = texture.AcquireMipmapped(context);
             if (lease.HasImage)
                 image = lease.Image;
         }
@@ -276,6 +131,7 @@ internal static class TileScene
         var texelScaleY = cellScaleY * TileGrid.TextureSize / image.Height;
         var imageLeft = dst.Left - TileGrid.Border * cellScaleX;
         var imageTop = dst.Top - TileGrid.Border * cellScaleY;
+
         return new SKRect(
             imageLeft,
             imageTop,
@@ -283,44 +139,16 @@ internal static class TileScene
             imageTop + image.Height * texelScaleY);
     }
 
-    // Synchronous, no budget: a changed tile must never be drawn from a stale base level.
-    public static void WarmTiles(
-        TileScenePlan plan,
-        IReadOnlySet<TileCoord>? dirtyTiles,
-        GpuTilePipeline? pipeline,
-        BitmapInterpolationMode mode,
-        float zoomDevice)
-    {
-        if (pipeline is null || dirtyTiles is null || dirtyTiles.Count == 0)
-            return;
-
-        var useMips = mode == BitmapInterpolationMode.MediumQuality && zoomDevice < 1f;
-        var useLevels = mode == BitmapInterpolationMode.HighQuality && zoomDevice < 1f;
-        if (!useMips && !useLevels)
-            return;
-
-        var level = useLevels
-            ? TileSampling.LevelForZoom(zoomDevice, TileTexture.MaxLevels)
-            : 0;
-        if (useLevels && level <= 0)
-            return;
-
-        for (var i = 0; i < plan.Items.Count; i++)
-        {
-            var item = plan.Items[i];
-            if (!dirtyTiles.Contains(item.Coord))
-                continue;
-
-            if (item.Tile.Texture is not { } texture)
-                continue;
-
-            if (useLevels)
-                texture.WarmLevels(pipeline, level);
-            else
-                texture.WarmMipmap(pipeline);
-        }
-    }
-
     private static float Snap(float value, float renderScaling)
         => renderScaling > 0 ? MathF.Floor(value * renderScaling + 0.5f) / renderScaling : value;
+
+    private static readonly SKCubicResampler UpscaleCubic = new(0f, 0.25f);
+    public static SKSamplingOptions TileSamplingFor(BitmapInterpolationMode mode, float zoom = 1f) => mode switch
+    {
+        BitmapInterpolationMode.None => new SKSamplingOptions(SKFilterMode.Nearest, SKMipmapMode.None),
+        BitmapInterpolationMode.HighQuality => zoom < 1f
+            ? new SKSamplingOptions(maxAniso: 4)
+            : new SKSamplingOptions(UpscaleCubic),
+        _ => new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear),
+    };
 }

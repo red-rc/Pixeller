@@ -29,7 +29,7 @@ namespace Pixeller.UI;
 
 public class Canvas : Control, ICanvasContext
 {
-    private static ISettingsManager Settings => Services.Settings;
+    private static SettingsManager Settings => Services.Settings;
 
     public static readonly StyledProperty<PixelModel> ModelProperty =
         AvaloniaProperty.Register<Canvas, PixelModel>(nameof(Model));
@@ -140,7 +140,12 @@ public class Canvas : Control, ICanvasContext
         Observable.Switch(modelChanges.Select(m => m.WhenAnyValue(x => x.Palette)))
             .Subscribe(_ => InvalidateVisual());
 
-        this.GetObservable(SelectedToolProperty).Subscribe(newTool => _currentTool = ToolManager.Get(newTool));
+        this.GetObservable(SelectedToolProperty).Subscribe(newTool =>
+        {
+            if (LayerManager is not null)
+                _currentTool.OnPointerReleased(this);
+            _currentTool = ToolManager.Get(newTool);
+        });
         this.GetObservable(OffsetProperty).Subscribe(_ => InvalidateVisual());
         this.GetObservable(ScaleProperty).Subscribe(_ => UpdateInterpolationMode());
     }
@@ -242,7 +247,6 @@ public class Canvas : Control, ICanvasContext
         InvalidateVisual();
     }
 
-    private HashSet<TileCoord> _paintDirty = [];
     private readonly List<TileLayer> _renderLayers = [];
 
     public void InvalidatePixels()
@@ -251,10 +255,13 @@ public class Canvas : Control, ICanvasContext
         InvalidateVisual();
     }
 
-    public void NotifyPixelsPainted(IEnumerable<TileCoord> dirtyTiles)
+    internal bool CancelActiveStroke()
     {
-        foreach (var tile in dirtyTiles)
-            _paintDirty.Add(tile);
+        if (!_currentTool.CancelStroke(this))
+            return false;
+
+        InvalidateVisual();
+        return true;
     }
 
     private Color? GetHoverColor()
@@ -270,16 +277,15 @@ public class Canvas : Control, ICanvasContext
     {
         base.Render(context);
 
-        if (Model is null || LayerManager is null || Model.Width <= 0 || Model.Height <= 0) return;
+        if (Model is null || LayerManager is null || Model.Width <= 0 || Model.Height <= 0) 
+            return;
 
         foreach (var layer in LayerManager.Layers)
         {
             if (!layer.Pixels.IsStroking)
                 continue;
 
-            var committed = layer.Pixels.FlushStroke();
-            if (committed.Length > 0)
-                NotifyPixelsPainted(committed);
+            layer.Pixels.FlushStroke();
         }
 
         _renderLayers.Clear();
@@ -287,14 +293,7 @@ public class Canvas : Control, ICanvasContext
         {
             var layer = LayerManager.Layers[i];
             if (layer.IsVisible && layer.Opacity > 0)
-                _renderLayers.Add(new TileLayer(layer.Pixels.Grid, layer.Opacity, true));
-        }
-
-        HashSet<TileCoord>? paintDirty = null;
-        if (_paintDirty.Count > 0)
-        {
-            paintDirty = _paintDirty;
-            _paintDirty = [];
+                _renderLayers.Add(new TileLayer(layer.Pixels.Grid, layer.Opacity, true, layer.Pixels));
         }
 
         var viewport = new SKRect(0, 0, (float)Bounds.Width, (float)Bounds.Height);
@@ -326,8 +325,8 @@ public class Canvas : Control, ICanvasContext
             Settings.EnableGrid,
             ColorHelper.HexToColor(Settings.GridColor),
             Settings.GridMaxSize,
-            paintDirty,
             ResourceManager.DeveloperMode);
+
         context.Custom(operation);
     }
 }

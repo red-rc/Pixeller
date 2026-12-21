@@ -29,7 +29,7 @@
                 PointerPressed="Panel_PointerPressed"
                 PointerReleased="Panel_PointerReleased"
                 Tag="Horizontal">
-                <StackPanel Orientation="Horizontal" IsVisible="{Binding ConfirmPanelVisible}">
+                <StackPanel Orientation="Horizontal" IsVisible="{Binding IsConfirmPanelVisible}">
                     <Button
                         Name="CancelButton"
                         Width="30"
@@ -161,7 +161,7 @@
         
             <Image
                 Source="{DynamicResource UploadIcon}"
-                IsVisible="{Binding DragImageVisible}"
+                IsVisible="{Binding IsDragImageVisible}"
                 Width="80"
                 Height="80"
                 HorizontalAlignment="Center"
@@ -171,7 +171,7 @@
 
         <Grid IsHitTestVisible="False">
             <ProgressBar
-                IsVisible="{Binding IsProgressVisible}"
+                IsVisible="{Binding IsProgressBarVisible}"
                 Width="300"
                 Height="30"
                 HorizontalAlignment="Center"

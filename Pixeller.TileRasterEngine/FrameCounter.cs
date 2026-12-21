@@ -4,7 +4,6 @@ namespace Pixeller.TileRasterEngine;
 internal sealed class FrameCounter
 {
     public static readonly FrameCounter Canvas = new();
-
     private readonly Lock _gate = new();
     private long _last;
     private double _fps = 60;

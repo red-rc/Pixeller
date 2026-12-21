@@ -1,15 +1,11 @@
 using Pixeller.TileRasterEngine.Tiles;
 using ReactiveUI.SourceGenerators;
 using System;
-using System.Collections.Generic;
 
 namespace Pixeller.Models.Canvas;
 
 public sealed partial class LayerModel : ReactiveObject, IDisposable, ILayerSource
 {
-    // ClearThumbDirty starts the next cycle, so a burst bumps the version once per tile.
-    private readonly HashSet<TileCoord> _thumbDirtyTiles = [];
-
     public LayerModel(int width, int height, byte[] data, string name)
         : this(width, height, LayerPixels.Import(data, width, height), name)
     {
@@ -40,30 +36,7 @@ public sealed partial class LayerModel : ReactiveObject, IDisposable, ILayerSour
     [Reactive] public partial float Opacity { get; set; } = 1.0f;
     [Reactive] public partial bool IsLocked { get; set; } = false;
 
-    public int ThumbVersion { get; private set; }
     public event Action? ThumbnailUpdateRequested;
-
-    internal void MarkThumbDirty(IEnumerable<TileCoord> tiles)
-    {
-        var changed = false;
-        foreach (var tile in tiles)
-            changed |= _thumbDirtyTiles.Add(tile);
-
-        if (changed)
-        {
-            ThumbVersion++;
-            this.RaisePropertyChanged(nameof(ThumbVersion));
-        }
-    }
-
-    internal void MarkThumbFullDirty()
-    {
-        _thumbDirtyTiles.Clear();
-        ThumbVersion++;
-        this.RaisePropertyChanged(nameof(ThumbVersion));
-    }
-
-    internal void ClearThumbDirty() => _thumbDirtyTiles.Clear();
     internal void RequestThumbnailUpdate() => ThumbnailUpdateRequested?.Invoke();
     internal void NotifyPixelsChanged() => this.RaisePropertyChanged(nameof(Pixels));
 
@@ -75,7 +48,7 @@ public sealed partial class LayerModel : ReactiveObject, IDisposable, ILayerSour
         Pixels.Resize(newWidth, newHeight);
         Width = newWidth;
         Height = newHeight;
-        MarkThumbFullDirty();
+        RequestThumbnailUpdate();
         this.RaisePropertyChanged(nameof(Pixels));
     }
 

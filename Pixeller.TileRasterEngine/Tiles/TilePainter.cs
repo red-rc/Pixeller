@@ -7,57 +7,6 @@ namespace Pixeller.TileRasterEngine.Tiles;
 // Edits re-render one tile into a new surface; neighbour border strips are mirrored so filtering never reads a seam.
 internal sealed class TilePainter
 {
-    public static void PaintPixels(TileGrid grid, IReadOnlyList<PixelPoint> points, SKColor color)
-        => ApplyPixels(grid, points, color);
-
-    public static void ErasePixels(TileGrid grid, IReadOnlyList<PixelPoint> points)
-        => ApplyPixels(grid, points, SKColors.Transparent);
-
-    private static void ApplyPixels(TileGrid grid, IReadOnlyList<PixelPoint> points, SKColor color)
-    {
-        if (points.Count == 0)
-            return;
-
-        var groups = new Dictionary<int, List<PixelPoint>>();
-        var rects = new Dictionary<int, PixelRect>();
-
-        foreach (var point in points)
-        {
-            if (point.X < 0 || point.Y < 0 || point.X >= grid.Width || point.Y >= grid.Height)
-                continue;
-
-            var tileX = point.X / TileGrid.TileSize;
-            var tileY = point.Y / TileGrid.TileSize;
-            var index = grid.Index(tileX, tileY);
-
-            if (!groups.TryGetValue(index, out var list))
-                groups[index] = list = [];
-
-            list.Add(point);
-            var cell = new PixelRect(point.X, point.Y, 1, 1);
-            rects[index] = rects.TryGetValue(index, out var existing) ? existing.Union(cell) : cell;
-        }
-
-        foreach (var (index, list) in groups)
-        {
-            var tileX = index % grid.Columns;
-            var tileY = index / grid.Columns;
-            RenderTile(grid, tileX, tileY, (canvas, bounds) =>
-            {
-                using var paint = new SKPaint { Color = color, IsAntialias = false, BlendMode = SKBlendMode.Src };
-                foreach (var point in list)
-                {
-                    var x = point.X - bounds.X + TileGrid.Border;
-                    var y = point.Y - bounds.Y + TileGrid.Border;
-                    canvas.DrawRect(new SKRect(x, y, x + 1, y + 1), paint);
-                }
-            });
-        }
-
-        foreach (var (index, rect) in rects)
-            SyncBorders(grid, index % grid.Columns, index / grid.Columns, rect);
-    }
-
     internal static void FillTile(TileGrid grid, int tileX, int tileY, PixelRect rect, byte[] premul)
     {
         if (rect.Width <= 0 || rect.Height <= 0 || premul.Length < rect.Width * rect.Height * 4)
@@ -221,8 +170,14 @@ internal sealed class TilePainter
         }
 
         if (source.Texture is { } texture)
-            canvas.DrawImage(texture.Image, src, dst, new SKSamplingOptions(SKFilterMode.Nearest));
+            DrawStrip(texture.Image, canvas, src, dst);
     }
+
+    private static void DrawStrip(SKImage source, SKCanvas canvas, SKRect src, SKRect dst)
+        => canvas.DrawImage(source, src, dst, new SKSamplingOptions(SKFilterMode.Nearest));
+
+    private static void DrawStrip(SKImage source, SKCanvas canvas, SKRect src, SKRect dst, SKPaint paint)
+        => canvas.DrawImage(source, src, dst, new SKSamplingOptions(SKFilterMode.Nearest), paint);
 
     // Repeat the edge pixel into the outer border so filtering never fades to transparency.
     private static void ClampDocumentEdges(SKSurface surface, TileGrid grid, int tileX, int tileY, PixelRect bounds)
@@ -301,9 +256,6 @@ internal sealed class TilePainter
     private static TileState Classify(SKImage image)
     {
         using var pixmap = image.PeekPixels();
-        if (pixmap is null)
-            return ClassifySlow(image);
-
         var span = pixmap.GetPixelSpan();
         var rowBytes = pixmap.RowBytes;
         var border = TileGrid.Border;
@@ -355,35 +307,6 @@ internal sealed class TilePainter
         return new TileState(false, solid, allOpaque, color);
     }
 
-    private static TileState ClassifySlow(SKImage image)
-    {
-        using var bitmap = SKBitmap.FromImage(image);
-        var empty = true;
-        var opaque = true;
-        var solid = true;
-        var first = bitmap.GetPixel(TileGrid.Border, TileGrid.Border);
-
-        done: for (var y = 0; y < TileGrid.TileSize; y++)
-        {
-            for (var x = 0; x < TileGrid.TileSize; x++)
-            {
-                var color = bitmap.GetPixel(TileGrid.Border + x, TileGrid.Border + y);
-                if (color.Alpha != 0)
-                    empty = false;
-                if (color.Alpha != 255)
-                    opaque = false;
-
-                if (solid && color != first)
-                    solid = false;
-
-                if (!empty && !opaque && !solid)
-                    break done;
-            }
-        }
-
-    return new TileState(empty, solid, opaque, first);
-    }
-
     // One working surface per touched tile for the whole gesture; snapshot per flush, classify on release.
     internal sealed class PaintStroke : IDisposable
     {
@@ -394,6 +317,9 @@ internal sealed class TilePainter
             public required PixelRect Bounds;
             public required SKSurface Surface;
             public required SKCanvas Canvas;
+            public TileData? BaseTile;
+            public TileData? Preview;
+            public bool Touched;
             public bool PrimaryDirty;
             public bool Dirty;
             public PixelRect? DirtyBounds;
@@ -403,26 +329,30 @@ internal sealed class TilePainter
         private readonly Dictionary<int, Stage> _stages = [];
         private readonly HashSet<TileCoord> _pending = [];
         private readonly SKPaint _paint;
-        private bool _disposed;
+        private SKSurface? _compositeSurface;
+        private SKPaint? _compositePaint;
+        private SKPaint? _stripPaint;
 
-        public PaintStroke(TileGrid grid, SKColor color, bool erase)
+        public PaintStroke(TileGrid grid, SKColor color, bool erase, byte eraseStrength = 255)
         {
             _grid = grid;
             Color = color;
             Erase = erase;
+            EraseStrength = eraseStrength;
             _paint = new SKPaint
             {
                 IsAntialias = false,
-                BlendMode = SKBlendMode.Src,
+                BlendMode = SKBlendMode.Src
             };
         }
 
         public SKColor Color { get; }
         public bool Erase { get; }
+        public byte EraseStrength { get; }
 
         public void Add(IReadOnlyList<PixelPoint> points)
         {
-            if (_disposed || points.Count == 0)
+            if (points.Count == 0)
                 return;
 
             foreach (var point in points)
@@ -436,10 +366,11 @@ internal sealed class TilePainter
                 var x = point.X - stage.Bounds.X + TileGrid.Border;
                 var y = point.Y - stage.Bounds.Y + TileGrid.Border;
 
-                _paint.Color = Erase ? SKColors.Transparent : Color;
+                _paint.Color = Erase ? new SKColor(0, 0, 0, EraseStrength) : Color;
                 stage.Canvas.DrawRect(new SKRect(x, y, x + 1, y + 1), _paint);
                 stage.PrimaryDirty = true;
                 stage.Dirty = true;
+                stage.Touched = true;
 
                 var cell = new PixelRect(point.X, point.Y, 1, 1);
                 stage.DirtyBounds = stage.DirtyBounds is PixelRect existing
@@ -450,77 +381,85 @@ internal sealed class TilePainter
             }
         }
 
-        public TileCoord[] Flush()
+        public void Flush()
         {
-            if (_disposed || _pending.Count == 0)
-                return [];
+            if (_pending.Count == 0)
+                return;
 
             SyncBorders();
 
-            var changed = new List<TileCoord>(_pending.Count);
-            foreach (var (index, stage) in _stages)
+            foreach (var (_, stage) in _stages)
             {
                 if (!stage.Dirty)
                     continue;
 
-                ClampDocumentEdges(stage.Surface, _grid, stage.X, stage.Y, stage.Bounds);
-                var image = stage.Surface.Snapshot();
-                if (image is null)
-                    continue;
-
-                // Classification is delayed to stroke end; during the gesture a tile only has to be drawable.
-                _grid.Set(stage.X, stage.Y, TileData.Textured(new TileTexture(image), opaque: false));
-                changed.Add(new TileCoord(stage.X, stage.Y));
+                RefreshPreview(stage);
                 stage.Dirty = false;
                 stage.PrimaryDirty = false;
                 stage.DirtyBounds = null;
             }
 
             _pending.Clear();
-            return [.. changed];
         }
 
         public TileCoord[] Finish()
         {
-            if (_disposed)
-                return [];
-
             SyncBorders();
+
+            foreach (var stage in _stages.Values)
+            {
+                if (!stage.Touched || !stage.Dirty)
+                    continue;
+
+                RefreshPreview(stage);
+            }
 
             var changed = new HashSet<TileCoord>();
             foreach (var stage in _stages.Values)
             {
+                if (!stage.Touched)
+                    continue;
+
+                if (stage.Preview is not { Texture: { } texture } preview)
+                    continue;
+
+                var state = Classify(texture.Image);
                 var coord = new TileCoord(stage.X, stage.Y);
-                if (!stage.Dirty)
+                if (state.Empty)
                 {
-                    // Re-snapshotting an unchanged surface returns the same image, so read the committed tile instead of replacing it.
-                    var committed = _grid.Get(stage.X, stage.Y);
-                    if (committed is { TileKind: TileData.Kind.Textured, Texture: { } texture })
+                    if (stage.BaseTile is not null)
                     {
-                        var committedState = Classify(texture.Image);
-                        if (committedState.Empty)
-                            _grid.Set(stage.X, stage.Y, null);
-                        else if (committedState.Opaque)
-                            committed.MarkOpaque();
+                        _grid.Set(stage.X, stage.Y, null);
+                        changed.Add(coord);
                     }
-
-                    changed.Add(coord);
-                    continue;
                 }
+                else if (state.Solid)
+                {
+                    var unchanged = stage.BaseTile is { TileKind: TileData.Kind.Solid } baseSolid &&
+                        baseSolid.SolidColor == state.Color;
+                    if (!unchanged)
+                    {
+                        _grid.Set(stage.X, stage.Y, TileData.Solid(state.Color));
+                        changed.Add(coord);
+                    }
+                }
+                else
+                {
+                    if (state.Opaque)
+                        preview.MarkOpaque();
 
-                ClampDocumentEdges(stage.Surface, _grid, stage.X, stage.Y, stage.Bounds);
-                var image = stage.Surface.Snapshot();
-                if (image is null)
-                    continue;
-
-                var state = Classify(image);
-                _grid.Set(stage.X, stage.Y, Create(state, image));
-                changed.Add(coord);
+                    _grid.Set(stage.X, stage.Y, preview);
+                    stage.Preview = null;
+                    changed.Add(coord);
+                }
             }
 
             DisposeStages();
             return [.. changed];
         }
+
+        internal TileData? GetPreviewTile(int index)
+            => _stages.TryGetValue(index, out var stage) ? stage.Preview : null;
 
         private Stage GetStage(int tileX, int tileY)
         {
@@ -536,8 +475,9 @@ internal sealed class TilePainter
                 SKAlphaType.Premul)) ?? throw new InvalidOperationException("Could not create a stroke surface.");
             var canvas = surface.Canvas;
             canvas.Clear(SKColors.Transparent);
-            DrawExisting(canvas, _grid.Get(tileX, tileY));
-            SeedNeighbourBorders(canvas, _grid, tileX, tileY);
+            var baseTile = _grid.Get(tileX, tileY);
+            if (baseTile is not null && !baseTile.Retain())
+                baseTile = null;
 
             var stage = new Stage
             {
@@ -546,9 +486,57 @@ internal sealed class TilePainter
                 Bounds = bounds,
                 Surface = surface,
                 Canvas = canvas,
+                BaseTile = baseTile,
             };
             _stages[index] = stage;
             return stage;
+        }
+
+        private void RefreshPreview(Stage stage)
+        {
+            if (stage.BaseTile is null && Erase)
+                return;
+
+            var composite = _compositeSurface ??= SKSurface.Create(new SKImageInfo(
+                TileGrid.TextureSize,
+                TileGrid.TextureSize,
+                SKColorType.Bgra8888,
+                SKAlphaType.Premul)) ?? throw new InvalidOperationException("Could not create a composite surface.");
+            var canvas = composite.Canvas;
+            canvas.Clear(SKColors.Transparent);
+            if (stage.BaseTile is not null)
+                DrawExisting(canvas, stage.BaseTile);
+            else
+                SeedNeighbourBorders(canvas, _grid, stage.X, stage.Y);
+
+            canvas.DrawSurface(stage.Surface, 0, 0, CompositePaint());
+            ClampDocumentEdges(composite, _grid, stage.X, stage.Y, stage.Bounds);
+
+            var image = composite.Snapshot();
+            if (image is null)
+                return;
+
+            ReplacePreview(stage, TileData.Textured(new TileTexture(image), opaque: false));
+        }
+
+        private SKPaint CompositePaint() => _compositePaint ??= new SKPaint
+        {
+            // Erase strokes carry black at EraseStrength alpha; DstOut removes matching destination alpha.
+            BlendMode = Erase ? SKBlendMode.DstOut : SKBlendMode.SrcOver,
+            IsAntialias = false
+        };
+
+        private SKPaint StripPaint() => _stripPaint ??= new SKPaint
+        {
+            BlendMode = SKBlendMode.Src,
+            IsAntialias = false
+        };
+
+        private static void ReplacePreview(Stage stage, TileData next)
+        {
+            var previous = stage.Preview;
+            stage.Preview = next;
+            previous?.Release();
         }
 
         private void SyncBorders()
@@ -604,8 +592,9 @@ internal sealed class TilePainter
 
                             var target = GetStage(nx, ny);
                             var (src, dst) = BorderStrip(dx, dy);
-                            DrawStrip(image, target.Canvas, src, dst);
+                            DrawStrip(image, target.Canvas, src, dst, StripPaint());
                             target.Dirty = true;
+                            target.Touched = true;
                             _pending.Add(new TileCoord(nx, ny));
                         }
                     }
@@ -632,24 +621,30 @@ internal sealed class TilePainter
                 texRect.Bottom > TileGrid.TileSize;
         }
 
-        private static void DrawStrip(SKImage source, SKCanvas canvas, SKRect src, SKRect dst)
-            => canvas.DrawImage(source, src, dst, new SKSamplingOptions(SKFilterMode.Nearest));
-
         private void DisposeStages()
         {
             foreach (var stage in _stages.Values)
+            {
+                stage.Preview?.Release();
+                stage.Preview = null;
+                stage.BaseTile?.Release();
+                stage.BaseTile = null;
                 stage.Surface.Dispose();
+            }
 
             _stages.Clear();
             _pending.Clear();
+
+            _compositeSurface?.Dispose();
+            _compositeSurface = null;
+            _compositePaint?.Dispose();
+            _compositePaint = null;
+            _stripPaint?.Dispose();
+            _stripPaint = null;
         }
 
         public void Dispose()
         {
-            if (_disposed)
-                return;
-
-            _disposed = true;
             _paint.Dispose();
             DisposeStages();
         }

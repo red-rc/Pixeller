@@ -11,10 +11,9 @@ using System.IO;
 
 namespace Pixeller.AppServices.Settings;
 
-public sealed partial class SettingsManager : ReactiveObject, ISettingsManager
+public sealed partial class SettingsManager : ReactiveObject
 {
     public static SettingsManager GetInstance { get; } = new();
-
     private SettingsManager() => SetDefaults();
 
     [Reactive] public partial int GridMaxSize { get; set; }

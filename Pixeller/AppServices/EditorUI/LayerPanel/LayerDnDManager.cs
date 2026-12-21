@@ -28,7 +28,7 @@ public class LayerDnDManager(ListBox layerListBox, Avalonia.Controls.Canvas floa
     private ScrollViewer? _scrollViewer;
 
     private IEnumerable<LayerItem> DraggedLayerItems
-        => DraggedItems.Select(d => d.DataContext).OfType<LayerItem>();
+        => DraggedItems.Select(d => d.DataContext).OfType<LayerItem>().DistinctBy(l => l.Layer);
     private ScrollViewer? GetScrollViewer() 
         => _scrollViewer ??= LayerListBox.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault();
 
@@ -164,16 +164,24 @@ public class LayerDnDManager(ListBox layerListBox, Avalonia.Controls.Canvas floa
 
     public void MoveGroupTo(int targetIdx)
     {
-        var group = DraggedLayerItems.ToList();
         var layers = LayerManager!.Layers;
+        var group = DraggedLayerItems
+            .Where(l => layers.Contains(l.Layer))
+            .GroupBy(l => l.Layer)
+            .Select(g => g.First())
+            .ToList();
+
+        if (group.Count == 0) return;
 
         var withoutGroup = layers.Where(l => !group.Any(g => g.Layer == l)).ToList();
+        if (withoutGroup.Count != layers.Count - group.Count) return;
+
         withoutGroup.InsertRange(Math.Clamp(targetIdx, 0, withoutGroup.Count), group.Select(g => g.Layer));
 
         for (var i = 0; i < withoutGroup.Count; i++)
         {
             var currentIdx = layers.IndexOf(withoutGroup[i]);
-            if (currentIdx != i)
+            if (currentIdx >= 0 && i < layers.Count && currentIdx != i)
                 layers.Move(currentIdx, i);
         }
 
@@ -184,8 +192,12 @@ public class LayerDnDManager(ListBox layerListBox, Avalonia.Controls.Canvas floa
     {
         LayerListBox.SelectedItems?.Clear();
 
+        var seen = new HashSet<LayerItem>();
         foreach (var item in DraggedLayerItems)
-            LayerListBox.SelectedItems?.Add(item);
+        {
+            if (seen.Add(item))
+                LayerListBox.SelectedItems?.Add(item);
+        }
     }
 
     public void CleanupDrag()

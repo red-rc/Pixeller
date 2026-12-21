@@ -12,20 +12,38 @@ public class Eraser : ITool
     private PixelPoint? _lastPixel;
     private LayerModel? _lastLayer;
     private bool _strokeActive;
+    private bool _strokeCancelled;
 
-    public void OnPointerExited(ICanvasContext ctx) => EndStroke(ctx);
+    public void OnPointerExited(ICanvasContext ctx) => EndStroke(ctx, clearCancelled: false);
     public void OnPointerMoved(ICanvasContext ctx) => Erase(ctx);
-    public void OnPointerPressed(ICanvasContext ctx) => Erase(ctx);
-    public void OnPointerReleased(ICanvasContext ctx) => EndStroke(ctx);
+    public void OnPointerPressed(ICanvasContext ctx)
+    {
+        _strokeCancelled = false;
+        Erase(ctx);
+    }
+    public void OnPointerReleased(ICanvasContext ctx) => EndStroke(ctx, clearCancelled: true);
+
+    public bool CancelStroke(ICanvasContext ctx)
+    {
+        if (!_strokeActive) return false;
+        _lastLayer?.Pixels.CancelStroke();
+        _strokeActive = false;
+        _strokeCancelled = true;
+        _lastPixel = null;
+        _lastLayer = null;
+        ctx.InvalidatePixels();
+        return true;
+    }
 
     private void Erase(ICanvasContext ctx)
     {
+        if (_strokeCancelled) return;
         var layer = ctx.LayerManager.ActiveLayer;
         if (ctx.HoverPixel is null || layer is null) return;
 
         if (!ReferenceEquals(_lastLayer, layer))
         {
-            EndStroke(ctx);
+            EndStroke(ctx, clearCancelled: false);
             _lastPixel = null;
             _lastLayer = layer;
         }
@@ -45,17 +63,24 @@ public class Eraser : ITool
         ctx.InvalidatePixels();
     }
 
-    private void EndStroke(ICanvasContext ctx)
+    private void EndStroke(ICanvasContext ctx, bool clearCancelled)
     {
+        if (clearCancelled)
+            _strokeCancelled = false;
+
         if (!_strokeActive || _lastLayer is null)
         {
-            _lastPixel = null;
-            _lastLayer = null;
+            ResetStrokeState();
             return;
         }
 
         var dirty = _lastLayer.Pixels.EndStroke();
         ToolManager.NotifyStrokeCommitted(ctx, _lastLayer, dirty);
+        ResetStrokeState();
+    }
+
+    private void ResetStrokeState()
+    {
         _strokeActive = false;
         _lastPixel = null;
         _lastLayer = null;

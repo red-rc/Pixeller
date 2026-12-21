@@ -7,13 +7,10 @@ namespace Pixeller.Windows;
 
 public partial class MessageDialogWindow : Window
 {
-    public MessageDialogWindow(string message, string name)
-    {
-        InitializeComponent();
-        DataContext = new MessageDialogVM(this, message, name);
-    }
-
     public MessageDialogWindow() => InitializeComponent();
+
+    public MessageDialogWindow(string message, string name) : this()
+        => DataContext = new MessageDialogVM(this, message, name);
 
     private async void CopyClick(object? sender, RoutedEventArgs e)
     {

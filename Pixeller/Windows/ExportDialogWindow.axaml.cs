@@ -9,8 +9,5 @@ public partial class ExportDialogWindow : Window
     public ExportDialogWindow() => InitializeComponent();
 
     public ExportDialogWindow(PixelModel model, EditorVM editorVM) : this()
-    {
-        InitializeComponent();
-        DataContext = new ImagePropertiesVM(this, model, editorVM, true);
-    }
+        => DataContext = new ImagePropertiesVM(this, model, editorVM, true);
 }

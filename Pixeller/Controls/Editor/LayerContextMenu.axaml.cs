@@ -21,6 +21,9 @@ public partial class LayerContextMenu : UserControl
 
         _ctx = ctx;
         _closeFlyout = closeFlyout;
+
+        var hasMultipleLayers = ctx.GetLayers() is { Count: > 1 };
+        MergeItem.IsEnabled = hasMultipleLayers;
     }
 
     public LayerContextMenu() => InitializeComponent();
@@ -48,11 +51,11 @@ public partial class LayerContextMenu : UserControl
         var activeLayer = _ctx.GetActiveLayer();
         var selLayers = _ctx.GetSelLayers();
 
-        if (canvasCtx is not null && activeLayer is not null)
+        if (canvasCtx is not null && activeLayer is not null && selLayers is { Count: > 1 } && selLayers.Contains(activeLayer))
         {
             using var merged = LayerPixels.Composite(selLayers, activeLayer.Width, activeLayer.Height);
             activeLayer.Pixels.ReplaceWith(merged);
-            activeLayer.MarkThumbFullDirty();
+            activeLayer.Opacity = 1f;
             activeLayer.NotifyPixelsChanged();
             activeLayer.RequestThumbnailUpdate();
             canvasCtx.InvalidatePixels();

@@ -1,6 +1,7 @@
 ﻿using Pixeller.AppServices;
 using Pixeller.AppServices.Canvas;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace Pixeller.Helpers;
@@ -8,7 +9,28 @@ namespace Pixeller.Helpers;
 public static class LayerNameHelper
 {
     private static readonly string Copy = LocalizationService.Get("Copy");
+    private static readonly string Prefix = $"{LocalizationService.Get("Layer")} ";
     private static readonly string CopySuffix = $" - {Copy} (";
+
+    public static string GetNewLayerName(LayerManager layerManager)
+    {
+        var used = new HashSet<int>();
+
+        foreach (var layer in layerManager.Layers)
+        {
+            if (layer.Name is not { } name || !name.StartsWith(Prefix, StringComparison.Ordinal)) continue;
+            if (!int.TryParse(name.AsSpan(Prefix.Length), out var number) || number < 1) continue;
+            if (name == $"{Prefix}{number}")
+                used.Add(number);
+        }
+
+        var index = 1;
+        while (used.Contains(index))
+            index++;
+
+        return $"{Prefix}{index}";
+    }
+
     public static string GetLayerName(LayerManager layerManager, string baseName)
     {
         string name;

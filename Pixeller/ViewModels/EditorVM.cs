@@ -15,8 +15,8 @@ namespace Pixeller.ViewModels;
 public partial class EditorVM : ViewBase
 {
     [Reactive] public partial double DragBgOpacity { get; set; } = 0;
-    [Reactive] public partial bool DragImageVisible { get; set; } = false;
-    [Reactive] public partial bool ConfirmPanelVisible { get; set; } = false;
+    [Reactive] public partial bool IsDragImageVisible { get; set; } = false;
+    [Reactive] public partial bool IsConfirmPanelVisible { get; set; } = false;
     [Reactive] public partial Canvas? Canvas { get; set; }
     [Reactive] public partial PixelModel Model { get; set; }
 
@@ -95,11 +95,14 @@ public partial class EditorVM : ViewBase
         Canvas = canvas;
 
         if (_layerManager.Layers.Count == 0)
+        {
             LayerManager.InitializeFirstLayer(
                 Model.Width,
                 Model.Height,
                 Model.Data,
                 Model.Name ?? $"{LocalizationService.Get("Layer")} {LayerManager.Layers.Count + 1}");
+            Model.Data = [];
+        }
 
         canvas.AttachLayerManager(LayerManager);
 
@@ -117,9 +120,10 @@ public partial class EditorVM : ViewBase
     {
         Model = model;
         if (layerManager is not null) _layerManager = layerManager;
-        ConfirmPanelVisible = false;
+        IsConfirmPanelVisible = false;
 
-        this.WhenAnyValueUnsafe(vm => vm.ConfirmPanelVisible).ToProperty(this, vm => vm.IsTransforming, out _isTransforming);
+        this.WhenAnyValueUnsafe(vm => vm.IsConfirmPanelVisible)
+            .ToProperty(this, vm => vm.IsTransforming, out _isTransforming);
     }
 
     public void StartDragging(Point startMousePos)

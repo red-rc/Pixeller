@@ -15,7 +15,7 @@ namespace Pixeller.UI;
 
 public class Checkerboard : Control
 {
-    private static ISettingsManager Settings => Services.Settings;
+    private static SettingsManager Settings => Services.Settings;
 
     public static readonly StyledProperty<PixelModel> ModelProperty =
         AvaloniaProperty.Register<Checkerboard, PixelModel>(nameof(Model));

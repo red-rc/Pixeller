@@ -20,6 +20,12 @@ clean_localization.py
 Thumbs.db
 desktop.ini
 
+# Local diagnostics & profiling output (WPA traces, PresentMon, GC probe)
+LOGS/
+gc-probe.txt
+*.etl
+*.mmp
+
 # OpenCode local agents, skills & config
 .opencode/
 .qoder/

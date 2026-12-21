@@ -23,10 +23,7 @@ public static class ToolManager
 
     public static void InvalidatePixelData(ICanvasContext ctx, LayerModel layer, PixelRect dirtyRect)
     {
-        var tiles = new HashSet<TileCoord>();
-        TileGrid.AddTilesInRect(tiles, dirtyRect, layer.Width, layer.Height);
-        layer.MarkThumbDirty(tiles);
-        ctx.NotifyPixelsPainted(tiles);
+        layer.RequestThumbnailUpdate();
         ctx.InvalidatePixels();
     }
 
@@ -35,9 +32,7 @@ public static class ToolManager
         if (dirtyTiles.Count == 0)
             return;
 
-        layer.MarkThumbDirty(dirtyTiles);
         layer.RequestThumbnailUpdate();
-        ctx.NotifyPixelsPainted(dirtyTiles);
         ctx.InvalidatePixels();
     }
 }

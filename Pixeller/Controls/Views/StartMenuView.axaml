@@ -54,7 +54,7 @@
         
             <Image
                 Source="{DynamicResource UploadIcon}"
-                IsVisible="{Binding DragImageVisible}"
+                IsVisible="{Binding IsDragImageVisible}"
                 Width="80"
                 Height="80"
                 HorizontalAlignment="Center"
@@ -64,7 +64,7 @@
 
         <Grid Grid.ColumnSpan="2" IsHitTestVisible="False">
             <ProgressBar
-                IsVisible="{Binding IsProgressVisible}"
+                IsVisible="{Binding IsProgressBarVisible}"
                 Width="300"
                 Height="30"
                 HorizontalAlignment="Center"

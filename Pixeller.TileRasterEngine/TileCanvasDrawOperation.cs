@@ -6,7 +6,6 @@ using Avalonia.Skia;
 using Pixeller.TileRasterEngine.Tiles;
 using SkiaSharp;
 using System.Numerics;
-using System.Runtime.CompilerServices;
 
 namespace Pixeller.TileRasterEngine;
 
@@ -25,7 +24,6 @@ public sealed class TileCanvasDrawOperation(
     bool gridEnabled,
     Color gridColor,
     int gridMaxSize,
-    IReadOnlySet<TileCoord>? dirtyTiles,
     bool developerMode = false) : ICustomDrawOperation
 {
     private static readonly SKColor Transparent = new(0, 0, 0, 0);
@@ -36,8 +34,7 @@ public sealed class TileCanvasDrawOperation(
         private const float PaddingX = 8;
         private const float PaddingY = 5;
 
-        public static readonly SKTypeface Typeface =
-            SKTypeface.FromFamilyName("Segoe UI", SKFontStyle.Bold) ?? SKTypeface.Default;
+        public static readonly SKTypeface Typeface = SKTypeface.FromFamilyName("Segoe UI", SKFontStyle.Bold) ?? SKTypeface.Default;
         public static readonly SKFont Font = new(Typeface, 16);
         public static readonly SKPaint Text = new() { Color = SKColors.White, IsAntialias = true };
         public static readonly SKPaint Background = new()
@@ -55,24 +52,12 @@ public sealed class TileCanvasDrawOperation(
 
             // Coordinates are in DIPs; the canvas matrix applies render scaling, so the HUD keeps
             // a fixed visual size at any DPI and the box is sized from the measured text.
-            var rect = new SKRect(
-                Margin,
-                Margin,
-                Margin + textW + PaddingX * 2,
-                Margin + textH + PaddingY * 2);
+            var rect = new SKRect(Margin, Margin, Margin + textW + PaddingX * 2, Margin + textH + PaddingY * 2);
 
             canvas.DrawRect(rect, Background);
-            canvas.DrawText(
-                label,
-                rect.Left + PaddingX,
-                rect.Top + PaddingY - metrics.Ascent,
-                SKTextAlign.Left,
-                Font,
-                Text);
+            canvas.DrawText(label, rect.Left + PaddingX, rect.Top + PaddingY - metrics.Ascent, SKTextAlign.Left, Font, Text);
         }
     }
-
-    private static readonly ConditionalWeakTable<GRContext, GpuTilePipeline> Pipelines = [];
 
     private readonly TileScenePlan _plan = plan;
     private readonly Size _viewport = viewport;
@@ -83,13 +68,14 @@ public sealed class TileCanvasDrawOperation(
     private readonly double _renderScaling = renderScaling > 0 ? renderScaling : 1;
     private readonly BitmapInterpolationMode _interpolation = interpolation;
     private readonly PixelPoint? _hoverPixel = hoverPixel;
+
     private readonly SKColor _hoverColor = hoverColor is Color color
         ? new SKColor(color.R, color.G, color.B, color.A)
         : Transparent;
+
     private readonly bool _gridEnabled = gridEnabled;
     private readonly SKColor _gridColor = new(gridColor.R, gridColor.G, gridColor.B, gridColor.A);
     private readonly int _gridMaxSize = gridMaxSize;
-    private readonly IReadOnlySet<TileCoord>? _dirtyTiles = dirtyTiles;
 
     public Rect Bounds => new(0, 0, _viewport.Width, _viewport.Height);
 
@@ -100,27 +86,19 @@ public sealed class TileCanvasDrawOperation(
     public void Render(ImmediateDrawingContext context)
     {
         var fps = developerMode ? FrameCounter.Canvas.Tick() : 0;
+
         var feature = context.TryGetFeature<ISkiaSharpApiLeaseFeature>();
-        if (feature is null)
-            return;
+        if (feature is null) return;
 
         using var lease = feature.Lease();
         var canvas = lease.SkCanvas;
 
         var renderScaling = Math.Abs(canvas.TotalMatrix.ScaleX);
-        if (renderScaling <= 0)
+        if (renderScaling <= 0) 
             renderScaling = (float)_renderScaling;
 
-        var layout = new PixelCanvasLayout(
-            _viewport,
-            _modelW,
-            _modelH,
-            _scale,
-            _offset,
-            renderScaling);
-
-        if (layout.Scale <= 0 || layout.ModelW <= 0 || layout.ModelH <= 0)
-            return;
+        var layout = new PixelCanvasLayout(_viewport, _modelW, _modelH, _scale, _offset, renderScaling);
+        if (layout.Scale <= 0 || layout.ModelW <= 0 || layout.ModelH <= 0) return;
 
         canvas.Save();
         canvas.ClipRect(new SKRect(0, 0, (float)layout.Viewport.Width, (float)layout.Viewport.Height));
@@ -138,16 +116,9 @@ public sealed class TileCanvasDrawOperation(
                 (float)layout.SrcToDipX(layout.ModelW),
                 (float)layout.SrcToDipY(layout.ModelH));
 
-        var pipeline = ResolvePipeline(lease.GrContext);
-        TileScene.WarmTiles(
-            _plan,
-            _dirtyTiles,
-            pipeline,
-            _interpolation,
-            (float)deviceScale);
-
         canvas.Save();
         canvas.ClipRect(document);
+
         TileScene.Draw(
             canvas,
             _plan,
@@ -156,7 +127,8 @@ public sealed class TileCanvasDrawOperation(
             (float)layout.Scale,
             _interpolation,
             (float)layout.RenderScaling,
-            pipeline);
+            lease.GrContext);
+
         canvas.Restore();
 
         DrawHover(canvas, layout);
@@ -167,9 +139,6 @@ public sealed class TileCanvasDrawOperation(
 
         canvas.Restore();
     }
-
-    private static GpuTilePipeline? ResolvePipeline(GRContext? context)
-        => context is null ? null : Pipelines.GetValue(context, value => new GpuTilePipeline(value));
 
     private void DrawHover(SKCanvas canvas, PixelCanvasLayout layout)
     {
@@ -199,8 +168,7 @@ public sealed class TileCanvasDrawOperation(
         if (!_gridEnabled || layout.Scale < 1 || layout.ModelW <= 0 || layout.ModelH <= 0)
             return;
 
-        if (layout.Viewport.Width / layout.Scale > _gridMaxSize ||
-            layout.Viewport.Height / layout.Scale > _gridMaxSize)
+        if (layout.Viewport.Width / layout.Scale > _gridMaxSize || layout.Viewport.Height / layout.Scale > _gridMaxSize)
             return;
 
         var startX = Math.Max(0, (int)Math.Floor((0 - layout.OriginX) / layout.Scale));

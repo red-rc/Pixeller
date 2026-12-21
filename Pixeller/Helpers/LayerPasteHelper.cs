@@ -10,7 +10,7 @@ namespace Pixeller.Helpers;
 
 public static class LayerPasteHelper
 {
-    public static async Task InsertPastedAsync(PixelModel model, LayerManager layerManager, LayerPanelVM vm)
+    public static async Task InsertPastedAsync(PixelModel model, LayerManager layerManager, LayerPanelVM vm, bool insertAtTop = false)
     {
         var canvasW = vm.OriginalWidth;
         var canvasH = vm.OriginalHeight;
@@ -32,13 +32,17 @@ public static class LayerPasteHelper
             canvasW,
             canvasH,
             data,
-            model.Name ?? $"{LocalizationService.Get("Layer")} {layerManager.Layers.Count + 1}"));
+            model.Name ?? LayerNameHelper.GetNewLayerName(layerManager)));
 
-        var activeLayerItem = vm.LayerItems.FirstOrDefault(x => x.Layer == layerManager.ActiveLayer);
-        var index = activeLayerItem is not null ? vm.LayerItems.IndexOf(activeLayerItem) : 0;
+        var index = 0;
+        if (!insertAtTop)
+        {
+            var activeLayerItem = vm.LayerItems.FirstOrDefault(x => x.Layer == layerManager.ActiveLayer);
+            index = activeLayerItem is not null ? vm.LayerItems.IndexOf(activeLayerItem) : 0;
+        }
 
         layerManager.Layers.Insert(index, newLayer);
-        vm.SelLayerItem = vm.LayerItems.FirstOrDefault(x => x.Layer == newLayer);
+        vm.SelectLayerItem(vm.LayerItems.FirstOrDefault(x => x.Layer == newLayer));
 
         if (Services.Navigation.GetViewModel() is EditorVM editorvm)
             editorvm.NotifyLayersPasted([newLayer]);

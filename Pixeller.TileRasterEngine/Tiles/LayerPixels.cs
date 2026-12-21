@@ -8,7 +8,6 @@ namespace Pixeller.TileRasterEngine.Tiles;
 public sealed class LayerPixels : IDisposable
 {
     public LayerPixels(int width, int height) => Grid = new TileGrid(width, height);
-
     private LayerPixels(TileGrid grid) => Grid = grid;
 
     public TileGrid Grid { get; private set; }
@@ -16,22 +15,27 @@ public sealed class LayerPixels : IDisposable
     public int Height => Grid.Height;
     public bool IsEmpty => Grid.Count == 0;
 
-    public static LayerPixels Import(byte[] data, int width, int height)
-        => new(TileGrid.Import(data, width, height));
-
+    public static LayerPixels Import(byte[] data, int width, int height) => new(TileGrid.Import(data, width, height));
     public LayerPixels Clone() => new(Grid.Clone());
 
     private TilePainter.PaintStroke? _stroke;
 
-    public void BeginStroke(SKColor color, bool erase = false)
+    public void BeginStroke(SKColor color, bool erase = false, byte eraseStrength = 255)
     {
         _stroke?.Dispose();
-        _stroke = new TilePainter.PaintStroke(Grid, color, erase);
+        _stroke = new TilePainter.PaintStroke(Grid, color, erase, eraseStrength);
+    }
+
+    public void CancelStroke()
+    {
+        _stroke?.Dispose();
+        _stroke = null;
     }
 
     public void AddStrokePixels(IReadOnlyList<PixelPoint> points) => _stroke?.Add(points);
-
-    public TileCoord[] FlushStroke() => _stroke?.Flush() ?? [];
+    public void FlushStroke() => _stroke?.Flush();
+    public bool IsStroking => _stroke is not null;
+    internal TileData? GetPreviewTile(int index) => _stroke?.GetPreviewTile(index);
 
     public TileCoord[] EndStroke()
     {
@@ -43,12 +47,6 @@ public sealed class LayerPixels : IDisposable
         _stroke = null;
         return dirty;
     }
-
-    public bool IsStroking => _stroke is not null;
-
-    public void PaintPixels(IReadOnlyList<PixelPoint> points, SKColor color) => TilePainter.PaintPixels(Grid, points, color);
-
-    public void ErasePixels(IReadOnlyList<PixelPoint> points) => TilePainter.ErasePixels(Grid, points);
 
     public SKColor ColorAt(PixelPoint point)
     {
@@ -520,28 +518,6 @@ public sealed class LayerPixels : IDisposable
         return ToStraightAlpha(image);
     }
 
-    public byte[] ReadRegion(PixelRect region)
-    {
-        var left = Math.Clamp(region.X, 0, Width);
-        var top = Math.Clamp(region.Y, 0, Height);
-        var right = Math.Clamp(region.Right, 0, Width);
-        var bottom = Math.Clamp(region.Bottom, 0, Height);
-        if (right <= left || bottom <= top)
-            return [];
-
-        using var surface = CreateSurface(right - left, bottom - top);
-        if (surface is null)
-            return new byte[(right - left) * (bottom - top) * 4];
-
-        var canvas = surface.Canvas;
-        canvas.Clear(SKColors.Transparent);
-        canvas.Translate(-left, -top);
-        DrawTo(canvas, SKRect.Create(Width, Height), 1f);
-
-        using var image = surface.Snapshot();
-        return ToStraightAlpha(image);
-    }
-
     public void DrawTo(SKCanvas canvas, SKRect dst, float opacity)
     {
         if (opacity <= 0 || Width <= 0 || Height <= 0 || dst.Width <= 0 || dst.Height <= 0)
@@ -609,6 +585,7 @@ public sealed class LayerPixels : IDisposable
         Grid = grid;
         previous.Dispose();
     }
+
     public static LayerPixels Composite(IReadOnlyList<ILayerSource> layers, int width, int height)
     {
         ILayerSource? single = null;
@@ -711,18 +688,15 @@ public sealed class LayerPixels : IDisposable
                 first = false;
             }
             else if (tile.SolidColor != color)
-            {
                 return false;
-            }
         }
 
         return !first;
     }
 
-    private static SKSurface? CreateSurface(int width, int height)
-        => width <= 0 || height <= 0
-            ? null
-            : SKSurface.Create(new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Premul));
+    private static SKSurface? CreateSurface(int width, int height) => width <= 0 || height <= 0
+        ? null
+        : SKSurface.Create(new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Premul));
 
     private static byte[] ToStraightAlpha(SKImage image)
     {

@@ -29,6 +29,8 @@ public partial class EditorView : UserControl
 
     private IDisposable? _modelSubscription;
     private EditorVM? _subscribedVM;
+    private TopLevel? _topLevel;
+    private Window? _window;
 
     private EditorVM? ViewModel => DataContext as EditorVM;
 
@@ -50,6 +52,7 @@ public partial class EditorView : UserControl
     private void OnCancel()
     {
         if (ViewModel is null) return;
+        if (_addedLayers.Count == 0) return;
 
         foreach (var layer in _addedLayers)
             ViewModel.LayerManager.Layers.Remove(layer);
@@ -60,7 +63,8 @@ public partial class EditorView : UserControl
         if (LayerPanelControl.LayerManager?.Layers.Count > 0)
         {
             var index = Math.Clamp(1, 0, vm.LayerItems.Count - 1);
-            vm.SelLayerItem = vm.LayerItems[index];
+            LayerPanelControl.LayerListBox.SelectedItems?.Clear();
+            LayerPanelControl.LayerListBox.SelectedItems?.Add(vm.LayerItems[index]);
         }
 
         CompleteConfirmation();
@@ -73,7 +77,7 @@ public partial class EditorView : UserControl
         if (ViewModel is null) return;
 
         _addedLayers.Clear();
-        ViewModel.ConfirmPanelVisible = false;
+        ViewModel.IsConfirmPanelVisible = false;
     }
 
     public EditorView()
@@ -87,11 +91,9 @@ public partial class EditorView : UserControl
 
         _dropHandler = new ImageDropHandler(
             o => ViewModel?.DragBgOpacity = o,
-            v => ViewModel?.DragImageVisible = v);
+            v => ViewModel?.IsDragImageVisible = v);
 
         _dragController = new PanelDragController(MainLayout, FloatingHost, RectHost, _layoutManager);
-
-        AddHandler(KeyDownEvent, OnHotkeys, RoutingStrategies.Tunnel);
 
         DataContextChanged += OnDataContextChanged;
     }
@@ -100,6 +102,7 @@ public partial class EditorView : UserControl
     {
         base.OnAttachedToVisualTree(e);
 
+        SubscribeTopLevel();
         AttachViewModel();
         _layoutManager.InitializeRects();
         _layoutManager.LoadLayout();
@@ -109,11 +112,45 @@ public partial class EditorView : UserControl
         MainLayout.LayoutUpdated += OnMainLayoutLayoutUpdated;
 
         Dispatcher.UIThread.Post(PrepareCanvas, DispatcherPriority.Background);
+        Dispatcher.UIThread.Post(FocusRoot);
     }
 
-    // The canvas is already arranged with a usable size and scale by the time
-    // this background post runs, so one render request is enough. The progress
-    // bar belongs to the import flow (BeginImport/EndImport), not to this.
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        UnsubscribeTopLevel();
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    private void SubscribeTopLevel()
+    {
+        if (_topLevel is not null) return;
+
+        _topLevel = TopLevel.GetTopLevel(this);
+        if (_topLevel is null) return;
+
+        _topLevel.AddHandler(KeyDownEvent, OnHotkeys, RoutingStrategies.Tunnel);
+        _window = _topLevel as Window;
+        if (_window is not null)
+            _window.Activated += OnWindowActivated;
+    }
+
+    private void UnsubscribeTopLevel()
+    {
+        if (_topLevel is null) return;
+
+        _topLevel.RemoveHandler(KeyDownEvent, OnHotkeys);
+        if (_window is not null)
+            _window.Activated -= OnWindowActivated;
+        _window = null;
+        _topLevel = null;
+    }
+
+    private void OnWindowActivated(object? sender, EventArgs e)
+    {
+        if (ViewModel?.IsConfirmPanelVisible != true) return;
+        Dispatcher.UIThread.Post(FocusRoot, DispatcherPriority.Input);
+    }
+
     private void PrepareCanvas() => CanvasControl.InvalidateVisual();
 
     protected override void OnInitialized()
@@ -141,18 +178,14 @@ public partial class EditorView : UserControl
         var files = ImageDropHandler.GetFiles(e).ToList();
 
         vm.DragBgOpacity = 0;
-        vm.DragImageVisible = false;
+        vm.IsDragImageVisible = false;
         if (files.Count == 0) return;
 
-        vm.IsLoading = true;
         vm.BeginImport(files.Count);
 
         try
         {
-            var minVisible = Task.Delay(300);
             var models = await Task.WhenAll(files.Select(f => ImageImportService.GetPixelModelFromFile(f)));
-            await minVisible;
-
             if (ViewModel is null || LayerPanelControl.ViewModel is not { } panelVm) return;
 
             for (var i = 0; i < models.Length; i++)
@@ -164,7 +197,7 @@ public partial class EditorView : UserControl
                     continue;
                 }
 
-                await LayerPasteHelper.InsertPastedAsync(model, vm.LayerManager, panelVm);
+                await LayerPasteHelper.InsertPastedAsync(model, vm.LayerManager, panelVm, insertAtTop: true);
 
                 if (models.Length > 2)
                     vm.ImportProgress = 100.0 * (i + 1) / models.Length;
@@ -173,8 +206,10 @@ public partial class EditorView : UserControl
         finally
         {
             PrepareCanvas();
+            vm.BeginCompositeBuild();
+            vm.EndCompositeBuild();
             vm.EndImport();
-            vm.IsLoading = false;
+            Dispatcher.UIThread.Post(FocusRoot, DispatcherPriority.Input);
         }
     }
 
@@ -190,7 +225,8 @@ public partial class EditorView : UserControl
             if (item is not null) LayerPanelControl.LayerListBox.SelectedItems?.Add(item);
         }
 
-        vm.ConfirmPanelVisible = true;
+        vm.IsConfirmPanelVisible = true;
+        FocusRoot();
     }
 
     private void AttachViewModel()
@@ -213,13 +249,29 @@ public partial class EditorView : UserControl
         var focused = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
         if (focused is TextBox or NumericUpDown) return;
 
-        _hotkeysService ??= new HotkeysService(LayerPanelControl.LayerCommands, ViewModel, OnCancel, OnConfirm);
+        _hotkeysService ??= new HotkeysService(
+            LayerPanelControl.LayerCommands, 
+            ViewModel, 
+            OnCancel, 
+            OnConfirm, 
+            CanvasControl.CancelActiveStroke, 
+            LayerPanelControl.MoveListSelection);
 
-        var handled = await _hotkeysService.Handle(e.KeyModifiers, e.Key);
+        var (handled, needsFocus) = await _hotkeysService.Handle(e.KeyModifiers, e.Key);
         if (!handled) return;
 
         e.Handled = true;
-        Dispatcher.UIThread.Post(() => Root.Focus());
+        if (needsFocus) Dispatcher.UIThread.Post(FocusRoot);
+    }
+
+    private void FocusRoot()
+    {
+        var focused = _topLevel?.FocusManager?.GetFocusedElement();
+        if (focused is TextBox or NumericUpDown) return;
+
+        if (_window is { IsActive: false }) _window.Activate();
+        if (!Root.Focus())
+            _topLevel?.FocusManager?.Focus(Root);
     }
 
     private void OnDataContextChanged(object? sender, EventArgs e)
@@ -243,10 +295,10 @@ public partial class EditorView : UserControl
                 .Subscribe(_ =>
                 {
                     if (CanvasPanel.Bounds is not { Width: > 0, Height: > 0 }) return;
-                    ViewModel.AdjustCanvas(CanvasPanel.Bounds.Width, CanvasPanel.Bounds.Height);
+                    ViewModel.AdjustCanvas(CanvasPanel.Bounds.Width, CanvasPanel.Bounds.Height, resetView: true);
                 });
 
-            Dispatcher.UIThread.Post(() => Root.Focus());
+            Dispatcher.UIThread.Post(FocusRoot);
             Dispatcher.UIThread.Post(PrepareCanvas, DispatcherPriority.Background);
         }
     }
@@ -283,7 +335,7 @@ public partial class EditorView : UserControl
         if (ViewModel == null || e.NewSize.Width <= 0 || e.NewSize.Height <= 0) return;
         ViewModel.AdjustCanvas(e.NewSize.Width, e.NewSize.Height);
 
-        Dispatcher.UIThread.Post(() => Root.Focus(), DispatcherPriority.Input);
+        Dispatcher.UIThread.Post(FocusRoot, DispatcherPriority.Input);
     }
 
     private void CanvasPanel_OnPointerWheelChanged(object? sender, PointerWheelEventArgs e)
@@ -294,9 +346,6 @@ public partial class EditorView : UserControl
 
     private void CanvasPanel_OnPointerPressed(object? sender, PointerPressedEventArgs e)
     {
-        if (e.GetCurrentPoint(this).Properties.PointerUpdateKind == PointerUpdateKind.RightButtonPressed)
-            Dispatcher.UIThread.Post(() => Root.Focus());
-
         if (ViewModel == null || !ViewModel.Tools.IsHandEnabled) return;
 
         if (e.GetCurrentPoint(CanvasPanel).Properties.IsRightButtonPressed && !ViewModel.IsPositionSet)

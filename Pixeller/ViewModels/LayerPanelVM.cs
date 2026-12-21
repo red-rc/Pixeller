@@ -3,13 +3,14 @@ using DynamicData.Binding;
 using Pixeller.AppServices;
 using Pixeller.AppServices.Canvas;
 using Pixeller.Models.LayerPanel;
+using ReactiveUI.SourceGenerators;
 using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 
 namespace Pixeller.ViewModels;
 
-public class LayerPanelVM : ReactiveObject
+public partial class LayerPanelVM : ReactiveObject
 {
     private LayerManager? _layerManager;
     public ObservableCollectionExtended<LayerItem> LayerItems { get; } = [];
@@ -31,7 +32,16 @@ public class LayerPanelVM : ReactiveObject
                 _layerManager.ActiveLayer = value.Layer;
 
             this.RaisePropertyChanged(nameof(Opacity));
+            this.RaisePropertyChanged(nameof(IsOpacityControlVisible));
         }
+    }
+
+    [Reactive] public partial Action<LayerItem?>? SelectRequested { get; set; }
+
+    public void SelectLayerItem(LayerItem? item)
+    {
+        SelLayerItem = item;
+        SelectRequested?.Invoke(item);
     }
 
     public ObservableCollection<LayerItem>? SelLayerItems
@@ -43,6 +53,8 @@ public class LayerPanelVM : ReactiveObject
             this.RaiseAndSetIfChanged(ref field, value);
         }
     }
+
+    public bool IsOpacityControlVisible => SelLayerItem is not null;
 
     public byte Opacity
     {
@@ -84,6 +96,7 @@ public class LayerPanelVM : ReactiveObject
 
         LayerItems.Clear();
         SelLayerItem = null;
+        SelLayerItems = [];
         _layerManager = layerManager;
 
         _layerManagerSubscription = _layerManager.Layers
@@ -93,7 +106,7 @@ public class LayerPanelVM : ReactiveObject
             .Bind(LayerItems)
             .Subscribe();
 
-        SelLayerItem = LayerItems.FirstOrDefault();
+        SelectLayerItem(LayerItems.FirstOrDefault());
 
         if (SelLayerItem is not null)
         {

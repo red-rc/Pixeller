@@ -11,7 +11,7 @@ namespace Pixeller.ViewModels;
 
 public class MenuCommandsVM : ReactiveObject
 {
-    private static ISettingsManager Settings => Services.Settings;
+    private static SettingsManager Settings => Services.Settings;
     public ReactiveCommand<RxVoid, RxVoid> CreateCommand { get; }
     public ReactiveCommand<RxVoid, RxVoid> OpenCommand { get; }
     public ReactiveCommand<RxVoid, RxVoid> ImportCommand { get; }
@@ -157,13 +157,17 @@ public class MenuCommandsVM : ReactiveObject
 
     private static void OnLightTheme()
     {
-        if (Settings.Theme is not "Light") Settings.Theme = "Light";
+        if (Settings.Theme is not "Light") 
+            Settings.Theme = "Light";
+
         Settings.Save();
     }
 
     private static void OnDarkTheme()
     {
-        if (Settings.Theme is not "Dark") Settings.Theme = "Dark";
+        if (Settings.Theme is not "Dark") 
+            Settings.Theme = "Dark";
+
         Settings.Save();
     }
 

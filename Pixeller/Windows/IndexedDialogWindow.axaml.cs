@@ -7,10 +7,5 @@ namespace Pixeller.Windows;
 public partial class IndexedDialogWindow : Window
 {
     public IndexedDialogWindow() => InitializeComponent();
-
-    public IndexedDialogWindow(PixelModel model) : this()
-    {
-        InitializeComponent();
-        DataContext = new IndexedPropertiesVM(this, model);
-    }
+    public IndexedDialogWindow(PixelModel model) : this() => DataContext = new IndexedPropertiesVM(this, model);
 }
