@@ -2,6 +2,7 @@
 [Bb]in/
 [Oo]bj/
 .vs/
+Plans/
 output/
 artifacts/
 *.user
@@ -20,9 +21,8 @@ clean_localization.py
 Thumbs.db
 desktop.ini
 
-# Local diagnostics & profiling output (WPA traces, PresentMon, GC probe)
+# Local diagnostics & profiling output
 LOGS/
-gc-probe.txt
 *.etl
 *.mmp
 

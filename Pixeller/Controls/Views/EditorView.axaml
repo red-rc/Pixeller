@@ -75,7 +75,7 @@
                     Grid.Row="0"
                     BorderBrush="{DynamicResource BackgroundPressColor}"
                     BorderThickness="0,0,0,3">
-                    <ui:PaletteColorView Color="{Binding PickedColor}" ImagePalette="{Binding Model.Palette}" />
+                    <ui:PaletteColorView Color="{Binding PickedColor}" ImagePalette="{Binding Model.Palette}" CurrentColorMode="{Binding Model.ColorMode}" CurrentBitDepth="{Binding Model.BitDepth}" PickedColor="{Binding PickedColor, Mode=TwoWay}" />
                 </Border>
 
                 <controls:LayerPanel 
@@ -171,14 +171,14 @@
 
         <Grid IsHitTestVisible="False">
             <ProgressBar
-                IsVisible="{Binding IsProgressBarVisible}"
+                IsVisible="{Binding IsLoading}"
                 Width="300"
                 Height="30"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
                 Minimum="0"
                 Maximum="100"
-                Value="{Binding ImportProgress}"
+                Value="{Binding ProgressValue}"
                 IsIndeterminate="{Binding !IsImporting}" />
         </Grid>
     </Grid>

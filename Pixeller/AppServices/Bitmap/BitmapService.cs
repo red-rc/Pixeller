@@ -176,7 +176,6 @@ public static class BitmapService
     {
         if (palette.Colors.Count == 0) return data;
 
-        var hasTransparentInPalette = palette.Colors.Any(c => c.A == 0);
         var result = new byte[data.Length];
 
         if (!palette.Colors.Any(c => c.A != 0)) return result;
@@ -210,7 +209,7 @@ public static class BitmapService
                     var i = y * width + x;
                     var a = (byte)((src[i] >> 24) & 0xFF);
 
-                    if (a < 128 && hasTransparentInPalette) { dst[i] = 0; continue; }
+                    if (a < 128) { dst[i] = 0; continue; }
 
                     float b = src[i] & 0xFF;
                     float g = (src[i] >> 8) & 0xFF;

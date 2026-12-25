@@ -130,8 +130,7 @@ public partial class EditorView : UserControl
 
         _topLevel.AddHandler(KeyDownEvent, OnHotkeys, RoutingStrategies.Tunnel);
         _window = _topLevel as Window;
-        if (_window is not null)
-            _window.Activated += OnWindowActivated;
+        _window?.Activated += OnWindowActivated;
     }
 
     private void UnsubscribeTopLevel()
@@ -139,8 +138,7 @@ public partial class EditorView : UserControl
         if (_topLevel is null) return;
 
         _topLevel.RemoveHandler(KeyDownEvent, OnHotkeys);
-        if (_window is not null)
-            _window.Activated -= OnWindowActivated;
+        _window?.Activated -= OnWindowActivated;
         _window = null;
         _topLevel = null;
     }
@@ -185,29 +183,36 @@ public partial class EditorView : UserControl
 
         try
         {
-            var models = await Task.WhenAll(files.Select(f => ImageImportService.GetPixelModelFromFile(f)));
+            var results = await Task.WhenAll(files.Select(async f =>
+            {
+                var errors = new List<string>();
+                var model = await ImageImportService.GetPixelModelFromFile(f, false, errors);
+                if (model is null && errors.Count == 0)
+                    errors.Add(LocalizationService.Get("ImageLoadingError"));
+                return (Model: model, Errors: errors);
+            }));
             if (ViewModel is null || LayerPanelControl.ViewModel is not { } panelVm) return;
 
-            for (var i = 0; i < models.Length; i++)
+            for (var i = 0; i < results.Length; i++)
             {
-                var model = models[i];
-                if (model is null)
-                {
-                    await ActionService.ShowError(LocalizationService.Get("ImageLoadingError"));
-                    continue;
-                }
+                var model = results[i].Model;
+                if (model is null) continue;
 
-                await LayerPasteHelper.InsertPastedAsync(model, vm.LayerManager, panelVm, insertAtTop: true);
+                await LayerPasteHelper.InsertPastedAsync(model, vm.LayerManager, panelVm, true);
 
-                if (models.Length > 2)
-                    vm.ImportProgress = 100.0 * (i + 1) / models.Length;
+                if (results.Length > 2)
+                    vm.ProgressValue = 100.0 * (i + 1) / results.Length;
+            }
+
+            foreach (var result in results)
+            {
+                foreach (var error in result.Errors)
+                    await ActionService.ShowError(error);
             }
         }
         finally
         {
             PrepareCanvas();
-            vm.BeginCompositeBuild();
-            vm.EndCompositeBuild();
             vm.EndImport();
             Dispatcher.UIThread.Post(FocusRoot, DispatcherPriority.Input);
         }

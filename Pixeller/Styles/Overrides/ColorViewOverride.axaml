@@ -206,7 +206,9 @@
                         </Grid>
                     </TabItem>
                     <!-- Palette Tab -->
-                    <TabItem Theme="{StaticResource ColorViewTabItemTheme}" IsVisible="{TemplateBinding IsColorPaletteVisible}">
+                    <TabItem x:Name="PART_PaletteTabItem"
+                             Theme="{StaticResource ColorViewTabItemTheme}"
+                             IsVisible="{TemplateBinding IsColorPaletteVisible}">
                       <TabItem.Header>
                         <Border Height="{DynamicResource ColorViewTabStripHeight}">
                           <Image Source="{DynamicResource PaletteIcon}"
@@ -215,9 +217,7 @@
                                 RenderOptions.BitmapInterpolationMode="None" />
                         </Border>
                       </TabItem.Header>
-                      <editor:PalettePanel 
-                          Margin="0,0,0,12" 
-                          ImagePalette="{Binding $parent[ui:PaletteColorView].ImagePalette}" />
+                      <Grid />
                     </TabItem>
                     <!-- Components Tab -->
                     <TabItem Theme="{StaticResource ColorViewTabItemTheme}"
@@ -462,6 +462,26 @@
                       </Grid>
                     </TabItem>
                   </TabControl>
+                  <!-- Palette tab content overlay: kept attached for pre-warm.
+                       Top margin 54 matches ColorViewTabStripHeight; bottom margin 12 matches the former tab content margin. -->
+                  <Grid x:Name="PART_PaletteOverlay"
+                        Grid.Row="0"
+                        Width="300"
+                        Height="234"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Margin="0,54,0,12"
+                        ClipToBounds="True"
+                        IsVisible="False"
+                        Opacity="0"
+                        IsEnabled="False"
+                        IsHitTestVisible="False">
+                    <editor:PalettePanel
+                        ImagePalette="{Binding $parent[ui:PaletteColorView].ImagePalette}"
+                        CurrentColorMode="{Binding $parent[ui:PaletteColorView].CurrentColorMode}"
+                        CurrentBitDepth="{Binding $parent[ui:PaletteColorView].CurrentBitDepth}"
+                        PickedColor="{Binding $parent[ui:PaletteColorView].PickedColor, Mode=TwoWay}" />
+                  </Grid>
                   <!-- Previewer -->
                   <!-- Note that the drop shadow is allowed to extend past the control bounds -->
                   <Border Grid.Row="1" Classes="ShadowBorder" Height="30" Margin="36,0,36,12">
@@ -497,5 +517,12 @@
           </DockPanel>
         </ControlTemplate>
       </Setter>
+    </Style>
+
+    <Style Selector="ColorView Button.CancelBtn#PART_ImportBtn">
+      <Setter Property="FontSize" Value="16" />
+    </Style>
+    <Style Selector="ColorView Button.ConfirmBtn#PART_ExportBtn">
+      <Setter Property="FontSize" Value="16" />
     </Style>
 </Styles>

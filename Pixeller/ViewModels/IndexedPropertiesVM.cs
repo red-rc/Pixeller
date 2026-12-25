@@ -16,7 +16,6 @@ namespace Pixeller.ViewModels;
 public partial class IndexedPropertiesVM : ReactiveObject
 {
     [Reactive] public partial List<string> QuantizationNames { get; set; } = [.. Enum.GetNames<PaletteQuantization>()];
-
     public string QuantizationName
     {
         get;
@@ -72,6 +71,7 @@ public partial class IndexedPropertiesVM : ReactiveObject
 
         SaveCommand = ReactiveCommand.Create(() =>
         {
+            _palette?.IsSetByUser = true;
             model.Palette = _palette;
             dialog.Close();
         });
@@ -125,7 +125,7 @@ public partial class IndexedPropertiesVM : ReactiveObject
                 if (token.IsCancellationRequested) return (null, null);
 
                 var q = BitmapService.QuantizeToPalette(model.Data, model.Width, p, progress, token);
-                return ((Palette?)p, q);
+                return (p, q);
             });
 
             if (token.IsCancellationRequested || palette is null || quantized is null) return;

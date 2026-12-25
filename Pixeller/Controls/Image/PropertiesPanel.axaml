@@ -52,19 +52,13 @@
             </StackPanel>
         </StackPanel>
         <StackPanel>
-            <TextBlock HorizontalAlignment="Center" Text="{DynamicResource ColorMode}" />
-            <ComboBox
-                ItemsSource="{Binding ColorModeNames}"
-                SelectedItem="{Binding ColorModeName, Mode=TwoWay}" />
-        </StackPanel>
-        <StackPanel>
             <Grid Width="120">
-                <TextBlock Text="{DynamicResource BitDepth}" HorizontalAlignment="Center" />
+                <TextBlock HorizontalAlignment="Center" Text="{DynamicResource ColorMode}" />
                 <Button
                     Width="16"
                     Height="16"
                     HorizontalAlignment="Right"
-                    Classes="ProportionBtn"
+                    Classes="ConfigureBtn"
                     Command="{Binding ConfigureCommand}"
                     IsVisible="{Binding ConfigureVisible, ElementName=Root}"
                     IsEnabled="{Binding ConfigureEnabled, ElementName=Root}">
@@ -74,6 +68,12 @@
                         Source="{DynamicResource GearIcon}" />
                 </Button>
             </Grid>
+            <ComboBox
+                ItemsSource="{Binding ColorModeNames}"
+                SelectedItem="{Binding ColorModeName, Mode=TwoWay}" />
+        </StackPanel>
+        <StackPanel>
+            <TextBlock Text="{DynamicResource BitDepth}" HorizontalAlignment="Center" />
             <ComboBox
                 IsEnabled="{Binding BitDepthEnabled}"
                 ItemsSource="{Binding BitDepthNames}"

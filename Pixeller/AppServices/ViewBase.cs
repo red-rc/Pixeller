@@ -8,37 +8,23 @@ namespace Pixeller.AppServices;
 
 public abstract partial class ViewBase : ReactiveObject
 {
-    public bool IsLoading
-    {
-        get;
-        set
-        {
-            if (field == value)
-                return;
-
-            field = value;
-            this.RaisePropertyChanged();
-
-            IsProgressBarVisible = value;
-        }
-    }
-
-    [Reactive] public partial bool IsProgressBarVisible { get; set; } = false;
+    [Reactive] public partial bool IsLoading { get; set; } = false;
     [Reactive] public partial bool IsImporting { get; set; } = false;
-    [Reactive] public partial double ImportProgress { get; set; } = 0;
-    private bool _compositeBuildActive;
+    [Reactive] public partial double ProgressValue { get; set; } = 0;
 
-    public async Task<PixelModel?> RunLoadAsync(Task<PixelModel?> load)
+    public async Task<PixelModel?> RunLoadAsync(Task<PixelModel?> load, bool showError = false)
     {
         IsLoading = true;
 
         try
         {
-            var model = await load;
+            PixelModel? model = null;
+            try { model = await load; }
+            catch (Exception) { model = null; }
 
             if (model is null)
             {
-                await ActionService.ShowError(LocalizationService.Get("ImageLoadingError"));
+                if (showError) await ActionService.ShowError(LocalizationService.Get("ImageLoadingError"));
                 return null;
             }
 
@@ -57,6 +43,7 @@ public abstract partial class ViewBase : ReactiveObject
 
     public void BeginImport(int fileCount)
     {
+        ProgressValue = 0;
         IsLoading = true;
         IsImporting = fileCount > 2;
 
@@ -66,38 +53,19 @@ public abstract partial class ViewBase : ReactiveObject
 
     public void EndImport()
     {
-        ImportProgress = 100;
+        ProgressValue = 100;
         IsImporting = false;
         IsLoading = false;
     }
 
-    public void BeginCompositeBuild()
-    {
-        _compositeBuildActive = true;
-        ImportProgress = 0;
-        IsImporting = true;
-    }
-
-    public void ReportCompositeBuild(double fraction)
-    {
-        if (!_compositeBuildActive)
-            return;
-
-        ImportProgress = Math.Max(ImportProgress, Math.Clamp(fraction, 0d, 1d) * 100d);
-    }
-
-    public void EndCompositeBuild() => _compositeBuildActive = false;
-
     private async Task CrawlImportProgressAsync()
     {
-        while (IsImporting && _compositeBuildActive && ImportProgress < 90)
+        while (IsImporting && ProgressValue < 90)
         {
             await Task.Delay(100);
 
-            if (!IsImporting || !_compositeBuildActive)
-                return;
-
-            ImportProgress = Math.Min(90, ImportProgress + 2);
+            if (!IsImporting) return;
+            ProgressValue = Math.Min(90, ProgressValue + 2);
         }
     }
 }

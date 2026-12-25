@@ -62,6 +62,7 @@
                     HorizontalAlignment="Right"
                     VerticalAlignment="Stretch"
                     Classes="CancelBtn"
+                    IsCancel="True"
                     IsEnabled="{Binding !IsLoading}"
                     Command="{Binding CancelCommand}"
                     Content="{DynamicResource Cancel}"

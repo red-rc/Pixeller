@@ -333,8 +333,6 @@ public partial class ImagePropertiesUCVM(PixelModel model) : ReactiveObject
 
     [Reactive] public partial bool PngOptionsEnabled { get; set; } = model.ColorMode != ColorMode.CMYK;
 
-    public bool isPaletteSetByUser = false;
-
     public ReactiveCommand<RxVoid, RxVoid> ConfigureCommand
         => ReactiveCommand.CreateFromTask(async () => await ActionService.ShowIndexedPropertiesWindow(Model));
 

@@ -66,23 +66,26 @@ public static class ImageImportService
         return files.Count > 0 ? files[0] : null;
     }
 
-    public static async Task<PixelModel?> GetPixelModelFromFile(IStorageFile? file, bool showError = true)
+    public static async Task<PixelModel?> GetPixelModelFromFile(
+        IStorageFile? file, bool showError = true, List<string>? errors = null)
     {
         if (file is null) return null;
 
         try
         {
             await using var stream = await file.OpenReadAsync();
-            return await GetPixelModelFromStream(stream, file.Name, showError);
+            return await GetPixelModelFromStream(stream, file.Name, showError, errors);
         }
         catch (Exception ex)
         {
+            errors?.Add(ex.Message);
             if (showError) await ActionService.ShowError(ex.Message);
             return null;
         }
     }
 
-    public static async Task<PixelModel?> GetPixelModelFromStream(Stream? srcStream, string? fileName = null, bool showError = true)
+    public static async Task<PixelModel?> GetPixelModelFromStream(
+        Stream? srcStream, string? fileName = null, bool showError = true, List<string>? errors = null)
     {
         if (srcStream is null) return null;
 
@@ -109,6 +112,7 @@ public static class ImageImportService
 
             if (svgError is not null)
             {
+                errors?.Add(svgError);
                 if (showError) await ActionService.ShowError(svgError);
                 return null;
             }
@@ -131,6 +135,7 @@ public static class ImageImportService
 
             if (dicomError is not null)
             {
+                errors?.Add(dicomError);
                 if (showError) await ActionService.ShowError(dicomError);
                 return null;
             }
@@ -153,6 +158,7 @@ public static class ImageImportService
 
             if (pdfError is not null)
             {
+                errors?.Add(pdfError);
                 if (showError) await ActionService.ShowError(pdfError);
                 return null;
             }
@@ -175,6 +181,7 @@ public static class ImageImportService
 
             if (ddsError is not null)
             {
+                errors?.Add(ddsError);
                 if (showError) await ActionService.ShowError(ddsError);
                 return null;
             }
@@ -198,6 +205,7 @@ public static class ImageImportService
 
             if (tiffError is not null)
             {
+                errors?.Add(tiffError);
                 if (showError) await ActionService.ShowError(tiffError);
                 return null;
             }
@@ -283,6 +291,7 @@ public static class ImageImportService
 
         if (error is not null)
         {
+            errors?.Add(error);
             if (showError) await ActionService.ShowError(error);
             return null;
         }

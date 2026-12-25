@@ -9,7 +9,7 @@ using System.Collections.Generic;
 
 namespace Pixeller.ViewModels;
 
-public enum PreviewTrigger { Size, Palette, Other }
+public enum PreviewTrigger { Size, Other }
 
 public class ImagePropertiesVM : ViewBase
 {
@@ -20,24 +20,44 @@ public class ImagePropertiesVM : ViewBase
     public ReactiveCommand<RxVoid, RxVoid> SaveCommand { get; }
 
     private Dictionary<uint, int>? _histogram;
+    private bool _isConverting;
     private readonly byte[] _srcData;
     private readonly int _srcW;
     private readonly int _srcH;
+    private readonly BitDepth _srcBitDepth;
+    private readonly Palette? _srcPalette;
+
+    private (byte[] Data, Palette? SrcPalette, Palette Palette, bool Dither, BitDepth BitDepth)? _indexedCache;
 
     public ImagePropertiesVM(Window dialog, PixelModel model, EditorVM editorVM, bool isExport = false)
     {
         _srcData = model.Data;
         _srcW = model.Width;
         _srcH = model.Height;
+        _srcBitDepth = model.BitDepth;
+        _srcPalette = model.Palette;
 
         ImageProps = new ImagePropertiesUCVM(model);
 
         ImageProps.WhenAnyValue(x => x.Width, x => x.Height).Subscribe(_ => UpdatePreview(model, PreviewTrigger.Size));
         ImageProps.WhenAnyValue(x => x.ColorModeName, x => x.BitDepthName).Subscribe(_ => UpdatePreview(model, PreviewTrigger.Other));
-        ImageProps.WhenAnyValue(x => x.Model.Palette).Subscribe(_ => UpdatePreview(model, PreviewTrigger.Palette));
+        ImageProps.WhenAnyValue(x => x.Model.Palette).Subscribe(_ => UpdatePreview(model, PreviewTrigger.Other));
 
-        ResetCommand = ReactiveCommand.Create(() => {
-            ImageProps.LoadFrom(model);
+        ResetCommand = ReactiveCommand.Create(() => 
+        {
+            _isConverting = true;
+            try
+            {
+                model.BitDepth = _srcBitDepth;
+                model.Palette = _srcPalette;
+                _indexedCache = null;
+                ImageProps.LoadFrom(model);
+            }
+            finally
+            {
+                _isConverting = false;
+            }
+
             ImageProps.RenderBitmap?.Dispose();
             ImageProps.RenderBitmap = BitmapService.CreateBitmap(_srcData, _srcW, _srcH);
             ImageProps.PushRenderData();
@@ -93,27 +113,45 @@ public class ImagePropertiesVM : ViewBase
     private byte[] ResizeData(byte[] data, int srcW, int srcH)
         => PixelBuffer.Resize(data, srcW, srcH, ImageProps.Width, ImageProps.Height);
 
-    private byte[] ConvertData(PixelModel model, PreviewTrigger trigger)
+    private byte[] ConvertData(PixelModel model)
     {
-        if (ImageProps.ColorMode == model.ColorMode)
+        if (ImageProps.ColorMode == model.ColorMode && 
+            (ImageProps.ColorMode != ColorMode.Indexed || ImageProps.BitDepth == _srcBitDepth && ReferenceEquals(model.Palette, _srcPalette)))
+        {
             return _srcData;
+        }
 
         byte[] result;
 
         if (ImageProps.ColorMode == ColorMode.Indexed)
         {
-            if (trigger == PreviewTrigger.Palette)
-                ImageProps.isPaletteSetByUser = true;
+            var srcPalette = ImageProps.Model.Palette is { IsSetByUser: true } p ? p : null;
 
-            var srcPalette = ImageProps.isPaletteSetByUser ? ImageProps.Model.Palette : null;
+            var cache = _indexedCache;
+            byte[] newData;
+            Palette palette;
 
-            var (quantized, palette) = 
-                BitmapService.GetQuantized(_srcData, _srcW, ImageProps.BitDepth, srcPalette, ref _histogram);
+            if (cache is { } c && (srcPalette is null || 
+                srcPalette.Colors.Count <= PaletteService.GetPaletteMaxColorCount(ImageProps.BitDepth)
+                && ReferenceEquals(c.Palette, srcPalette))
+                && ReferenceEquals(c.SrcPalette, srcPalette)
+                && c.Dither == (srcPalette?.Dither ?? true)
+                && (srcPalette is not null || c.BitDepth == ImageProps.BitDepth))
+            {
+                newData = c.Data;
+                palette = c.Palette;
+            }
+            else
+            {
+                var (quantizedData, quantizedPalette) =
+                    BitmapService.GetQuantized(_srcData, _srcW, ImageProps.BitDepth, srcPalette, ref _histogram);
 
-            if (palette != srcPalette)
-                ImageProps.isPaletteSetByUser = false;
+                newData = quantizedData;
+                palette = quantizedPalette;
+                _indexedCache = (newData, srcPalette, palette, palette.Dither, ImageProps.BitDepth);
+            }
 
-            result = quantized;
+            result = newData;
             model.Palette = palette;
             model.BitDepth = ImageProps.BitDepth;
         }
@@ -137,11 +175,21 @@ public class ImagePropertiesVM : ViewBase
 
     private void UpdatePreview(PixelModel model, PreviewTrigger trigger)
     {
+        if (_isConverting) return;
+
         byte[]? previewData;
 
         if (trigger != PreviewTrigger.Size)
         {
-            previewData = ConvertData(model, trigger);
+            _isConverting = true;
+            try
+            {
+                previewData = ConvertData(model);
+            }
+            finally
+            {
+                _isConverting = false;
+            }
 
             if (ImageProps.Width != _srcW || ImageProps.Height != _srcH)
                 previewData = ResizeData(previewData, _srcW, _srcH);

@@ -95,6 +95,7 @@
             <StackPanel Orientation="Horizontal" FlowDirection="RightToLeft" Spacing="7.5" Margin="15,0">
                 <Button
                     Classes="OKBtn"
+                    IsCancel="True"
                     Content="OK" 
                     Command="{Binding OKCommand}" />
                 <Button

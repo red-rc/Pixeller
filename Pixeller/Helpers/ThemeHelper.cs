@@ -7,7 +7,6 @@ using Pixeller.AppServices;
 using Pixeller.AppServices.Shell;
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using Color = Avalonia.Media.Color;
 

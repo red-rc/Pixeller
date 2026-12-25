@@ -20,4 +20,5 @@ public class Palette(List<Color> colors, PaletteQuantization? quantizationMethod
     public PaletteQuantization? QuantizationMethod { get; set; } = quantizationMethod;
     public bool Dither { get; set; } = dither;
     public Color[]? Cube { get; set; }
+    public bool IsSetByUser { get; set; } = false;
 }

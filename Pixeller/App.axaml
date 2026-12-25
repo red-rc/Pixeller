@@ -25,6 +25,7 @@
         <StyleInclude Source="avares://Pixeller.Core/Styles/SimpleStyle.axaml" />
         <StyleInclude Source="avares://Avalonia.Controls.ColorPicker/Themes/Simple/Simple.xaml" />
         <StyleInclude Source="avares://Pixeller.Core/Styles/Overrides/ColorViewOverride.axaml" />
+        <StyleInclude Source="avares://Pixeller.Core/Styles/Overrides/PalettePickerColorViewOverride.axaml" />
         <StyleInclude Source="avares://Pixeller.Core/Styles/Overrides/ColorPickerOverride.axaml" />
         <StyleInclude Source="avares://Pixeller.Core/Styles/Overrides/MenuItemOverride.axaml" />
         <StyleInclude Source="avares://Pixeller.Core/Styles/Overrides/MenuOverride.axaml" />

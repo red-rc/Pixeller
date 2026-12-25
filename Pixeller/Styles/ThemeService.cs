@@ -130,6 +130,7 @@ public class BaseTheme
         resources["UploadIcon"] = ThemeHelper.LoadBitmap("avares://Pixeller.Core/Assets/Dark/UIElements/upload.png");
         resources["CheckMarkIcon"] = ThemeHelper.LoadBitmap("avares://Pixeller.Core/Assets/Dark/UIElements/checkMark.png");
         resources["GearIcon"] = ThemeHelper.LoadBitmap("avares://Pixeller.Core/Assets/Dark/UIElements/gear.png");
+        resources["CleanUpIcon"] = ThemeHelper.LoadBitmap("avares://Pixeller.Core/Assets/Dark/UIElements/cleanup.png");
 
         resources["SpectrumIcon"] = ThemeHelper.LoadBitmap("avares://Pixeller.Core/Assets/Dark/ColorView/spectrum.png");
         resources["PaletteIcon"] = ThemeHelper.LoadBitmap("avares://Pixeller.Core/Assets/Dark/ColorView/palette.png");
@@ -171,6 +172,7 @@ public class BaseTheme
         resources["UploadIcon"] = ThemeHelper.LoadBitmap("avares://Pixeller.Core/Assets/Light/UIElements/upload.png");
         resources["CheckMarkIcon"] = ThemeHelper.LoadBitmap("avares://Pixeller.Core/Assets/Light/UIElements/checkMark.png");
         resources["GearIcon"] = ThemeHelper.LoadBitmap("avares://Pixeller.Core/Assets/Light/UIElements/gear.png");
+        resources["CleanUpIcon"] = ThemeHelper.LoadBitmap("avares://Pixeller.Core/Assets/Light/UIElements/cleanup.png");
 
         resources["SpectrumIcon"] = ThemeHelper.LoadBitmap("avares://Pixeller.Core/Assets/Light/ColorView/spectrum.png");
         resources["PaletteIcon"] = ThemeHelper.LoadBitmap("avares://Pixeller.Core/Assets/Light/ColorView/palette.png");
@@ -192,7 +194,7 @@ public static class DefaultThemes
         theme.Resources.Colors["BackgroundColor"] = "#1b1b1b";
         theme.Resources.Colors["SecondaryBackgroundColor"] = "#222222";
         theme.Resources.Colors["TertiaryBackgroundColor"] = "#1e1e1e";
-        theme.Resources.Colors["BackgroundHoverColor"] = "#383838";
+        theme.Resources.Colors["BackgroundHoverColor"] = "#484848";
         theme.Resources.Colors["BackgroundPressColor"] = "#141414";
 
         theme.Resources.Colors["GrayColor"] = "#696969";
@@ -250,7 +252,7 @@ public static class DefaultThemes
         theme.Resources.Colors["BackgroundColor"] = "#2a2a2a";
         theme.Resources.Colors["SecondaryBackgroundColor"] = "#323232";
         theme.Resources.Colors["TertiaryBackgroundColor"] = "#2e2e2e";
-        theme.Resources.Colors["BackgroundHoverColor"] = "#484848";
+        theme.Resources.Colors["BackgroundHoverColor"] = "#585858";
         theme.Resources.Colors["BackgroundPressColor"] = "#1e1e1e";
 
         theme.Resources.Colors["GrayColor"] = "#707070";

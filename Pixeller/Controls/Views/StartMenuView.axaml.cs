@@ -65,7 +65,7 @@ public partial class StartMenuView : UserControl
             return;
         }
 
-        var model = await vm.RunLoadAsync(ClipboardImageService.GetModel(clipboard));
+        var model = await vm.RunLoadAsync(ClipboardImageService.GetModel(clipboard), true);
         if (model is null) return;
 
         Services.Navigation.NavigateTo(new EditorVM(model));

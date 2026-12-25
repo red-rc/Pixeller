@@ -5,33 +5,80 @@
              x:DataType="editor:PalettePanel"
              x:Name="Root">
 
+    <UserControl.Styles>
+        <Style Selector="Border.swatchFill">
+            <Setter Property="BorderBrush" Value="{DynamicResource ForegroundColor}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style Selector="Border.swatchFill.selected">
+            <Setter Property="BorderBrush" Value="{DynamicResource PrimaryColor}" />
+            <Setter Property="BorderThickness" Value="2" />
+        </Style>
+    </UserControl.Styles>
     
-    <ScrollViewer 
-        HorizontalAlignment="Stretch" 
-        VerticalAlignment="Stretch" 
-        HorizontalScrollBarVisibility="Disabled">
-        <ItemsControl Margin="3,6,3,0" ItemsSource="{Binding Swatches, ElementName=Root}">
-            <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center" />
-                </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="editor:SwatchItem">
-                    <Border
-                        Margin="4,2"
-                        Width="18"
-                        Height="18"
-                        CornerRadius="50"
-                        BorderThickness="1"
-                        BorderBrush="{DynamicResource ForegroundColor}"
-                        PointerPressed="OnSwatchPressed">
-                        <Border.Background>
-                            <SolidColorBrush Color="{Binding Color}" />
-                        </Border.Background>
-                    </Border>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
-    </ScrollViewer>
+    <Grid RowDefinitions="*,Auto">
+        <ScrollViewer
+            Grid.Row="0"
+            HorizontalAlignment="Stretch" 
+            VerticalAlignment="Stretch" 
+            HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl x:Name="SwatchesControl" Margin="3,6,3,0">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="editor:SwatchItem">
+                        <Border
+                            Margin="4,3"
+                            Width="18"
+                            Height="18"
+                            Background="Transparent"
+                            Focusable="True"
+                            IsEnabled="{Binding IsActive}"
+                            Opacity="{Binding VisualOpacity}"
+                            PointerPressed="OnSwatchPressed">
+                            <Border
+                                Classes="swatchFill"
+                                Classes.selected="{Binding IsSelected}"
+                                CornerRadius="50"
+                                IsHitTestVisible="False"
+                                Background="{Binding VisualBackground}" />
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+        <Grid Grid.Row="1"
+              ColumnDefinitions="20,*,*,Auto,5"
+              ColumnSpacing="8"
+              Margin="0,8,0,0">
+                <Button x:Name="PART_ImportBtn"
+                    Grid.Column="1"
+                    Classes="CancelBtn"
+                    Height="30"
+                    Padding="0,1"
+                    Content="{DynamicResource Import}" />
+                <Button x:Name="PART_ExportBtn"
+                    Grid.Column="2"
+                    Classes="ConfirmBtn"
+                    Height="30"
+                    Padding="0,1"
+                    Content="{DynamicResource Export}" />
+                <Button x:Name="PART_CleanUpBtn"
+                    Grid.Column="3"
+                    Classes="SmallBtn"
+                    Width="24"
+                    Height="24"
+                    Padding="0,1"
+                    HorizontalAlignment="Center">
+                <Image
+                    Width="18"
+                    Height="18"
+                    Source="{DynamicResource CleanUpIcon}"
+                    RenderOptions.BitmapInterpolationMode="None" />
+            </Button>
+        </Grid>
+    </Grid>
 </UserControl>

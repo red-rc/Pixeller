@@ -50,7 +50,8 @@ public class Eraser : ITool
 
         if (!_strokeActive)
         {
-            layer.Pixels.BeginStroke(SKColors.Transparent, erase: true);
+            var (color, erase) = ColorResolver.ResolveForEraser(ctx.Model.ColorMode, ctx.Model.Palette, ctx.Model.BitDepth);
+            layer.Pixels.BeginStroke(color, erase);
             _strokeActive = true;
         }
 

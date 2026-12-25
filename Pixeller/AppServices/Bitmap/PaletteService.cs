@@ -38,7 +38,7 @@ public class PaletteService
         return count;
     }
 
-    public static Color ResolveColorForPalette(Color color, Palette palette, BitDepth bitDepth)
+    public static Color ResolveColorForPalette(Color color, Palette palette, BitDepth bitDepth, bool isEraser = false)
     {
         for (var i = 0; i < palette.Colors.Count; i++)
         {
@@ -52,7 +52,7 @@ public class PaletteService
             return color;
         }
 
-        return GetClosestPaletteColor(color, palette);
+        return isEraser ? palette.Colors[0] : GetClosestPaletteColor(color, palette);
     }
 
     public static Color GetClosestPaletteColor(Color color, Palette palette)

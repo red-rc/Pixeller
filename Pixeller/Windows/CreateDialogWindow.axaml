@@ -93,6 +93,7 @@
                     HorizontalAlignment="Right"
                     VerticalAlignment="Stretch"
                     Classes="CancelBtn"
+                    IsCancel="True"
                     Command="{Binding CancelCommand}"
                     Content="{DynamicResource Cancel}"
                     FontSize="20" />

@@ -72,6 +72,26 @@
         </Style>
     </Style>
 
+    <Style Selector="Button.RemoveBtn">
+        <Setter Property="Background" Value="#e0443a" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ForegroundColor}" />
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="CornerRadius" Value="50" />
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="FontWeight" Value="DemiBold" />
+
+        <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#f5554a" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ForegroundColor}" />
+            <Setter Property="BoxShadow" Value="{DynamicResource CardShadow}" />
+        </Style>
+        <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#c3352b" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ForegroundColor}" />
+            <Setter Property="BoxShadow" Value="{DynamicResource CardShadow}" />
+        </Style>
+    </Style>
+
     <Style Selector="Button.ResetBtn">
         <Setter Property="Background" Value="{DynamicResource GrayColor}" />
         <Setter Property="ClipToBounds" Value="False" />
@@ -155,7 +175,7 @@
         </Style>
     </Style>
 
-    <Style Selector="Button.ProportionBtn">
+    <Style Selector="Button.ConfigureBtn">
         <Setter Property="Background" Value="Transparent" />
 
         <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
@@ -379,8 +399,8 @@
 
     <Style Selector="ui|InstantToggleButton.ToolBtn">
         <Setter Property="Background" Value="{DynamicResource UiColor}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BackgroundPreesColor}" />
-        <Setter Property="BorderThickness" Value="0,0,0,2" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BackgroundPressColor}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
 
         <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource UiHoverColor}" />
@@ -393,20 +413,39 @@
         </Style>
     </Style>
 
-    <Style Selector="ui|InstantToggleButton.ProportionBtn">
-        <Setter Property="Background" Value="{DynamicResource TertiaryBackgroundColor}" />
-        <Setter Property="BorderThickness" Value="1" />
+    <Style Selector="ui|InstantToggleButton.SmallBtn">
+        <Setter Property="Background" Value="{DynamicResource UiColor}" />
         <Setter Property="CornerRadius" Value="2.5" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BackgroundHoverColor}" />
 
         <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource BackgroundHoverColor}" />
+            <Setter Property="Background" Value="{DynamicResource UiHoverColor}" />
+            <Setter Property="BorderThickness" Value="0" />
         </Style>
         <Style Selector="^:checked /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource PrimaryColor}" />
+            <Setter Property="BorderThickness" Value="0" />
         </Style>
         <Style Selector="^:pointerover:checked /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource PrimaryHoverColor}" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+    </Style>
+    
+    <Style Selector="Button.SmallBtn">
+        <Setter Property="Background" Value="{DynamicResource UiColor}" />
+        <Setter Property="CornerRadius" Value="2.5" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BackgroundHoverColor}" />
+
+        <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource UiHoverColor}" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource UiPressColor}" />
+            <Setter Property="BorderThickness" Value="0" />
         </Style>
     </Style>
 

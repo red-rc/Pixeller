@@ -1,0 +1,404 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:Avalonia.Controls"
+        xmlns:primitives="using:Avalonia.Controls.Primitives"
+        xmlns:ui="clr-namespace:Pixeller.UI"
+        x:CompileBindings="False">
+    <Styles.Resources>
+        <ResourceDictionary>
+          <ControlTheme x:Key="{x:Type ui:PalettePickerColorView}" TargetType="ui:PalettePickerColorView">
+            <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+            <!-- Alpha position should match CSS (and default slider order) instead of XAML/WinUI -->
+            <Setter Property="HexInputAlphaPosition" Value="Trailing" />
+            <Setter Property="IsAlphaEnabled" Value="False" />
+            <Setter Property="Template">
+              <ControlTemplate TargetType="{x:Type ui:PalettePickerColorView}">
+                <Grid RowDefinitions="Auto,Auto,Auto">
+
+                  <!-- Backgrounds -->
+                  <!-- TODO: Background="{DynamicResource ColorViewTabBackgroundBrush}" -->
+                  <Border x:Name="TabBackgroundBorder"
+                          Grid.Row="0"
+                          Grid.RowSpan="3"
+                          Height="32"
+                          HorizontalAlignment="Stretch"
+                          VerticalAlignment="Top"
+                          Background="{DynamicResource SystemControlBackgroundBaseLowBrush}"
+                          BorderBrush="{DynamicResource ColorViewTabBorderBrush}"
+                          CornerRadius="{DynamicResource ColorViewTabBackgroundCornerRadius}" />
+                  <Border x:Name="ContentBackgroundBorder"
+                          Grid.Row="0"
+                          Grid.RowSpan="3"
+                          Margin="0,32,0,0"
+                          HorizontalAlignment="Stretch"
+                          VerticalAlignment="Stretch"
+                          CornerRadius="{TemplateBinding CornerRadius, Converter={StaticResource BottomCornerRadiusFilterConverter}}"
+                          Background="{DynamicResource ColorViewContentBackgroundBrush}"
+                          BorderBrush="{DynamicResource ColorViewContentBorderBrush}" />
+
+                  <TabControl x:Name="PART_TabControl"
+                              Grid.Row="0"
+                              Height="300"
+                              Width="300"
+                              Padding="0"
+                              SelectedIndex="{Binding SelectedIndex, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                    <TabControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <UniformGrid Columns="0" Rows="1" />
+                      </ItemsPanelTemplate>
+                    </TabControl.ItemsPanel>
+                    <!-- Spectrum Tab -->
+                    <TabItem Theme="{StaticResource ColorViewTabItemTheme}"
+                             MinHeight="36"
+                             IsVisible="{TemplateBinding IsColorSpectrumVisible}"
+                             BorderBrush="{DynamicResource BackgroundPreesColor}"
+                             BorderThickness="0,0,2,0"
+                             CornerRadius="5,0,0,0">
+                      <TabItem.Header>
+                        <Border Height="36">
+                          <Image Source="{DynamicResource SpectrumIcon}"
+                                 Width="20"
+                                 Height="20"
+                                 RenderOptions.BitmapInterpolationMode="None" />
+                        </Border>
+                      </TabItem.Header>
+                        <Grid RowDefinitions="*"
+                              HorizontalAlignment="Center"
+                              Margin="12">
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                          </Grid.ColumnDefinitions>
+                          <primitives:ColorSpectrum
+                              x:Name="ColorSpectrum"
+                              Grid.Column="0"
+                              Components="SaturationValue"
+                              HsvColor="{Binding HsvColor, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                              MinHue="{TemplateBinding MinHue}"
+                              MaxHue="{TemplateBinding MaxHue}"
+                              MinSaturation="{TemplateBinding MinSaturation}"
+                              MaxSaturation="{TemplateBinding MaxSaturation}"
+                              MinValue="{TemplateBinding MinValue}"
+                              MaxValue="{TemplateBinding MaxValue}"
+                              Shape="{TemplateBinding ColorSpectrumShape}"
+                              Width="220"
+                              VerticalAlignment="Stretch" />
+                          <Border Grid.Column="1" Width="8" />
+                          <primitives:ColorSlider
+                              x:Name="ColorSpectrumThirdComponentSlider"
+                              AutomationProperties.Name="Hue"
+                              Grid.Column="2"
+                              IsAlphaVisible="False"
+                              IsPerceptive="True"
+                              Orientation="Vertical"
+                              ColorModel="Hsva"
+                              ColorComponent="{Binding ThirdComponent, ElementName=ColorSpectrum}"
+                              HsvColor="{Binding HsvColor, ElementName=ColorSpectrum}"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Stretch"
+                              Width="20"
+                              IsVisible="{TemplateBinding IsColorSpectrumSliderVisible}" />
+                        </Grid>
+                    </TabItem>
+                    <!-- Palette Tab -->
+                    <TabItem Theme="{StaticResource ColorViewTabItemTheme}"
+                             MinHeight="36"
+                             IsVisible="{TemplateBinding IsColorPaletteVisible}">
+                      <TabItem.Header>
+                        <Border Height="36">
+                          <Image Source="{DynamicResource PaletteIcon}"
+                                Width="20"
+                                Height="20"
+                                RenderOptions.BitmapInterpolationMode="None" />
+                        </Border>
+                      </TabItem.Header>
+                      <Grid />
+                    </TabItem>
+                    <!-- Components Tab -->
+                    <TabItem Theme="{StaticResource ColorViewTabItemTheme}"
+                             IsVisible="{TemplateBinding IsColorComponentsVisible}"
+                             BorderBrush="{DynamicResource BackgroundPreesColor}"
+                             BorderThickness="2,0,0,0"
+                             CornerRadius="0,5,0,0">
+                      <TabItem.Header>
+                        <Border Height="{DynamicResource ColorViewTabStripHeight}">
+                          <Image Source="{DynamicResource ComponentsIcon}"
+                                 Width="20"
+                                 Height="20"
+                                 RenderOptions.BitmapInterpolationMode="None" />
+                        </Border>
+                      </TabItem.Header>
+                      <Grid ColumnDefinitions="Auto,Auto,*"
+                            RowDefinitions="Auto,36,1*,1*,1*,18,12"
+                            Margin="12">
+                        <!-- Top color model & Hex input -->
+                        <Grid Grid.Column="0"
+                              Grid.ColumnSpan="3"
+                              Grid.Row="0"
+                              ColumnDefinitions="1*,12,1*">
+                          <!-- Content RGB/HSV names are hard-coded and considered universal -->
+                          <!-- RadioButtons are styled to look like a 'SegmentedControl' or 'ButtonGroup' -->
+                          <Grid ColumnDefinitions="1*,1*"
+                                IsVisible="{TemplateBinding IsColorModelVisible}">
+                            <RadioButton x:Name="RgbRadioButton"
+                                         Theme="{StaticResource ColorViewColorModelRadioButtonTheme}"
+                                         Grid.Column="0"
+                                         Content="RGB"
+                                         CornerRadius="2.5,0,0,2.5"
+                                         BorderThickness="0"
+                                         Height="{Binding ElementName=PART_HexTextBox, Path=Bounds.Height}"
+                                         IsChecked="{TemplateBinding ColorModel, Converter={StaticResource EnumToBoolConverter}, ConverterParameter={x:Static controls:ColorModel.Rgba}, Mode=TwoWay}" />
+                            <RadioButton x:Name="HsvRadioButton"
+                                         Theme="{StaticResource ColorViewColorModelRadioButtonTheme}"
+                                         Grid.Column="1"
+                                         Content="HSV"
+                                         CornerRadius="0,2.5,2.5,0"
+                                         BorderThickness="0"
+                                         Height="{Binding ElementName=PART_HexTextBox, Path=Bounds.Height}"
+                                         IsChecked="{TemplateBinding ColorModel, Converter={StaticResource EnumToBoolConverter}, ConverterParameter={x:Static controls:ColorModel.Hsva}, Mode=TwoWay}" />
+                          </Grid>
+                          <Grid x:Name="HexInputGrid"
+                                Grid.Column="2"
+                                IsVisible="{TemplateBinding IsHexInputVisible}">
+                            <Grid.ColumnDefinitions>
+                              <ColumnDefinition Width="30" />
+                              <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <!-- Color updated in code-behind -->
+                            <!-- Max length must include an optional '#' prefix (#FFFFFFFF) -->
+                            <Border Grid.Column="0"
+                                    Height="30"
+                                    Background="{DynamicResource UiColor}"
+                                    BorderBrush="{DynamicResource BorderColor}"
+                                    BorderThickness="1,1,0,1"
+                                    CornerRadius="2.5,0,0,2.5">
+                              <TextBlock Foreground="{DynamicResource ForegroundColor}"
+                                         FontFamily="{DynamicResource AppFont}"
+                                         FontSize="14"
+                                         FontWeight="SemiBold"
+                                         Text="#"
+                                         HorizontalAlignment="Center"
+                                         VerticalAlignment="Center" />
+                            </Border>
+                            <TextBox x:Name="PART_HexTextBox"
+                                     Classes="RenameTextBox HexInput"
+                                     Grid.Column="1"
+                                     AutomationProperties.Name="Hexadecimal Color"
+                                     Height="30"
+                                     MaxLength="7"
+                                     HorizontalAlignment="Stretch" />
+                          </Grid>
+                        </Grid>
+                        <!-- Color component editing controls -->
+                        <!-- Component 1 RGB:Red HSV:Hue -->
+                        <Border Grid.Column="0"
+                                Grid.Row="2"
+                                Height="{Binding ElementName=Component1NumericUpDown, Path=Bounds.Height}"
+                                Width="{DynamicResource ColorViewComponentLabelWidth}"
+                                Background="{DynamicResource UiColor}"
+                                BorderBrush="{DynamicResource BorderColor}"
+                                BorderThickness="1,1,0,1"
+                                CornerRadius="2.5,0,0,2.5"
+                                VerticalAlignment="Center"
+                                IsVisible="{TemplateBinding IsComponentTextInputVisible}">
+                          <Panel HorizontalAlignment="Center"
+                                 VerticalAlignment="Center">
+                            <TextBlock Foreground="{DynamicResource ForegroundColor}"
+                                       FontFamily="{DynamicResource AppFont}"
+                                       FontSize="14"
+                                       FontWeight="SemiBold"
+                                       Text="R"
+                                       IsVisible="{TemplateBinding ColorModel, Converter={StaticResource EnumToBoolConverter}, ConverterParameter={x:Static controls:ColorModel.Rgba}, Mode=OneWay}"/>
+                            <TextBlock Foreground="{DynamicResource ForegroundColor}"
+                                       FontFamily="{DynamicResource AppFont}"
+                                       FontSize="14"
+                                       FontWeight="SemiBold"
+                                       Text="H"
+                                       IsVisible="{TemplateBinding ColorModel, Converter={StaticResource EnumToBoolConverter}, ConverterParameter={x:Static controls:ColorModel.Hsva}, Mode=OneWay}" />
+                          </Panel>
+                        </Border>
+                        <ui:NumberBox x:Name="Component1NumericUpDown"
+                                       Grid.Column="1"
+                                       Grid.Row="2"
+                                       AllowSpin="True"
+                                       ShowButtonSpinner="False"
+                                       Height="30"
+                                       Width="{DynamicResource ColorViewComponentTextInputWidth}"
+                                       CornerRadius="0,2.5,2.5,0"
+                                       Margin="0,0,12,0"
+                                       VerticalAlignment="Center"
+                                       NumberFormat="{StaticResource ColorViewComponentNumberFormat}"
+                                       Minimum="{Binding Minimum, ElementName=Component1Slider}"
+                                       Maximum="{Binding Maximum, ElementName=Component1Slider}"
+                                       Value="{Binding Value, ElementName=Component1Slider}"
+                                       IsVisible="{TemplateBinding IsComponentTextInputVisible}" />
+                        <primitives:ColorSlider x:Name="Component1Slider"
+                                                Grid.Column="2"
+                                                Grid.Row="2"
+                                                Orientation="Horizontal"
+                                                IsRoundingEnabled="True"
+                                                IsSnapToTickEnabled="True"
+                                                TickFrequency="1"
+                                                ColorComponent="Component1"
+                                                ColorModel="{TemplateBinding ColorModel, Mode=OneWay}"
+                                                HsvColor="{Binding HsvColor, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                                HorizontalAlignment="Stretch"
+                                                VerticalAlignment="Center"
+                                                IsVisible="{TemplateBinding IsComponentSliderVisible}" />
+                        <!-- Component 2 RGB:Green HSV:Saturation -->
+                        <Border Grid.Column="0"
+                                Grid.Row="3"
+                                Width="{DynamicResource ColorViewComponentLabelWidth}"
+                                Height="{Binding ElementName=Component2NumericUpDown, Path=Bounds.Height}"
+                                Background="{DynamicResource UiColor}"
+                                BorderBrush="{DynamicResource BorderColor}"
+                                BorderThickness="1,1,0,1"
+                                CornerRadius="2.5,0,0,2.5"
+                                VerticalAlignment="Center"
+                                IsVisible="{TemplateBinding IsComponentTextInputVisible}">
+                          <Panel HorizontalAlignment="Center"
+                                 VerticalAlignment="Center">
+                            <TextBlock Foreground="{DynamicResource ForegroundColor}"
+                                       FontFamily="{DynamicResource AppFont}"
+                                       FontSize="14"
+                                       FontWeight="SemiBold"
+                                       Text="G"
+                                       IsVisible="{TemplateBinding ColorModel, Converter={StaticResource EnumToBoolConverter}, ConverterParameter={x:Static controls:ColorModel.Rgba}, Mode=OneWay}" />
+                            <TextBlock Foreground="{DynamicResource ForegroundColor}"
+                                       FontFamily="{DynamicResource AppFont}"
+                                       FontSize="14"
+                                       FontWeight="SemiBold"
+                                       Text="S"
+                                       IsVisible="{TemplateBinding ColorModel, Converter={StaticResource EnumToBoolConverter}, ConverterParameter={x:Static controls:ColorModel.Hsva}, Mode=OneWay}" />
+                          </Panel>
+                        </Border>
+                        <ui:NumberBox x:Name="Component2NumericUpDown"
+                                       Grid.Column="1"
+                                       Grid.Row="3"
+                                       AllowSpin="True"
+                                       ShowButtonSpinner="False"
+                                       Height="30"
+                                       Width="{DynamicResource ColorViewComponentTextInputWidth}"
+                                       CornerRadius="0,2.5,2.5,0"
+                                       Margin="0,0,12,0"
+                                       VerticalAlignment="Center"
+                                       NumberFormat="{StaticResource ColorViewComponentNumberFormat}"
+                                       Minimum="{Binding Minimum, ElementName=Component2Slider}"
+                                       Maximum="{Binding Maximum, ElementName=Component2Slider}"
+                                       Value="{Binding Value, ElementName=Component2Slider}"
+                                       IsVisible="{TemplateBinding IsComponentTextInputVisible}" />
+                        <primitives:ColorSlider x:Name="Component2Slider"
+                                                Grid.Column="2"
+                                                Grid.Row="3"
+                                                Orientation="Horizontal"
+                                                IsRoundingEnabled="True"
+                                                IsSnapToTickEnabled="True"
+                                                TickFrequency="1"
+                                                ColorComponent="Component2"
+                                                ColorModel="{TemplateBinding ColorModel, Mode=OneWay}"
+                                                HsvColor="{Binding HsvColor, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                                HorizontalAlignment="Stretch"
+                                                VerticalAlignment="Center"
+                                                IsVisible="{TemplateBinding IsComponentSliderVisible}" />
+                        <!-- Component 3 RGB:Blue HSV:Value -->
+                        <Border Grid.Column="0"
+                                Grid.Row="4"
+                                Width="{DynamicResource ColorViewComponentLabelWidth}"
+                                Height="{Binding ElementName=Component3NumericUpDown, Path=Bounds.Height}"
+                                Background="{DynamicResource UiColor}"
+                                BorderBrush="{DynamicResource BorderColor}"
+                                BorderThickness="1,1,0,1"
+                                CornerRadius="2.5,0,0,2.5"
+                                VerticalAlignment="Center"
+                                IsVisible="{TemplateBinding IsComponentTextInputVisible}">
+                          <Panel HorizontalAlignment="Center"
+                                 VerticalAlignment="Center">
+                            <TextBlock Foreground="{DynamicResource ForegroundColor}"
+                                       FontFamily="{DynamicResource AppFont}"
+                                       FontSize="14"
+                                       FontWeight="SemiBold"
+                                       Text="B"
+                                       IsVisible="{TemplateBinding ColorModel, Converter={StaticResource EnumToBoolConverter}, ConverterParameter={x:Static controls:ColorModel.Rgba}, Mode=OneWay}" />
+                            <TextBlock Foreground="{DynamicResource ForegroundColor}"
+                                       FontFamily="{DynamicResource AppFont}"
+                                       FontSize="14"
+                                       FontWeight="SemiBold"
+                                       Text="V"
+                                       IsVisible="{TemplateBinding ColorModel, Converter={StaticResource EnumToBoolConverter}, ConverterParameter={x:Static controls:ColorModel.Hsva}, Mode=OneWay}" />
+                          </Panel>
+                        </Border>
+                        <ui:NumberBox x:Name="Component3NumericUpDown"
+                                       Grid.Column="1"
+                                       Grid.Row="4"
+                                       AllowSpin="True"
+                                       ShowButtonSpinner="False"
+                                       Height="30"
+                                       Width="{DynamicResource ColorViewComponentTextInputWidth}"
+                                       CornerRadius="0,2.5,2.5,0"
+                                       Margin="0,0,12,0"
+                                       VerticalAlignment="Center"
+                                       NumberFormat="{StaticResource ColorViewComponentNumberFormat}"
+                                       Minimum="{Binding Minimum, ElementName=Component3Slider}"
+                                       Maximum="{Binding Maximum, ElementName=Component3Slider}"
+                                       Value="{Binding Value, ElementName=Component3Slider}"
+                                       IsVisible="{TemplateBinding IsComponentTextInputVisible}" />
+                        <primitives:ColorSlider x:Name="Component3Slider"
+                                                Grid.Column="2"
+                                                Grid.Row="4"
+                                                Orientation="Horizontal"
+                                                IsRoundingEnabled="True"
+                                                IsSnapToTickEnabled="True"
+                                                TickFrequency="1"
+                                                ColorComponent="Component3"
+                                                ColorModel="{TemplateBinding ColorModel, Mode=OneWay}"
+                                                HsvColor="{Binding HsvColor, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                                HorizontalAlignment="Stretch"
+                                                VerticalAlignment="Center"
+                                                IsVisible="{TemplateBinding IsComponentSliderVisible}" />
+                      </Grid>
+                    </TabItem>
+                  </TabControl>
+                  <!-- Previewer -->
+                  <!-- Note that the drop shadow is allowed to extend past the control bounds -->
+                  <Border Grid.Row="1" Classes="ShadowBorder" Height="30" Margin="36,0,36,12">
+                    <primitives:ColorPreviewer 
+                        Height="30"
+                        HsvColor="{Binding HsvColor, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                        IsAccentColorsVisible="False"
+                        IsVisible="{TemplateBinding IsColorPreviewVisible}" />
+                  </Border>
+                  <!-- Reset / Remove buttons -->
+                  <Grid Grid.Row="2"
+                        ColumnDefinitions="*,*"
+                        ColumnSpacing="8"
+                        Margin="12,0,12,12">
+                    <Button x:Name="PART_ResetBtn"
+                            Grid.Column="0"
+                            Classes="CancelBtn"
+                            Height="33"
+                            Padding="12,1"
+                            Content="{DynamicResource Reset}" />
+                    <Button x:Name="PART_RemoveBtn"
+                            Grid.Column="1"
+                            Classes="RemoveBtn"
+                            Height="33"
+                            Padding="12,1"
+                            Content="{DynamicResource Remove}" />
+                  </Grid>
+                </Grid>
+              </ControlTemplate>
+            </Setter>
+
+          </ControlTheme>
+
+        </ResourceDictionary>
+    </Styles.Resources>
+
+    <Style Selector="ui|PalettePickerColorView Button.CancelBtn#PART_ResetBtn">
+      <Setter Property="FontSize" Value="20" />
+    </Style>
+    <Style Selector="ui|PalettePickerColorView Button.RemoveBtn#PART_RemoveBtn">
+      <Setter Property="FontSize" Value="20" />
+    </Style>
+</Styles>
