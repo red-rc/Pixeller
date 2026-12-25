@@ -1,0 +1,150 @@
+localPairs:
+  CreateNew: Buat Baru
+  Open: Buka
+  Import: Impor
+  Save: Simpan
+  SaveAs: Simpan Sebagai
+  Export: Ekspor
+  LastAutosave: Simpan Otomatis Terakhir
+  Exit: Keluar
+  Undo: Urungkan
+  Redo: Ulangi
+  ImageProperties: Properti Gambar
+  Settings: Pengaturan
+  ZoomIn: Perbesar
+  ZoomOut: Perkecil
+  ResetZoom: Atur Ulang Zoom
+  ResetLayout: Atur Ulang Tata Letak
+  LightTheme: Tema Terang
+  DarkTheme: Tema Gelap
+  Light: Terang
+  Dark: Gelap
+  Gray: Abu-abu
+  System: Sistem
+  CheckForUpdates: Periksa Pembaruan
+  Report: Laporkan Masalah
+  ContactUs: Hubungi Kami
+  About: Tentang
+  CreateTitle: Buat File
+  ExportTitle: Ekspor
+  SettingsTitle: Pengaturan
+  MessageTitle: Kesalahan
+  ImagePropertiesTitle: Properti Gambar
+  IndexedTitle: Warna Terindeks
+  Width: Lebar
+  Height: Tinggi
+  Format: Format
+  BackgroundColorStr: Warna latar belakang
+  Cancel: Batal
+  Create: Buat
+  General: Umum
+  Appearance: Tampilan
+  Reset: Atur Ulang
+  Remove: Hapus
+  ClearUnusedColors: Bersihkan warna yang tidak digunakan
+  Theme: Tema
+  AccentColor: Warna aksen
+  Language: Bahasa
+  PixelGrid: Kisi Piksel
+  PixelGridMaxSize: Ukuran maksimum kisi piksel
+  PixelGridColor: Warna kisi piksel
+  EnablePixelGrid: Aktifkan kisi piksel
+  Autosave: Simpan Otomatis
+  EnableAutosave: Aktifkan simpan otomatis
+  AutosaveEvery: Simpan otomatis setiap
+  Seconds: detik
+  DpiXY: DPI (x, y)
+  ColorMode: Mode Warna
+  BitDepth: Kedalaman Bit
+  AlphaFormat: Format Alfa
+  ColorSpaces: Ruang Warna
+  Basic: Dasar
+  TiffCompression: Kompresi TIFF
+  PngFilter: Filter PNG
+  PngCompression: Kompresi PNG
+  ExportQuality: Kualitas JPEG / WebP
+  Advanced: Lanjutan
+  Confirm: Konfirmasi
+  Size: Ukuran
+  Layers: Lapisan
+  Opacity: 'Opasitas:'
+  Checkerboard: Papan Catur
+  ScaleCheckerboardWithCanvas: Skalakan papan catur dengan kanvas
+  CheckerboardScale: Skala papan catur
+  PixellerTheBest: Pixeller — editor grafis terbaik
+  Canvas: Kanvas
+  ViewLocalotNotFound: Tidak Ditemukan
+  InvalidBitmap: Format bitmap tidak valid.
+  InvalidPixelData: Ukuran PixelData tidak cocok dengan ukuran bitmap.
+  Layer: Lapisan
+  SupportedFormats: Semua Gambar yang Didukung
+  Image: Gambar
+  ImportImage: Impor gambar
+  InvalidSVG: File SVG tidak valid atau kosong.
+  InvalidDDS: Format DDS tidak didukung atau tidak valid.
+  InvalidICO: File .ico tidak valid.
+  UnsupportedImage: Format gambar tidak didukung.
+  FileCorrupted: File rusak atau berisi konten tidak valid.
+  CantRead: Tidak dapat membaca informasi gambar.
+  Untitled: tanpa judul
+  FailedExport: Gagal mengekspor gambar.
+  DicomInvalidFile: File DICOM tidak valid atau rusak.
+  DicomInvalidImage: Dimensi atau data piksel gambar DICOM tidak valid.
+  DicomMultiFrameUnsupported: Gambar DICOM multi-bingkai belum didukung.
+  DicomUnsupportedEncoding: Pengodean piksel DICOM ini tidak didukung.
+  Document: Dokumen
+  InvalidPdf: File PDF tidak valid atau rusak.
+  TiffCompressionUnsupported: Kompresi TIFF tidak didukung.
+  PdfNoPages: File PDF tidak berisi halaman.
+  NotImplemented: belum diimplementasikan.
+  InvalidPalette: Palet gambar rusak atau tidak valid.
+  PfimFailed: Dekode Pfim gagal
+  UnhandledPfim: Format Pfim tidak ditangani
+  FileNotFound: File tidak ditemukan
+  EmptyConfig: File konfigurasi kosong.
+  Copy: Salin
+  UnknownValue: Nilai tidak diketahui
+  ForEnum: 'untuk enum'
+  Pen: Pena
+  ColorPicker: Pemilih warna
+  PaintBucket: Ember cat
+  Eraser: Penghapus
+  Hand: Tangan
+  Add: Tambah
+  Delete: Hapus
+  Duplicate: Duplikat
+  Group: Kelompokkan
+  ToTheTop: Pindahkan ke atas
+  ToTheBottom: Pindahkan ke bawah
+  File: File
+  Edit: Edit
+  View: Tampilan
+  Help: Bantuan
+  FullScreen: Layar Penuh
+  Windowed: Jendela
+  Hide: Sembunyikan
+  Show: Tampilkan
+  Lock: Kunci
+  Unlock: Buka Kunci
+  InterpolationMode: Mode interpolasi
+  InterpolationNone: Tetangga terdekat
+  InterpolationMedium: Linear
+  InterpolationHigh: Kubik
+  InterpolateOnlyWhen: Interpolasi hanya saat memperkecil
+  PreviewSquareError: Kontrol pratinjau harus berbentuk persegi.
+  ApplicationCurrentNull: Application.Current bernilai null. Pastikan Avalonia telah diinisialisasi.
+  ThemeFontLoadError: Gagal memuat font tema. Pastikan font ada dan dapat diakses.
+  IcoTooLarge: Ukuran file ICO melebihi batas maksimum 256x256 piksel.
+  Quantization: Metode kuantisasi
+  ColorCount: Jumlah warna
+  Dither: Pembauran
+  EncoderError: "Encoder format tidak mendukung kedalaman bit ini"
+  ImageLoadingError: "Terjadi kesalahan saat memuat gambar. File mungkin rusak atau dalam format yang tidak didukung."
+  Rename: Ganti Nama
+  Duplicate: Duplikat
+  CreateGroup: Buat Grup
+  MergeLayers: Gabungkan Lapisan
+  Transform: Transformasi
+  Export: Ekspor
+  FiltersCorrection: Filter dan Koreksi
+  Delete: Hapus

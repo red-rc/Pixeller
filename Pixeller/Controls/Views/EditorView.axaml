@@ -75,7 +75,7 @@
                     Grid.Row="0"
                     BorderBrush="{DynamicResource BackgroundPressColor}"
                     BorderThickness="0,0,0,3">
-                    <ui:PaletteColorView Color="{Binding PickedColor}" ImagePalette="{Binding Model.Palette}" CurrentColorMode="{Binding Model.ColorMode}" CurrentBitDepth="{Binding Model.BitDepth}" PickedColor="{Binding PickedColor, Mode=TwoWay}" />
+                    <ui:PaletteColorView x:Name="PaletteColorViewControl" Color="{Binding PickedColor}" ImagePalette="{Binding Model.Palette}" CurrentColorMode="{Binding Model.ColorMode}" CurrentBitDepth="{Binding Model.BitDepth}" PickedColor="{Binding PickedColor, Mode=TwoWay}" />
                 </Border>
 
                 <controls:LayerPanel 

@@ -1,0 +1,150 @@
+localPairs:
+  CreateNew: Yeni
+  Open: Aç
+  Import: İçe Aktar
+  Save: Kaydet
+  SaveAs: Farklı Kaydet
+  Export: Dışa Aktar
+  LastAutosave: Son Otomatik Kaydetme
+  Exit: Çıkış
+  Undo: Geri Al
+  Redo: Yinele
+  ImageProperties: Görüntü Özellikleri
+  Settings: Ayarlar
+  ZoomIn: Yakınlaştır
+  ZoomOut: Uzaklaştır
+  ResetZoom: Yakınlaştırmayı Sıfırla
+  ResetLayout: Düzeni Sıfırla
+  LightTheme: Açık Tema
+  DarkTheme: Koyu Tema
+  Light: Açık
+  Dark: Koyu
+  Gray: Gri
+  System: Sistem
+  CheckForUpdates: Güncellemeleri Denetle
+  Report: Sorun Bildir
+  ContactUs: Bize Ulaşın
+  About: Hakkında
+  CreateTitle: Dosya Oluştur
+  ExportTitle: Dışa Aktar
+  SettingsTitle: Ayarlar
+  MessageTitle: Hata
+  ImagePropertiesTitle: Görüntü Özellikleri
+  IndexedTitle: Dizinlenmiş Renkler
+  Width: Genişlik
+  Height: Yükseklik
+  Format: Biçim
+  BackgroundColorStr: Arka plan rengi
+  Cancel: İptal
+  Create: Oluştur
+  General: Genel
+  Appearance: Görünüm
+  Reset: Sıfırla
+  Remove: Kaldır
+  ClearUnusedColors: Kullanılmayan renkleri temizle
+  Theme: Tema
+  AccentColor: Vurgu rengi
+  Language: Dil
+  PixelGrid: Piksel Izgarası
+  PixelGridMaxSize: Piksel ızgarası en büyük boyutu
+  PixelGridColor: Piksel ızgarası rengi
+  EnablePixelGrid: Piksel ızgarasını etkinleştir
+  Autosave: Otomatik Kaydetme
+  EnableAutosave: Otomatik kaydetmeyi etkinleştir
+  AutosaveEvery: Otomatik kaydetme aralığı
+  Seconds: saniye
+  DpiXY: DPI (x, y)
+  ColorMode: Renk Modu
+  BitDepth: Bit Derinliği
+  AlphaFormat: Alfa Biçimi
+  ColorSpaces: Renk Uzayları
+  Basic: Temel
+  TiffCompression: TIFF Sıkıştırma
+  PngFilter: PNG Filtresi
+  PngCompression: PNG Sıkıştırma
+  ExportQuality: JPEG / WebP Kalitesi
+  Advanced: Gelişmiş
+  Confirm: Onayla
+  Size: Boyut
+  Layers: Katmanlar
+  Opacity: 'Opaklık:'
+  Checkerboard: Dama Tahtası
+  ScaleCheckerboardWithCanvas: Dama tahtasını tuvalle birlikte ölçekle
+  CheckerboardScale: Dama tahtası ölçeği
+  PixellerTheBest: Pixeller — en iyi grafik düzenleyici
+  Canvas: Tuval
+  ViewLocalotNotFound: Bulunamadı
+  InvalidBitmap: Geçersiz bitmap biçimi.
+  InvalidPixelData: PixelData boyutu bitmap boyutuyla eşleşmiyor.
+  Layer: Katman
+  SupportedFormats: Desteklenen Tüm Görüntüler
+  Image: Görüntü
+  ImportImage: Görüntü içe aktar
+  InvalidSVG: Geçersiz veya boş SVG dosyası.
+  InvalidDDS: Desteklenmeyen veya geçersiz DDS biçimi.
+  InvalidICO: Geçersiz .ico dosyası.
+  UnsupportedImage: Desteklenmeyen görüntü biçimi.
+  FileCorrupted: Dosya bozuk veya geçersiz içerik barındırıyor.
+  CantRead: Görüntü bilgileri okunamadı.
+  Untitled: adsız
+  FailedExport: Görüntü dışa aktarılamadı.
+  DicomInvalidFile: Geçersiz veya bozuk DICOM dosyası.
+  DicomInvalidImage: DICOM görüntü boyutları veya piksel verileri geçersiz.
+  DicomMultiFrameUnsupported: Çok kareli DICOM görüntüleri henüz desteklenmiyor.
+  DicomUnsupportedEncoding: Bu DICOM piksel kodlaması desteklenmiyor.
+  Document: Belge
+  InvalidPdf: Geçersiz veya bozuk PDF dosyası.
+  TiffCompressionUnsupported: Desteklenmeyen TIFF sıkıştırması.
+  PdfNoPages: PDF dosyası hiç sayfa içermiyor.
+  NotImplemented: henüz uygulanmadı.
+  InvalidPalette: Görüntü paleti bozuk veya geçersiz.
+  PfimFailed: Pfim çözümlemesi başarısız oldu
+  UnhandledPfim: İşlenmeyen Pfim biçimi
+  FileNotFound: Dosya bulunamadı
+  EmptyConfig: Yapılandırma dosyası boş.
+  Copy: Kopyala
+  UnknownValue: Bilinmeyen değer
+  ForEnum: 'enum için'
+  Pen: Kalem
+  ColorPicker: Renk seçici
+  PaintBucket: Boya kovası
+  Eraser: Silgi
+  Hand: El
+  Add: Ekle
+  Delete: Sil
+  Duplicate: Çoğalt
+  Group: Grupla
+  ToTheTop: En üste taşı
+  ToTheBottom: En alta taşı
+  File: Dosya
+  Edit: Düzenle
+  View: Görünüm
+  Help: Yardım
+  FullScreen: Tam Ekran
+  Windowed: Pencereli
+  Hide: Gizle
+  Show: Göster
+  Lock: Kilitle
+  Unlock: Kilidi Aç
+  InterpolationMode: Enterpolasyon modu
+  InterpolationNone: En yakın komşu
+  InterpolationMedium: Doğrusal
+  InterpolationHigh: Kübik
+  InterpolateOnlyWhen: Yalnızca küçültürken enterpolasyon uygula
+  PreviewSquareError: Önizleme denetimi kare olmalıdır.
+  ApplicationCurrentNull: 'Application.Current null. Avalonia''nın başlatıldığından emin olun.'
+  ThemeFontLoadError: Tema yazı tipi yüklenemedi. Yazı tipinin mevcut ve erişilebilir olduğundan emin olun.
+  IcoTooLarge: ICO dosya boyutu 256x256 piksel üst sınırını aşıyor.
+  Quantization: Kuantizasyon yöntemi
+  ColorCount: Renk sayısı
+  Dither: Renk benekleme
+  EncoderError: "Biçim kodlayıcısı bu bit derinliğini desteklemiyor"
+  ImageLoadingError: "Görüntü yüklenirken bir hata oluştu. Dosya bozuk olabilir veya desteklenmeyen bir biçimde olabilir."
+  Rename: Yeniden Adlandır
+  Duplicate: Çoğalt
+  CreateGroup: Grup Oluştur
+  MergeLayers: Katmanları Birleştir
+  Transform: Dönüştür
+  Export: Dışa Aktar
+  FiltersCorrection: Filtreler ve Düzeltme
+  Delete: Sil

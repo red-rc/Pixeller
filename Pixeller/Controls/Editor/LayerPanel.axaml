@@ -16,8 +16,8 @@
             <TextBlock 
                 Grid.Column="0" 
                 Margin="10,10,10,5" 
-                Text="{DynamicResource Layers}" 
-                FontFamily="{DynamicResource HeadingFont}" 
+                Text="{DynamicResource Layers}"
+                Classes="Heading"
                 FontSize="16"
                 HorizontalAlignment="Left" 
                 VerticalAlignment="Center" />

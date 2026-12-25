@@ -1,0 +1,150 @@
+localPairs:
+  CreateNew: Tạo mới
+  Open: Mở
+  Import: Nhập
+  Save: Lưu
+  SaveAs: Lưu thành
+  Export: Xuất
+  LastAutosave: Lần tự động lưu gần nhất
+  Exit: Thoát
+  Undo: Hoàn tác
+  Redo: Làm lại
+  ImageProperties: Thuộc tính hình ảnh
+  Settings: Cài đặt
+  ZoomIn: Phóng to
+  ZoomOut: Thu nhỏ
+  ResetZoom: Đặt lại thu phóng
+  ResetLayout: Đặt lại bố cục
+  LightTheme: Chủ đề sáng
+  DarkTheme: Chủ đề tối
+  Light: Sáng
+  Dark: Tối
+  Gray: Xám
+  System: Hệ thống
+  CheckForUpdates: Kiểm tra cập nhật
+  Report: Báo cáo sự cố
+  ContactUs: Liên hệ
+  About: Giới thiệu
+  CreateTitle: Tạo tệp
+  ExportTitle: Xuất
+  SettingsTitle: Cài đặt
+  MessageTitle: Lỗi
+  ImagePropertiesTitle: Thuộc tính hình ảnh
+  IndexedTitle: Màu chỉ mục
+  Width: Chiều rộng
+  Height: Chiều cao
+  Format: Định dạng
+  BackgroundColorStr: Màu nền
+  Cancel: Hủy
+  Create: Tạo
+  General: Chung
+  Appearance: Giao diện
+  Reset: Đặt lại
+  Remove: Xóa bỏ
+  ClearUnusedColors: Xóa màu không dùng
+  Theme: Chủ đề
+  AccentColor: Màu nhấn
+  Language: Ngôn ngữ
+  PixelGrid: Lưới điểm ảnh
+  PixelGridMaxSize: Kích thước tối đa của lưới điểm ảnh
+  PixelGridColor: Màu lưới điểm ảnh
+  EnablePixelGrid: Bật lưới điểm ảnh
+  Autosave: Tự động lưu
+  EnableAutosave: Bật tự động lưu
+  AutosaveEvery: Tự động lưu mỗi
+  Seconds: giây
+  DpiXY: DPI (x, y)
+  ColorMode: Chế độ màu
+  BitDepth: Độ sâu bit
+  AlphaFormat: Định dạng alpha
+  ColorSpaces: Không gian màu
+  Basic: Cơ bản
+  TiffCompression: Nén TIFF
+  PngFilter: Bộ lọc PNG
+  PngCompression: Nén PNG
+  ExportQuality: Chất lượng JPEG / WebP
+  Advanced: Nâng cao
+  Confirm: Xác nhận
+  Size: Kích thước
+  Layers: Lớp
+  Opacity: 'Độ mờ:'
+  Checkerboard: Bàn cờ
+  ScaleCheckerboardWithCanvas: Co giãn bàn cờ cùng vùng vẽ
+  CheckerboardScale: Tỷ lệ bàn cờ
+  PixellerTheBest: Pixeller — trình chỉnh sửa đồ họa tốt nhất
+  Canvas: Vùng vẽ
+  ViewLocalotNotFound: Không tìm thấy
+  InvalidBitmap: Định dạng bitmap không hợp lệ.
+  InvalidPixelData: Kích thước PixelData không khớp với kích thước bitmap.
+  Layer: Lớp
+  SupportedFormats: Tất cả hình ảnh được hỗ trợ
+  Image: Hình ảnh
+  ImportImage: Nhập hình ảnh
+  InvalidSVG: Tệp SVG không hợp lệ hoặc trống.
+  InvalidDDS: Định dạng DDS không được hỗ trợ hoặc không hợp lệ.
+  InvalidICO: Tệp .ico không hợp lệ.
+  UnsupportedImage: Định dạng hình ảnh không được hỗ trợ.
+  FileCorrupted: Tệp bị hỏng hoặc chứa nội dung không hợp lệ.
+  CantRead: Không thể đọc thông tin hình ảnh.
+  Untitled: chưa đặt tên
+  FailedExport: Xuất hình ảnh thất bại.
+  DicomInvalidFile: Tệp DICOM không hợp lệ hoặc bị hỏng.
+  DicomInvalidImage: Kích thước hoặc dữ liệu điểm ảnh của hình ảnh DICOM không hợp lệ.
+  DicomMultiFrameUnsupported: Hình ảnh DICOM nhiều khung chưa được hỗ trợ.
+  DicomUnsupportedEncoding: Mã hóa điểm ảnh DICOM này không được hỗ trợ.
+  Document: Tài liệu
+  InvalidPdf: Tệp PDF không hợp lệ hoặc bị hỏng.
+  TiffCompressionUnsupported: Nén TIFF không được hỗ trợ.
+  PdfNoPages: Tệp PDF không có trang nào.
+  NotImplemented: chưa được triển khai.
+  InvalidPalette: Bảng màu của hình ảnh bị hỏng hoặc không hợp lệ.
+  PfimFailed: Giải mã Pfim thất bại
+  UnhandledPfim: Định dạng Pfim chưa được xử lý
+  FileNotFound: Không tìm thấy tệp
+  EmptyConfig: Tệp cấu hình trống.
+  Copy: Sao chép
+  UnknownValue: Giá trị không xác định
+  ForEnum: 'cho enum'
+  Pen: Bút
+  ColorPicker: Bộ chọn màu
+  PaintBucket: Xô sơn
+  Eraser: Tẩy
+  Hand: Bàn tay
+  Add: Thêm
+  Delete: Xóa
+  Duplicate: Nhân bản
+  Group: Nhóm
+  ToTheTop: Di chuyển lên đầu
+  ToTheBottom: Di chuyển xuống cuối
+  File: Tệp
+  Edit: Chỉnh sửa
+  View: Xem
+  Help: Trợ giúp
+  FullScreen: Toàn màn hình
+  Windowed: Cửa sổ
+  Hide: Ẩn
+  Show: Hiện
+  Lock: Khóa
+  Unlock: Mở khóa
+  InterpolationMode: Chế độ nội suy
+  InterpolationNone: Lân cận gần nhất
+  InterpolationMedium: Tuyến tính
+  InterpolationHigh: Bậc ba
+  InterpolateOnlyWhen: Chỉ nội suy khi thu nhỏ
+  PreviewSquareError: Điều khiển xem trước phải là hình vuông.
+  ApplicationCurrentNull: Application.Current là null. Hãy đảm bảo Avalonia đã được khởi tạo.
+  ThemeFontLoadError: Không thể tải phông chữ của chủ đề. Hãy đảm bảo phông chữ tồn tại và có thể truy cập.
+  IcoTooLarge: Kích thước tệp ICO vượt quá giới hạn tối đa 256x256 pixel.
+  Quantization: Phương pháp lượng tử hóa
+  ColorCount: Số lượng màu
+  Dither: Rải màu
+  EncoderError: "Bộ mã hóa định dạng không hỗ trợ độ sâu bit này"
+  ImageLoadingError: "Đã xảy ra lỗi khi tải hình ảnh. Tệp có thể bị hỏng hoặc ở định dạng không được hỗ trợ."
+  Rename: Đổi tên
+  Duplicate: Nhân bản
+  CreateGroup: Tạo nhóm
+  MergeLayers: Hợp nhất lớp
+  Transform: Biến đổi
+  Export: Xuất
+  FiltersCorrection: Bộ lọc và hiệu chỉnh
+  Delete: Xóa

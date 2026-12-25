@@ -1,0 +1,150 @@
+localPairs:
+  CreateNew: Crear nuevo
+  Open: Abrir
+  Import: Importar
+  Save: Guardar
+  SaveAs: Guardar como
+  Export: Exportar
+  LastAutosave: Último autoguardado
+  Exit: Salir
+  Undo: Deshacer
+  Redo: Rehacer
+  ImageProperties: Propiedades de la imagen
+  Settings: Configuración
+  ZoomIn: Acercar
+  ZoomOut: Alejar
+  ResetZoom: Restablecer zoom
+  ResetLayout: Restablecer diseño
+  LightTheme: Tema claro
+  DarkTheme: Tema oscuro
+  Light: Claro
+  Dark: Oscuro
+  Gray: Gris
+  System: Sistema
+  CheckForUpdates: Buscar actualizaciones
+  Report: Informar de un problema
+  ContactUs: Contáctanos
+  About: Acerca de
+  CreateTitle: Crear archivo
+  ExportTitle: Exportar
+  SettingsTitle: Configuración
+  MessageTitle: Error
+  ImagePropertiesTitle: Propiedades de la imagen
+  IndexedTitle: Colores indexados
+  Width: Ancho
+  Height: Alto
+  Format: Formato
+  BackgroundColorStr: Color de fondo
+  Cancel: Cancelar
+  Create: Crear
+  General: General
+  Appearance: Apariencia
+  Reset: Restablecer
+  Remove: Quitar
+  ClearUnusedColors: Eliminar colores no usados
+  Theme: Tema
+  AccentColor: Color de acento
+  Language: Idioma
+  PixelGrid: Cuadrícula de píxeles
+  PixelGridMaxSize: Tamaño máximo de la cuadrícula de píxeles
+  PixelGridColor: Color de la cuadrícula de píxeles
+  EnablePixelGrid: Activar cuadrícula de píxeles
+  Autosave: Autoguardado
+  EnableAutosave: Activar autoguardado
+  AutosaveEvery: Autoguardar cada
+  Seconds: segundos
+  DpiXY: DPI (x, y)
+  ColorMode: Modo de color
+  BitDepth: Profundidad de bits
+  AlphaFormat: Formato alfa
+  ColorSpaces: Espacios de color
+  Basic: Básico
+  TiffCompression: Compresión TIFF
+  PngFilter: Filtro PNG
+  PngCompression: Compresión PNG
+  ExportQuality: Calidad JPEG / WebP
+  Advanced: Avanzado
+  Confirm: Confirmar
+  Size: Tamaño
+  Layers: Capas
+  Opacity: 'Opacidad:'
+  Checkerboard: Tablero de ajedrez
+  ScaleCheckerboardWithCanvas: Escalar el tablero de ajedrez con el lienzo
+  CheckerboardScale: Escala del tablero de ajedrez
+  PixellerTheBest: Pixeller — el mejor editor gráfico
+  Canvas: Lienzo
+  ViewLocalotNotFound: No encontrado
+  InvalidBitmap: Formato de mapa de bits no válido.
+  InvalidPixelData: El tamaño de PixelData no coincide con el tamaño del mapa de bits.
+  Layer: Capa
+  SupportedFormats: Todas las imágenes compatibles
+  Image: Imagen
+  ImportImage: Importar imagen
+  InvalidSVG: Archivo SVG no válido o vacío.
+  InvalidDDS: Formato DDS no compatible o no válido.
+  InvalidICO: Archivo .ico no válido.
+  UnsupportedImage: Formato de imagen no compatible.
+  FileCorrupted: El archivo está dañado o contiene contenido no válido.
+  CantRead: No se pudo leer la información de la imagen.
+  Untitled: sin título
+  FailedExport: No se pudo exportar la imagen.
+  DicomInvalidFile: Archivo DICOM no válido o dañado.
+  DicomInvalidImage: Las dimensiones o los datos de píxeles de la imagen DICOM no son válidos.
+  DicomMultiFrameUnsupported: Las imágenes DICOM multifotograma aún no son compatibles.
+  DicomUnsupportedEncoding: Esta codificación de píxeles DICOM no es compatible.
+  Document: Documento
+  InvalidPdf: Archivo PDF no válido o dañado.
+  TiffCompressionUnsupported: Compresión TIFF no compatible.
+  PdfNoPages: El archivo PDF no contiene páginas.
+  NotImplemented: aún no implementado.
+  InvalidPalette: La paleta de la imagen está dañada o no es válida.
+  PfimFailed: Error al decodificar Pfim
+  UnhandledPfim: Formato Pfim no controlado
+  FileNotFound: Archivo no encontrado
+  EmptyConfig: El archivo de configuración está vacío.
+  Copy: Copiar
+  UnknownValue: Valor desconocido
+  ForEnum: 'para enumeración'
+  Pen: Lápiz
+  ColorPicker: Cuentagotas
+  PaintBucket: Bote de pintura
+  Eraser: Borrador
+  Hand: Mano
+  Add: Añadir
+  Delete: Eliminar
+  Duplicate: Duplicar
+  Group: Agrupar
+  ToTheTop: Mover a la parte superior
+  ToTheBottom: Mover a la parte inferior
+  File: Archivo
+  Edit: Editar
+  View: Ver
+  Help: Ayuda
+  FullScreen: Pantalla completa
+  Windowed: Ventana
+  Hide: Ocultar
+  Show: Mostrar
+  Lock: Bloquear
+  Unlock: Desbloquear
+  InterpolationMode: Modo de interpolación
+  InterpolationNone: Vecino más cercano
+  InterpolationMedium: Lineal
+  InterpolationHigh: Cúbica
+  InterpolateOnlyWhen: Interpolar solo al reducir la escala
+  PreviewSquareError: El control de vista previa debe ser cuadrado.
+  ApplicationCurrentNull: Application.Current es null. Asegúrate de que Avalonia esté inicializado.
+  ThemeFontLoadError: No se pudo cargar la fuente del tema. Asegúrate de que la fuente exista y sea accesible.
+  IcoTooLarge: El tamaño del archivo ICO supera el límite máximo de 256x256 píxeles.
+  Quantization: Método de cuantización
+  ColorCount: Cantidad de colores
+  Dither: Tramado
+  EncoderError: "El codificador de formato no admite esta profundidad de bits"
+  ImageLoadingError: "Se produjo un error al cargar la imagen. El archivo puede estar dañado o tener un formato no compatible."
+  Rename: Cambiar nombre
+  Duplicate: Duplicar
+  CreateGroup: Crear grupo
+  MergeLayers: Combinar capas
+  Transform: Transformar
+  Export: Exportar
+  FiltersCorrection: Filtros y corrección
+  Delete: Eliminar

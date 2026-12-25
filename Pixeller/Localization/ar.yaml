@@ -1,0 +1,150 @@
+localPairs:
+  CreateNew: إنشاء جديد
+  Open: فتح
+  Import: استيراد
+  Save: حفظ
+  SaveAs: حفظ باسم
+  Export: تصدير
+  LastAutosave: آخر حفظ تلقائي
+  Exit: خروج
+  Undo: تراجع
+  Redo: إعادة
+  ImageProperties: خصائص الصورة
+  Settings: الإعدادات
+  ZoomIn: تكبير
+  ZoomOut: تصغير
+  ResetZoom: إعادة تعيين التكبير
+  ResetLayout: إعادة تعيين التخطيط
+  LightTheme: السمة الفاتحة
+  DarkTheme: السمة الداكنة
+  Light: فاتح
+  Dark: داكن
+  Gray: رمادي
+  System: النظام
+  CheckForUpdates: التحقق من التحديثات
+  Report: الإبلاغ عن مشكلة
+  ContactUs: اتصل بنا
+  About: حول
+  CreateTitle: إنشاء ملف
+  ExportTitle: تصدير
+  SettingsTitle: الإعدادات
+  MessageTitle: خطأ
+  ImagePropertiesTitle: خصائص الصورة
+  IndexedTitle: الألوان المفهرسة
+  Width: العرض
+  Height: الارتفاع
+  Format: التنسيق
+  BackgroundColorStr: لون الخلفية
+  Cancel: إلغاء
+  Create: إنشاء
+  General: عام
+  Appearance: المظهر
+  Reset: إعادة تعيين
+  Remove: إزالة
+  ClearUnusedColors: مسح الألوان غير المستخدمة
+  Theme: السمة
+  AccentColor: لون التمييز
+  Language: اللغة
+  PixelGrid: شبكة البكسل
+  PixelGridMaxSize: الحد الأقصى لحجم شبكة البكسل
+  PixelGridColor: لون شبكة البكسل
+  EnablePixelGrid: تمكين شبكة البكسل
+  Autosave: الحفظ التلقائي
+  EnableAutosave: تمكين الحفظ التلقائي
+  AutosaveEvery: حفظ تلقائي كل
+  Seconds: ثوانٍ
+  DpiXY: DPI (x, y)
+  ColorMode: وضع الألوان
+  BitDepth: عمق البت
+  AlphaFormat: تنسيق ألفا
+  ColorSpaces: فضاءات الألوان
+  Basic: أساسي
+  TiffCompression: ضغط TIFF
+  PngFilter: مرشح PNG
+  PngCompression: ضغط PNG
+  ExportQuality: جودة JPEG / WebP
+  Advanced: متقدم
+  Confirm: تأكيد
+  Size: الحجم
+  Layers: الطبقات
+  Opacity: 'العتامة:'
+  Checkerboard: رقعة الشطرنج
+  ScaleCheckerboardWithCanvas: تحجيم رقعة الشطرنج مع اللوحة
+  CheckerboardScale: مقياس رقعة الشطرنج
+  PixellerTheBest: Pixeller — أفضل محرر رسومات
+  Canvas: اللوحة
+  ViewLocalotNotFound: غير موجود
+  InvalidBitmap: تنسيق صورة نقطية غير صالح.
+  InvalidPixelData: حجم PixelData لا يتطابق مع حجم الصورة النقطية.
+  Layer: طبقة
+  SupportedFormats: جميع الصور المدعومة
+  Image: صورة
+  ImportImage: استيراد صورة
+  InvalidSVG: ملف SVG غير صالح أو فارغ.
+  InvalidDDS: تنسيق DDS غير مدعوم أو غير صالح.
+  InvalidICO: ملف .ico غير صالح.
+  UnsupportedImage: تنسيق صورة غير مدعوم.
+  FileCorrupted: الملف تالف أو يحتوي على محتوى غير صالح.
+  CantRead: تعذرت قراءة معلومات الصورة.
+  Untitled: بلا عنوان
+  FailedExport: فشل تصدير الصورة.
+  DicomInvalidFile: ملف DICOM غير صالح أو تالف.
+  DicomInvalidImage: أبعاد صورة DICOM أو بيانات البكسل غير صالحة.
+  DicomMultiFrameUnsupported: الصور متعددة الإطارات DICOM غير مدعومة بعد.
+  DicomUnsupportedEncoding: ترميز بكسل DICOM هذا غير مدعوم.
+  Document: مستند
+  InvalidPdf: ملف PDF غير صالح أو تالف.
+  TiffCompressionUnsupported: ضغط TIFF غير مدعوم.
+  PdfNoPages: ملف PDF لا يحتوي على صفحات.
+  NotImplemented: لم يتم التنفيذ بعد.
+  InvalidPalette: لوحة ألوان الصورة تالفة أو غير صالحة.
+  PfimFailed: فشل فك ترميز Pfim
+  UnhandledPfim: تنسيق Pfim غير معالج
+  FileNotFound: الملف غير موجود
+  EmptyConfig: ملف التكوين فارغ.
+  Copy: نسخ
+  UnknownValue: قيمة غير معروفة
+  ForEnum: 'للتعداد'
+  Pen: قلم
+  ColorPicker: منتقي الألوان
+  PaintBucket: دلو الطلاء
+  Eraser: ممحاة
+  Hand: يد
+  Add: إضافة
+  Delete: حذف
+  Duplicate: تكرار
+  Group: تجميع
+  ToTheTop: نقل إلى الأعلى
+  ToTheBottom: نقل إلى الأسفل
+  File: ملف
+  Edit: تحرير
+  View: عرض
+  Help: مساعدة
+  FullScreen: ملء الشاشة
+  Windowed: نافذة
+  Hide: إخفاء
+  Show: إظهار
+  Lock: قفل
+  Unlock: فك القفل
+  InterpolationMode: وضع الاستيفاء
+  InterpolationNone: أقرب جار
+  InterpolationMedium: خطي
+  InterpolationHigh: تكعيبي
+  InterpolateOnlyWhen: الاستيفاء فقط عند التصغير
+  PreviewSquareError: يجب أن يكون عنصر المعاينة مربعًا.
+  ApplicationCurrentNull: Application.Current يساوي null. تأكد من تهيئة Avalonia.
+  ThemeFontLoadError: فشل تحميل خط السمة. تأكد من وجود الخط وإمكانية الوصول إليه.
+  IcoTooLarge: يتجاوز حجم ملف ICO الحد الأقصى 256x256 بكسل.
+  Quantization: طريقة التكميم
+  ColorCount: عدد الألوان
+  Dither: التشتيت
+  EncoderError: "لا يدعم مُشفّر التنسيق عمق البت هذا"
+  ImageLoadingError: "حدث خطأ أثناء تحميل الصورة. قد يكون الملف تالفًا أو بتنسيق غير مدعوم."
+  Rename: إعادة تسمية
+  Duplicate: تكرار
+  CreateGroup: إنشاء مجموعة
+  MergeLayers: دمج الطبقات
+  Transform: تحويل
+  Export: تصدير
+  FiltersCorrection: المرشحات والتصحيح
+  Delete: حذف

@@ -1,0 +1,150 @@
+localPairs:
+  CreateNew: नया बनाएँ
+  Open: खोलें
+  Import: आयात करें
+  Save: सहेजें
+  SaveAs: इस रूप में सहेजें
+  Export: निर्यात करें
+  LastAutosave: अंतिम ऑटोसेव
+  Exit: बाहर निकलें
+  Undo: पूर्ववत करें
+  Redo: फिर से करें
+  ImageProperties: छवि गुण
+  Settings: सेटिंग्स
+  ZoomIn: ज़ूम इन करें
+  ZoomOut: ज़ूम आउट करें
+  ResetZoom: ज़ूम रीसेट करें
+  ResetLayout: लेआउट रीसेट करें
+  LightTheme: हल्की थीम
+  DarkTheme: गहरी थीम
+  Light: हल्का
+  Dark: गहरा
+  Gray: धूसर
+  System: सिस्टम
+  CheckForUpdates: अपडेट जाँचें
+  Report: समस्या रिपोर्ट करें
+  ContactUs: संपर्क करें
+  About: परिचय
+  CreateTitle: फ़ाइल बनाएँ
+  ExportTitle: निर्यात करें
+  SettingsTitle: सेटिंग्स
+  MessageTitle: त्रुटि
+  ImagePropertiesTitle: छवि गुण
+  IndexedTitle: अनुक्रमित रंग
+  Width: चौड़ाई
+  Height: ऊँचाई
+  Format: प्रारूप
+  BackgroundColorStr: पृष्ठभूमि रंग
+  Cancel: रद्द करें
+  Create: बनाएँ
+  General: सामान्य
+  Appearance: रूप-रंग
+  Reset: रीसेट करें
+  Remove: हटाएँ
+  ClearUnusedColors: अप्रयुक्त रंग साफ़ करें
+  Theme: थीम
+  AccentColor: एक्सेंट रंग
+  Language: भाषा
+  PixelGrid: पिक्सेल ग्रिड
+  PixelGridMaxSize: पिक्सेल ग्रिड अधिकतम आकार
+  PixelGridColor: पिक्सेल ग्रिड रंग
+  EnablePixelGrid: पिक्सेल ग्रिड सक्षम करें
+  Autosave: ऑटोसेव
+  EnableAutosave: ऑटोसेव सक्षम करें
+  AutosaveEvery: ऑटोसेव हर
+  Seconds: सेकंड
+  DpiXY: DPI (x, y)
+  ColorMode: रंग मोड
+  BitDepth: बिट गहराई
+  AlphaFormat: अल्फ़ा प्रारूप
+  ColorSpaces: रंग स्थान
+  Basic: बुनियादी
+  TiffCompression: TIFF संपीड़न
+  PngFilter: PNG फ़िल्टर
+  PngCompression: PNG संपीड़न
+  ExportQuality: JPEG / WebP गुणवत्ता
+  Advanced: उन्नत
+  Confirm: पुष्टि करें
+  Size: आकार
+  Layers: परतें
+  Opacity: 'अपारदर्शिता:'
+  Checkerboard: शतरंज पट्ट
+  ScaleCheckerboardWithCanvas: शतरंज पट्ट को कैनवास के साथ स्केल करें
+  CheckerboardScale: शतरंज पट्ट स्केल
+  PixellerTheBest: Pixeller — सर्वश्रेष्ठ ग्राफ़िक्स एडिटर
+  Canvas: कैनवास
+  ViewLocalotNotFound: नहीं मिला
+  InvalidBitmap: अमान्य बिटमैप प्रारूप।
+  InvalidPixelData: PixelData का आकार बिटमैप आकार से मेल नहीं खाता।
+  Layer: परत
+  SupportedFormats: सभी समर्थित छवियाँ
+  Image: छवि
+  ImportImage: छवि आयात करें
+  InvalidSVG: अमान्य या खाली SVG फ़ाइल।
+  InvalidDDS: असमर्थित या अमान्य DDS प्रारूप।
+  InvalidICO: अमान्य .ico फ़ाइल।
+  UnsupportedImage: असमर्थित छवि प्रारूप।
+  FileCorrupted: फ़ाइल क्षतिग्रस्त है या उसमें अमान्य सामग्री है।
+  CantRead: छवि की जानकारी पढ़ी नहीं जा सकी।
+  Untitled: शीर्षकहीन
+  FailedExport: छवि निर्यात करने में विफल।
+  DicomInvalidFile: अमान्य या क्षतिग्रस्त DICOM फ़ाइल।
+  DicomInvalidImage: DICOM छवि के आयाम या पिक्सेल डेटा अमान्य हैं।
+  DicomMultiFrameUnsupported: बहु-फ़्रेम वाली DICOM छवियाँ अभी समर्थित नहीं हैं।
+  DicomUnsupportedEncoding: यह DICOM पिक्सेल एन्कोडिंग समर्थित नहीं है।
+  Document: दस्तावेज़
+  InvalidPdf: अमान्य या क्षतिग्रस्त PDF फ़ाइल।
+  TiffCompressionUnsupported: असमर्थित TIFF संपीड़न।
+  PdfNoPages: PDF फ़ाइल में कोई पृष्ठ नहीं है।
+  NotImplemented: अभी लागू नहीं किया गया।
+  InvalidPalette: छवि पैलेट क्षतिग्रस्त या अमान्य है।
+  PfimFailed: Pfim डिकोड विफल रहा
+  UnhandledPfim: असमर्थित Pfim प्रारूप
+  FileNotFound: फ़ाइल नहीं मिली
+  EmptyConfig: कॉन्फ़िग फ़ाइल खाली है।
+  Copy: कॉपी करें
+  UnknownValue: अज्ञात मान
+  ForEnum: 'enum के लिए'
+  Pen: पेन
+  ColorPicker: रंग चयनक
+  PaintBucket: पेंट बाल्टी
+  Eraser: इरेज़र
+  Hand: हाथ
+  Add: जोड़ें
+  Delete: हटाएँ
+  Duplicate: डुप्लिकेट करें
+  Group: समूह बनाएँ
+  ToTheTop: शीर्ष पर ले जाएँ
+  ToTheBottom: नीचे ले जाएँ
+  File: फ़ाइल
+  Edit: संपादन
+  View: दृश्य
+  Help: सहायता
+  FullScreen: पूर्ण स्क्रीन
+  Windowed: विंडो मोड
+  Hide: छिपाएँ
+  Show: दिखाएँ
+  Lock: लॉक करें
+  Unlock: अनलॉक करें
+  InterpolationMode: इंटरपोलेशन मोड
+  InterpolationNone: निकटतम पड़ोसी
+  InterpolationMedium: रैखिक
+  InterpolationHigh: घन
+  InterpolateOnlyWhen: केवल छोटा करते समय इंटरपोलेट करें
+  PreviewSquareError: पूर्वावलोकन नियंत्रण वर्गाकार होना चाहिए।
+  ApplicationCurrentNull: Application.Current null है। सुनिश्चित करें कि Avalonia आरंभ है।
+  ThemeFontLoadError: थीम फ़ॉन्ट लोड करने में विफल। सुनिश्चित करें कि फ़ॉन्ट मौजूद है और सुलभ है।
+  IcoTooLarge: ICO फ़ाइल का आकार 256x256 पिक्सेल की अधिकतम सीमा से अधिक है।
+  Quantization: परिमाणीकरण विधि
+  ColorCount: रंग संख्या
+  Dither: डिथरिंग
+  EncoderError: "प्रारूप एन्कोडर यह बिट गहराई समर्थित नहीं करता"
+  ImageLoadingError: "छवि लोड करते समय त्रुटि हुई। फ़ाइल क्षतिग्रस्त हो सकती है या असमर्थित प्रारूप में हो सकती है।"
+  Rename: नाम बदलें
+  Duplicate: डुप्लिकेट करें
+  CreateGroup: समूह बनाएँ
+  MergeLayers: परतें विलय करें
+  Transform: रूपांतरित करें
+  Export: निर्यात करें
+  FiltersCorrection: फ़िल्टर और सुधार
+  Delete: हटाएँ

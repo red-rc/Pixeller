@@ -1,0 +1,150 @@
+localPairs:
+  CreateNew: 새로 만들기
+  Open: 열기
+  Import: 가져오기
+  Save: 저장
+  SaveAs: 다른 이름으로 저장
+  Export: 내보내기
+  LastAutosave: 마지막 자동 저장
+  Exit: 종료
+  Undo: 실행 취소
+  Redo: 다시 실행
+  ImageProperties: 이미지 속성
+  Settings: 설정
+  ZoomIn: 확대
+  ZoomOut: 축소
+  ResetZoom: 확대/축소 초기화
+  ResetLayout: 레이아웃 초기화
+  LightTheme: 밝은 테마
+  DarkTheme: 어두운 테마
+  Light: 밝게
+  Dark: 어둡게
+  Gray: 회색
+  System: 시스템
+  CheckForUpdates: 업데이트 확인
+  Report: 문제 보고
+  ContactUs: 문의하기
+  About: 정보
+  CreateTitle: 파일 만들기
+  ExportTitle: 내보내기
+  SettingsTitle: 설정
+  MessageTitle: 오류
+  ImagePropertiesTitle: 이미지 속성
+  IndexedTitle: 인덱스 색상
+  Width: 너비
+  Height: 높이
+  Format: 형식
+  BackgroundColorStr: 배경색
+  Cancel: 취소
+  Create: 만들기
+  General: 일반
+  Appearance: 모양
+  Reset: 초기화
+  Remove: 제거
+  ClearUnusedColors: 사용하지 않는 색상 지우기
+  Theme: 테마
+  AccentColor: 강조 색상
+  Language: 언어
+  PixelGrid: 픽셀 그리드
+  PixelGridMaxSize: 픽셀 그리드 최대 크기
+  PixelGridColor: 픽셀 그리드 색상
+  EnablePixelGrid: 픽셀 그리드 사용
+  Autosave: 자동 저장
+  EnableAutosave: 자동 저장 사용
+  AutosaveEvery: 자동 저장 간격
+  Seconds: 초
+  DpiXY: DPI (x, y)
+  ColorMode: 색상 모드
+  BitDepth: 비트 심도
+  AlphaFormat: 알파 형식
+  ColorSpaces: 색 공간
+  Basic: 기본
+  TiffCompression: TIFF 압축
+  PngFilter: PNG 필터
+  PngCompression: PNG 압축
+  ExportQuality: JPEG / WebP 품질
+  Advanced: 고급
+  Confirm: 확인
+  Size: 크기
+  Layers: 레이어
+  Opacity: '불투명도:'
+  Checkerboard: 체커보드
+  ScaleCheckerboardWithCanvas: 캔버스와 함께 체커보드 크기 조정
+  CheckerboardScale: 체커보드 배율
+  PixellerTheBest: Pixeller — 최고의 그래픽 편집기
+  Canvas: 캔버스
+  ViewLocalotNotFound: 찾을 수 없음
+  InvalidBitmap: 잘못된 비트맵 형식입니다.
+  InvalidPixelData: PixelData 크기가 비트맵 크기와 일치하지 않습니다.
+  Layer: 레이어
+  SupportedFormats: 지원되는 모든 이미지
+  Image: 이미지
+  ImportImage: 이미지 가져오기
+  InvalidSVG: 잘못되었거나 비어 있는 SVG 파일입니다.
+  InvalidDDS: 지원되지 않거나 잘못된 DDS 형식입니다.
+  InvalidICO: 잘못된 .ico 파일입니다.
+  UnsupportedImage: 지원되지 않는 이미지 형식입니다.
+  FileCorrupted: 파일이 손상되었거나 잘못된 내용이 포함되어 있습니다.
+  CantRead: 이미지 정보를 읽을 수 없습니다.
+  Untitled: 제목 없음
+  FailedExport: 이미지 내보내기 실패.
+  DicomInvalidFile: 잘못되었거나 손상된 DICOM 파일입니다.
+  DicomInvalidImage: DICOM 이미지 크기 또는 픽셀 데이터가 잘못되었습니다.
+  DicomMultiFrameUnsupported: 다중 프레임 DICOM 이미지는 아직 지원되지 않습니다.
+  DicomUnsupportedEncoding: 이 DICOM 픽셀 인코딩은 지원되지 않습니다.
+  Document: 문서
+  InvalidPdf: 잘못되었거나 손상된 PDF 파일입니다.
+  TiffCompressionUnsupported: 지원되지 않는 TIFF 압축입니다.
+  PdfNoPages: PDF 파일에 페이지가 없습니다.
+  NotImplemented: 아직 구현되지 않았습니다.
+  InvalidPalette: 이미지 팔레트가 손상되었거나 잘못되었습니다.
+  PfimFailed: Pfim 디코딩 실패
+  UnhandledPfim: 처리되지 않은 Pfim 형식
+  FileNotFound: 파일을 찾을 수 없음
+  EmptyConfig: 구성 파일이 비어 있습니다.
+  Copy: 복사
+  UnknownValue: 알 수 없는 값
+  ForEnum: '열거형용'
+  Pen: 펜
+  ColorPicker: 스포이드
+  PaintBucket: 페인트 통
+  Eraser: 지우개
+  Hand: 손
+  Add: 추가
+  Delete: 삭제
+  Duplicate: 복제
+  Group: 그룹화
+  ToTheTop: 맨 위로 이동
+  ToTheBottom: 맨 아래로 이동
+  File: 파일
+  Edit: 편집
+  View: 보기
+  Help: 도움말
+  FullScreen: 전체 화면
+  Windowed: 창 모드
+  Hide: 숨기기
+  Show: 표시
+  Lock: 잠금
+  Unlock: 잠금 해제
+  InterpolationMode: 보간 모드
+  InterpolationNone: 최근접 이웃
+  InterpolationMedium: 선형
+  InterpolationHigh: 3차
+  InterpolateOnlyWhen: 축소할 때만 보간
+  PreviewSquareError: 미리 보기 컨트롤은 정사각형이어야 합니다.
+  ApplicationCurrentNull: Application.Current가 null입니다. Avalonia가 초기화되었는지 확인하세요.
+  ThemeFontLoadError: 테마 글꼴을 불러오지 못했습니다. 글꼴이 존재하고 접근 가능한지 확인하세요.
+  IcoTooLarge: ICO 파일 크기가 256x256 픽셀의 최대 제한을 초과합니다.
+  Quantization: 양자화 방법
+  ColorCount: 색상 수
+  Dither: 디더링
+  EncoderError: "형식 인코더가 이 비트 심도를 지원하지 않습니다"
+  ImageLoadingError: "이미지를 불러오는 중 오류가 발생했습니다. 파일이 손상되었거나 지원되지 않는 형식일 수 있습니다."
+  Rename: 이름 바꾸기
+  Duplicate: 복제
+  CreateGroup: 그룹 만들기
+  MergeLayers: 레이어 병합
+  Transform: 변환
+  Export: 내보내기
+  FiltersCorrection: 필터 및 보정
+  Delete: 삭제

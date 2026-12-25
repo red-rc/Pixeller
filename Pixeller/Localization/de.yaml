@@ -1,0 +1,150 @@
+localPairs:
+  CreateNew: Neu erstellen
+  Open: Öffnen
+  Import: Importieren
+  Save: Speichern
+  SaveAs: Speichern unter
+  Export: Exportieren
+  LastAutosave: Letzte automatische Speicherung
+  Exit: Beenden
+  Undo: Rückgängig
+  Redo: Wiederholen
+  ImageProperties: Bildeigenschaften
+  Settings: Einstellungen
+  ZoomIn: Vergrößern
+  ZoomOut: Verkleinern
+  ResetZoom: Zoom zurücksetzen
+  ResetLayout: Layout zurücksetzen
+  LightTheme: Helles Design
+  DarkTheme: Dunkles Design
+  Light: Hell
+  Dark: Dunkel
+  Gray: Grau
+  System: System
+  CheckForUpdates: Nach Updates suchen
+  Report: Problem melden
+  ContactUs: Kontakt aufnehmen
+  About: Über
+  CreateTitle: Datei erstellen
+  ExportTitle: Exportieren
+  SettingsTitle: Einstellungen
+  MessageTitle: Fehler
+  ImagePropertiesTitle: Bildeigenschaften
+  IndexedTitle: Indizierte Farben
+  Width: Breite
+  Height: Höhe
+  Format: Format
+  BackgroundColorStr: Hintergrundfarbe
+  Cancel: Abbrechen
+  Create: Erstellen
+  General: Allgemein
+  Appearance: Erscheinungsbild
+  Reset: Zurücksetzen
+  Remove: Entfernen
+  ClearUnusedColors: Nicht verwendete Farben entfernen
+  Theme: Design
+  AccentColor: Akzentfarbe
+  Language: Sprache
+  PixelGrid: Pixelraster
+  PixelGridMaxSize: Maximale Größe des Pixelrasters
+  PixelGridColor: Farbe des Pixelrasters
+  EnablePixelGrid: Pixelraster aktivieren
+  Autosave: Automatisches Speichern
+  EnableAutosave: Automatisches Speichern aktivieren
+  AutosaveEvery: Automatisch speichern alle
+  Seconds: Sekunden
+  DpiXY: DPI (x, y)
+  ColorMode: Farbmodus
+  BitDepth: Bittiefe
+  AlphaFormat: Alpha-Format
+  ColorSpaces: Farbräume
+  Basic: Einfach
+  TiffCompression: TIFF-Komprimierung
+  PngFilter: PNG-Filter
+  PngCompression: PNG-Komprimierung
+  ExportQuality: JPEG-/WebP-Qualität
+  Advanced: Erweitert
+  Confirm: Bestätigen
+  Size: Größe
+  Layers: Ebenen
+  Opacity: 'Deckkraft:'
+  Checkerboard: Schachbrett
+  ScaleCheckerboardWithCanvas: Schachbrett mit der Leinwand skalieren
+  CheckerboardScale: Schachbrettskalierung
+  PixellerTheBest: Pixeller — der beste Grafikeditor
+  Canvas: Leinwand
+  ViewLocalotNotFound: Nicht gefunden
+  InvalidBitmap: Ungültiges Bitmap-Format.
+  InvalidPixelData: Größe von PixelData stimmt nicht mit der Bitmapgröße überein.
+  Layer: Ebene
+  SupportedFormats: Alle unterstützten Bilder
+  Image: Bild
+  ImportImage: Bild importieren
+  InvalidSVG: Ungültige oder leere SVG-Datei.
+  InvalidDDS: Nicht unterstütztes oder ungültiges DDS-Format.
+  InvalidICO: Ungültige .ico-Datei.
+  UnsupportedImage: Nicht unterstütztes Bildformat.
+  FileCorrupted: Die Datei ist beschädigt oder enthält ungültige Inhalte.
+  CantRead: Bildinformationen konnten nicht gelesen werden.
+  Untitled: unbenannt
+  FailedExport: Exportieren des Bildes fehlgeschlagen.
+  DicomInvalidFile: Ungültige oder beschädigte DICOM-Datei.
+  DicomInvalidImage: DICOM-Bildabmessungen oder Pixeldaten sind ungültig.
+  DicomMultiFrameUnsupported: Mehrbild-DICOM-Bilder werden noch nicht unterstützt.
+  DicomUnsupportedEncoding: Diese DICOM-Pixelkodierung wird nicht unterstützt.
+  Document: Dokument
+  InvalidPdf: Ungültige oder beschädigte PDF-Datei.
+  TiffCompressionUnsupported: Nicht unterstützte TIFF-Komprimierung.
+  PdfNoPages: Die PDF-Datei enthält keine Seiten.
+  NotImplemented: noch nicht implementiert.
+  InvalidPalette: Bildpalette ist beschädigt oder ungültig.
+  PfimFailed: Pfim-Dekodierung fehlgeschlagen
+  UnhandledPfim: Unbehandeltes Pfim-Format
+  FileNotFound: Datei nicht gefunden
+  EmptyConfig: Die Konfigurationsdatei ist leer.
+  Copy: Kopieren
+  UnknownValue: Unbekannter Wert
+  ForEnum: 'für Enumeration'
+  Pen: Stift
+  ColorPicker: Farbpipette
+  PaintBucket: Füllwerkzeug
+  Eraser: Radierer
+  Hand: Hand
+  Add: Hinzufügen
+  Delete: Löschen
+  Duplicate: Duplizieren
+  Group: Gruppieren
+  ToTheTop: Nach oben verschieben
+  ToTheBottom: Nach unten verschieben
+  File: Datei
+  Edit: Bearbeiten
+  View: Ansicht
+  Help: Hilfe
+  FullScreen: Vollbild
+  Windowed: Fenstermodus
+  Hide: Verbergen
+  Show: Anzeigen
+  Lock: Sperren
+  Unlock: Entsperren
+  InterpolationMode: Interpolationsmodus
+  InterpolationNone: Nächster Nachbar
+  InterpolationMedium: Linear
+  InterpolationHigh: Kubisch
+  InterpolateOnlyWhen: Nur beim Verkleinern interpolieren
+  PreviewSquareError: Das Vorschau-Steuerelement muss quadratisch sein.
+  ApplicationCurrentNull: Application.Current ist null. Stellen Sie sicher, dass Avalonia initialisiert ist.
+  ThemeFontLoadError: Laden der Designschriftart fehlgeschlagen. Stellen Sie sicher, dass die Schriftart vorhanden und zugänglich ist.
+  IcoTooLarge: Die ICO-Dateigröße überschreitet das Höchstlimit von 256x256 Pixeln.
+  Quantization: Quantisierungsmethode
+  ColorCount: Farbanzahl
+  Dither: Dithering
+  EncoderError: "Der Format-Encoder unterstützt diese Bittiefe nicht"
+  ImageLoadingError: "Beim Laden des Bildes ist ein Fehler aufgetreten. Die Datei ist möglicherweise beschädigt oder hat ein nicht unterstütztes Format."
+  Rename: Umbenennen
+  Duplicate: Duplizieren
+  CreateGroup: Gruppe erstellen
+  MergeLayers: Ebenen zusammenführen
+  Transform: Transformieren
+  Export: Exportieren
+  FiltersCorrection: Filter & Korrektur
+  Delete: Löschen

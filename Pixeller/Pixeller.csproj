@@ -44,8 +44,9 @@
 
   <ItemGroup>
     <AvaloniaResource Include="Localization\**\*.yaml" />
-    <AvaloniaResource Include="Styles\Fonts\**\*.ttf" />
-    <Content Include="Styles\Fonts\**\*.ttf" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <AvaloniaResource Include="Styles\Fonts\*.ttf" />
+    <Content Include="Styles\Fonts\*.ttf" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="Styles\themes.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

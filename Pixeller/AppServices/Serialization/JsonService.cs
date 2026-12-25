@@ -21,11 +21,15 @@ public static class JsonService
     {
         var jsonString = JsonSerializer.Serialize(data, typeInfo);
 
-        var tmp = filePath + ".tmp";
-        File.WriteAllText(tmp, jsonString);
+        var fullPath = Path.GetFullPath(filePath);
+        var directory = Path.GetDirectoryName(fullPath);
 
-        if (File.Exists(filePath)) File.Delete(filePath);
-        File.Move(tmp, filePath);
+        if (!string.IsNullOrEmpty(directory))
+            Directory.CreateDirectory(directory);
+
+        var tmp = fullPath + ".tmp";
+        File.WriteAllText(tmp, jsonString);
+        File.Move(tmp, fullPath, overwrite: true);
     }
 }
 

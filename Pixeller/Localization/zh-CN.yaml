@@ -1,0 +1,150 @@
+localPairs:
+  CreateNew: 新建
+  Open: 打开
+  Import: 导入
+  Save: 保存
+  SaveAs: 另存为
+  Export: 导出
+  LastAutosave: 上次自动保存
+  Exit: 退出
+  Undo: 撤销
+  Redo: 重做
+  ImageProperties: 图像属性
+  Settings: 设置
+  ZoomIn: 放大
+  ZoomOut: 缩小
+  ResetZoom: 重置缩放
+  ResetLayout: 重置布局
+  LightTheme: 浅色主题
+  DarkTheme: 深色主题
+  Light: 浅色
+  Dark: 深色
+  Gray: 灰色
+  System: 跟随系统
+  CheckForUpdates: 检查更新
+  Report: 报告问题
+  ContactUs: 联系我们
+  About: 关于
+  CreateTitle: 创建文件
+  ExportTitle: 导出
+  SettingsTitle: 设置
+  MessageTitle: 错误
+  ImagePropertiesTitle: 图像属性
+  IndexedTitle: 索引颜色
+  Width: 宽度
+  Height: 高度
+  Format: 格式
+  BackgroundColorStr: 背景颜色
+  Cancel: 取消
+  Create: 创建
+  General: 常规
+  Appearance: 外观
+  Reset: 重置
+  Remove: 移除
+  ClearUnusedColors: 清除未使用的颜色
+  Theme: 主题
+  AccentColor: 强调色
+  Language: 语言
+  PixelGrid: 像素网格
+  PixelGridMaxSize: 像素网格最大尺寸
+  PixelGridColor: 像素网格颜色
+  EnablePixelGrid: 启用像素网格
+  Autosave: 自动保存
+  EnableAutosave: 启用自动保存
+  AutosaveEvery: 自动保存间隔
+  Seconds: 秒
+  DpiXY: DPI (x, y)
+  ColorMode: 颜色模式
+  BitDepth: 位深度
+  AlphaFormat: Alpha 格式
+  ColorSpaces: 色彩空间
+  Basic: 基本
+  TiffCompression: TIFF 压缩
+  PngFilter: PNG 滤镜
+  PngCompression: PNG 压缩
+  ExportQuality: JPEG / WebP 质量
+  Advanced: 高级
+  Confirm: 确认
+  Size: 大小
+  Layers: 图层
+  Opacity: '不透明度：'
+  Checkerboard: 棋盘格
+  ScaleCheckerboardWithCanvas: 棋盘格随画布缩放
+  CheckerboardScale: 棋盘格缩放
+  PixellerTheBest: Pixeller — 最佳图形编辑器
+  Canvas: 画布
+  ViewLocalotNotFound: 未找到
+  InvalidBitmap: 位图格式无效。
+  InvalidPixelData: PixelData 大小与位图大小不匹配。
+  Layer: 图层
+  SupportedFormats: 所有支持的图像
+  Image: 图像
+  ImportImage: 导入图像
+  InvalidSVG: SVG 文件无效或为空。
+  InvalidDDS: 不支持或无效的 DDS 格式。
+  InvalidICO: 无效的 .ico 文件。
+  UnsupportedImage: 不支持的图像格式。
+  FileCorrupted: 文件已损坏或包含无效内容。
+  CantRead: 无法读取图像信息。
+  Untitled: 未命名
+  FailedExport: 导出图像失败。
+  DicomInvalidFile: DICOM 文件无效或已损坏。
+  DicomInvalidImage: DICOM 图像尺寸或像素数据无效。
+  DicomMultiFrameUnsupported: 暂不支持多帧 DICOM 图像。
+  DicomUnsupportedEncoding: 不支持此 DICOM 像素编码。
+  Document: 文档
+  InvalidPdf: PDF 文件无效或已损坏。
+  TiffCompressionUnsupported: 不支持的 TIFF 压缩。
+  PdfNoPages: PDF 文件不包含页面。
+  NotImplemented: 尚未实现。
+  InvalidPalette: 图像调色板已损坏或无效。
+  PfimFailed: Pfim 解码失败
+  UnhandledPfim: 未处理的 Pfim 格式
+  FileNotFound: 文件未找到
+  EmptyConfig: 配置文件为空。
+  Copy: 复制
+  UnknownValue: 未知值
+  ForEnum: '用于枚举'
+  Pen: 钢笔
+  ColorPicker: 取色器
+  PaintBucket: 油漆桶
+  Eraser: 橡皮擦
+  Hand: 抓手
+  Add: 添加
+  Delete: 删除
+  Duplicate: 创建副本
+  Group: 编组
+  ToTheTop: 移到顶层
+  ToTheBottom: 移到底层
+  File: 文件
+  Edit: 编辑
+  View: 视图
+  Help: 帮助
+  FullScreen: 全屏
+  Windowed: 窗口模式
+  Hide: 隐藏
+  Show: 显示
+  Lock: 锁定
+  Unlock: 解锁
+  InterpolationMode: 插值模式
+  InterpolationNone: 最近邻
+  InterpolationMedium: 线性
+  InterpolationHigh: 三次
+  InterpolateOnlyWhen: 仅在缩小时插值
+  PreviewSquareError: 预览控件必须为正方形。
+  ApplicationCurrentNull: Application.Current 为 null。请确保 Avalonia 已初始化。
+  ThemeFontLoadError: 加载主题字体失败。请确保字体存在且可访问。
+  IcoTooLarge: ICO 文件大小超过 256x256 像素的最大限制。
+  Quantization: 量化方法
+  ColorCount: 颜色数量
+  Dither: 抖动
+  EncoderError: "格式编码器不支持此位深度"
+  ImageLoadingError: "加载图像时发生错误。文件可能已损坏或采用不支持的格式。"
+  Rename: 重命名
+  Duplicate: 创建副本
+  CreateGroup: 创建组
+  MergeLayers: 合并图层
+  Transform: 变换
+  Export: 导出
+  FiltersCorrection: 滤镜与校正
+  Delete: 删除

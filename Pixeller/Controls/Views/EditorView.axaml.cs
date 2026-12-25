@@ -395,7 +395,8 @@ public partial class EditorView : UserControl
     private void Root_PointerMoved(object? sender, PointerEventArgs e)
     {
         var buttons = LayerPanelControl.GetVisualDescendants().OfType<Button>()
-            .Concat(ToolbarPanel.StackPanel.Children.OfType<Button>());
+            .Concat(ToolbarPanel.StackPanel.Children.OfType<Button>())
+            .Concat(PaletteColorViewControl.GetVisualDescendants().OfType<Button>());
 
         _tooltipManager.OnPointerMoved(e, buttons);
     } 

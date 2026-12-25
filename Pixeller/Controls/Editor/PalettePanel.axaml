@@ -72,6 +72,7 @@
                     Width="24"
                     Height="24"
                     Padding="0,1"
+                    Tag="{DynamicResource ClearUnusedColors}"
                     HorizontalAlignment="Center">
                 <Image
                     Width="18"

@@ -1,0 +1,150 @@
+localPairs:
+  CreateNew: Nouveau
+  Open: Ouvrir
+  Import: Importer
+  Save: Enregistrer
+  SaveAs: Enregistrer sous
+  Export: Exporter
+  LastAutosave: Dernière sauvegarde automatique
+  Exit: Quitter
+  Undo: Annuler
+  Redo: Rétablir
+  ImageProperties: Propriétés de l'image
+  Settings: Paramètres
+  ZoomIn: Zoom avant
+  ZoomOut: Zoom arrière
+  ResetZoom: Réinitialiser le zoom
+  ResetLayout: Réinitialiser la disposition
+  LightTheme: Thème clair
+  DarkTheme: Thème sombre
+  Light: Clair
+  Dark: Sombre
+  Gray: Gris
+  System: Système
+  CheckForUpdates: Rechercher des mises à jour
+  Report: Signaler un problème
+  ContactUs: Nous contacter
+  About: À propos
+  CreateTitle: Créer un fichier
+  ExportTitle: Exporter
+  SettingsTitle: Paramètres
+  MessageTitle: Erreur
+  ImagePropertiesTitle: Propriétés de l'image
+  IndexedTitle: Couleurs indexées
+  Width: Largeur
+  Height: Hauteur
+  Format: Format
+  BackgroundColorStr: Couleur d'arrière-plan
+  Cancel: Annuler
+  Create: Créer
+  General: Général
+  Appearance: Apparence
+  Reset: Réinitialiser
+  Remove: Supprimer
+  ClearUnusedColors: Effacer les couleurs inutilisées
+  Theme: Thème
+  AccentColor: Couleur d'accentuation
+  Language: Langue
+  PixelGrid: Grille de pixels
+  PixelGridMaxSize: Taille maximale de la grille de pixels
+  PixelGridColor: Couleur de la grille de pixels
+  EnablePixelGrid: Activer la grille de pixels
+  Autosave: Sauvegarde automatique
+  EnableAutosave: Activer la sauvegarde automatique
+  AutosaveEvery: Sauvegarde automatique toutes les
+  Seconds: secondes
+  DpiXY: DPI (x, y)
+  ColorMode: Mode de couleur
+  BitDepth: Profondeur de bits
+  AlphaFormat: Format alpha
+  ColorSpaces: Espaces colorimétriques
+  Basic: Basique
+  TiffCompression: Compression TIFF
+  PngFilter: Filtre PNG
+  PngCompression: Compression PNG
+  ExportQuality: Qualité JPEG / WebP
+  Advanced: Avancé
+  Confirm: Confirmer
+  Size: Taille
+  Layers: Calques
+  Opacity: 'Opacité :'
+  Checkerboard: Damier
+  ScaleCheckerboardWithCanvas: Mettre le damier à l'échelle du canevas
+  CheckerboardScale: Échelle du damier
+  PixellerTheBest: Pixeller — le meilleur éditeur graphique
+  Canvas: Canevas
+  ViewLocalotNotFound: Introuvable
+  InvalidBitmap: Format bitmap non valide.
+  InvalidPixelData: La taille de PixelData ne correspond pas à la taille du bitmap.
+  Layer: Calque
+  SupportedFormats: Toutes les images prises en charge
+  Image: Image
+  ImportImage: Importer une image
+  InvalidSVG: Fichier SVG non valide ou vide.
+  InvalidDDS: Format DDS non pris en charge ou non valide.
+  InvalidICO: Fichier .ico non valide.
+  UnsupportedImage: Format d'image non pris en charge.
+  FileCorrupted: Le fichier est corrompu ou contient un contenu non valide.
+  CantRead: Impossible de lire les informations de l'image.
+  Untitled: sans titre
+  FailedExport: Échec de l'exportation de l'image.
+  DicomInvalidFile: Fichier DICOM non valide ou corrompu.
+  DicomInvalidImage: Les dimensions ou les données de pixels de l'image DICOM ne sont pas valides.
+  DicomMultiFrameUnsupported: Les images DICOM multiframe ne sont pas encore prises en charge.
+  DicomUnsupportedEncoding: Cet encodage de pixels DICOM n'est pas pris en charge.
+  Document: Document
+  InvalidPdf: Fichier PDF non valide ou corrompu.
+  TiffCompressionUnsupported: Compression TIFF non prise en charge.
+  PdfNoPages: Le fichier PDF ne contient aucune page.
+  NotImplemented: pas encore implémenté.
+  InvalidPalette: La palette de l'image est corrompue ou non valide.
+  PfimFailed: Échec du décodage Pfim
+  UnhandledPfim: Format Pfim non géré
+  FileNotFound: Fichier introuvable
+  EmptyConfig: Le fichier de configuration est vide.
+  Copy: Copier
+  UnknownValue: Valeur inconnue
+  ForEnum: 'pour énumération'
+  Pen: Crayon
+  ColorPicker: Pipette
+  PaintBucket: Pot de peinture
+  Eraser: Gomme
+  Hand: Main
+  Add: Ajouter
+  Delete: Supprimer
+  Duplicate: Dupliquer
+  Group: Grouper
+  ToTheTop: Déplacer vers le haut
+  ToTheBottom: Déplacer vers le bas
+  File: Fichier
+  Edit: Édition
+  View: Affichage
+  Help: Aide
+  FullScreen: Plein écran
+  Windowed: Fenêtré
+  Hide: Masquer
+  Show: Afficher
+  Lock: Verrouiller
+  Unlock: Déverrouiller
+  InterpolationMode: Mode d'interpolation
+  InterpolationNone: Voisin le plus proche
+  InterpolationMedium: Linéaire
+  InterpolationHigh: Cubique
+  InterpolateOnlyWhen: Interpoler uniquement lors de la réduction
+  PreviewSquareError: Le contrôle d'aperçu doit être carré.
+  ApplicationCurrentNull: Application.Current est null. Assurez-vous qu'Avalonia est initialisé.
+  ThemeFontLoadError: Impossible de charger la police du thème. Assurez-vous que la police existe et est accessible.
+  IcoTooLarge: La taille du fichier ICO dépasse la limite maximale de 256x256 pixels.
+  Quantization: Méthode de quantification
+  ColorCount: Nombre de couleurs
+  Dither: Tramage
+  EncoderError: "L'encodeur de format ne prend pas en charge cette profondeur de bits"
+  ImageLoadingError: "Une erreur s'est produite lors du chargement de l'image. Le fichier est peut-être corrompu ou dans un format non pris en charge."
+  Rename: Renommer
+  Duplicate: Dupliquer
+  CreateGroup: Créer un groupe
+  MergeLayers: Fusionner les calques
+  Transform: Transformer
+  Export: Exporter
+  FiltersCorrection: Filtres et correction
+  Delete: Supprimer

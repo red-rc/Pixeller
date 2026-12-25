@@ -1,0 +1,150 @@
+localPairs:
+  CreateNew: Nový
+  Open: Otevřít
+  Import: Importovat
+  Save: Uložit
+  SaveAs: Uložit jako
+  Export: Exportovat
+  LastAutosave: Poslední automatické uložení
+  Exit: Ukončit
+  Undo: Zpět
+  Redo: Znovu
+  ImageProperties: Vlastnosti obrázku
+  Settings: Nastavení
+  ZoomIn: Přiblížit
+  ZoomOut: Oddálit
+  ResetZoom: Obnovit přiblížení
+  ResetLayout: Obnovit rozložení
+  LightTheme: Světlé téma
+  DarkTheme: Tmavé téma
+  Light: Světlé
+  Dark: Tmavé
+  Gray: Šedé
+  System: Systémové
+  CheckForUpdates: Zkontrolovat aktualizace
+  Report: Nahlásit problém
+  ContactUs: Kontaktujte nás
+  About: O aplikaci
+  CreateTitle: Vytvořit soubor
+  ExportTitle: Exportovat
+  SettingsTitle: Nastavení
+  MessageTitle: Chyba
+  ImagePropertiesTitle: Vlastnosti obrázku
+  IndexedTitle: Indexované barvy
+  Width: Šířka
+  Height: Výška
+  Format: Formát
+  BackgroundColorStr: Barva pozadí
+  Cancel: Zrušit
+  Create: Vytvořit
+  General: Obecné
+  Appearance: Vzhled
+  Reset: Obnovit
+  Remove: Odebrat
+  ClearUnusedColors: Vymazat nepoužité barvy
+  Theme: Téma
+  AccentColor: Barva zvýraznění
+  Language: Jazyk
+  PixelGrid: Mřížka pixelů
+  PixelGridMaxSize: Maximální velikost mřížky pixelů
+  PixelGridColor: Barva mřížky pixelů
+  EnablePixelGrid: Zapnout mřížku pixelů
+  Autosave: Automatické ukládání
+  EnableAutosave: Zapnout automatické ukládání
+  AutosaveEvery: Automaticky ukládat každých
+  Seconds: sekund
+  DpiXY: DPI (x, y)
+  ColorMode: Barevný režim
+  BitDepth: Bitová hloubka
+  AlphaFormat: Formát alfa
+  ColorSpaces: Barevné prostory
+  Basic: Základní
+  TiffCompression: Komprese TIFF
+  PngFilter: Filtr PNG
+  PngCompression: Komprese PNG
+  ExportQuality: Kvalita JPEG / WebP
+  Advanced: Pokročilé
+  Confirm: Potvrdit
+  Size: Velikost
+  Layers: Vrstvy
+  Opacity: 'Neprůhlednost:'
+  Checkerboard: Šachovnice
+  ScaleCheckerboardWithCanvas: Škálovat šachovnici s plátnem
+  CheckerboardScale: Měřítko šachovnice
+  PixellerTheBest: Pixeller — nejlepší grafický editor
+  Canvas: Plátno
+  ViewLocalotNotFound: Nenalezeno
+  InvalidBitmap: Neplatný formát bitmapy.
+  InvalidPixelData: Velikost PixelData neodpovídá velikosti bitmapy.
+  Layer: Vrstva
+  SupportedFormats: Všechny podporované obrázky
+  Image: Obrázek
+  ImportImage: Importovat obrázek
+  InvalidSVG: Neplatný nebo prázdný soubor SVG.
+  InvalidDDS: Nepodporovaný nebo neplatný formát DDS.
+  InvalidICO: Neplatný soubor .ico.
+  UnsupportedImage: Nepodporovaný formát obrázku.
+  FileCorrupted: Soubor je poškozený nebo obsahuje neplatný obsah.
+  CantRead: Nelze přečíst informace o obrázku.
+  Untitled: bez názvu
+  FailedExport: Export obrázku se nezdařil.
+  DicomInvalidFile: Neplatný nebo poškozený soubor DICOM.
+  DicomInvalidImage: Rozměry obrázku DICOM nebo data pixelů jsou neplatné.
+  DicomMultiFrameUnsupported: Obrázky DICOM s více snímky zatím nejsou podporovány.
+  DicomUnsupportedEncoding: Toto kódování pixelů DICOM není podporováno.
+  Document: Dokument
+  InvalidPdf: Neplatný nebo poškozený soubor PDF.
+  TiffCompressionUnsupported: Nepodporovaná komprese TIFF.
+  PdfNoPages: Soubor PDF neobsahuje žádné stránky.
+  NotImplemented: dosud neimplementováno.
+  InvalidPalette: Paleta obrázku je poškozená nebo neplatná.
+  PfimFailed: Dekódování Pfim se nezdařilo
+  UnhandledPfim: Neošetřený formát Pfim
+  FileNotFound: Soubor nenalezen
+  EmptyConfig: Konfigurační soubor je prázdný.
+  Copy: Kopírovat
+  UnknownValue: Neznámá hodnota
+  ForEnum: 'pro výčet'
+  Pen: Pero
+  ColorPicker: Kapátko
+  PaintBucket: Kbelík
+  Eraser: Guma
+  Hand: Ruka
+  Add: Přidat
+  Delete: Odstranit
+  Duplicate: Duplikovat
+  Group: Seskupit
+  ToTheTop: Přesunout nahoru
+  ToTheBottom: Přesunout dolů
+  File: Soubor
+  Edit: Upravit
+  View: Zobrazit
+  Help: Nápověda
+  FullScreen: Celá obrazovka
+  Windowed: Okno
+  Hide: Skrýt
+  Show: Zobrazit
+  Lock: Zamknout
+  Unlock: Odemknout
+  InterpolationMode: Režim interpolace
+  InterpolationNone: Nejbližší soused
+  InterpolationMedium: Lineární
+  InterpolationHigh: Kubický
+  InterpolateOnlyWhen: Interpolovat pouze při zmenšování
+  PreviewSquareError: Ovládací prvek náhledu musí být čtvercový.
+  ApplicationCurrentNull: Application.Current je null. Ujistěte se, že je Avalonia inicializována.
+  ThemeFontLoadError: Nepodařilo se načíst písmo motivu. Ujistěte se, že písmo existuje a je dostupné.
+  IcoTooLarge: Velikost souboru ICO překračuje maximální limit 256x256 pixelů.
+  Quantization: Metoda kvantizace
+  ColorCount: Počet barev
+  Dither: Rozptylování
+  EncoderError: "Kodér formátu tuto bitovou hloubku nepodporuje"
+  ImageLoadingError: "Při načítání obrázku došlo k chybě. Soubor může být poškozený nebo v nepodporovaném formátu."
+  Rename: Přejmenovat
+  Duplicate: Duplikovat
+  CreateGroup: Vytvořit skupinu
+  MergeLayers: Sloučit vrstvy
+  Transform: Transformovat
+  Export: Exportovat
+  FiltersCorrection: Filtry a korekce
+  Delete: Odstranit

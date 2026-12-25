@@ -1,0 +1,150 @@
+localPairs:
+  CreateNew: Ny
+  Open: Öppna
+  Import: Importera
+  Save: Spara
+  SaveAs: Spara som
+  Export: Exportera
+  LastAutosave: Senaste autosparning
+  Exit: Avsluta
+  Undo: Ångra
+  Redo: Gör om
+  ImageProperties: Bildegenskaper
+  Settings: Inställningar
+  ZoomIn: Zooma in
+  ZoomOut: Zooma ut
+  ResetZoom: Återställ zoom
+  ResetLayout: Återställ layout
+  LightTheme: Ljust tema
+  DarkTheme: Mörkt tema
+  Light: Ljus
+  Dark: Mörk
+  Gray: Grå
+  System: System
+  CheckForUpdates: Sök efter uppdateringar
+  Report: Rapportera ett problem
+  ContactUs: Kontakta oss
+  About: Om
+  CreateTitle: Skapa fil
+  ExportTitle: Exportera
+  SettingsTitle: Inställningar
+  MessageTitle: Fel
+  ImagePropertiesTitle: Bildegenskaper
+  IndexedTitle: Indexerade färger
+  Width: Bredd
+  Height: Höjd
+  Format: Format
+  BackgroundColorStr: Bakgrundsfärg
+  Cancel: Avbryt
+  Create: Skapa
+  General: Allmänt
+  Appearance: Utseende
+  Reset: Återställ
+  Remove: Ta bort
+  ClearUnusedColors: Rensa oanvända färger
+  Theme: Tema
+  AccentColor: Accentfärg
+  Language: Språk
+  PixelGrid: Pixelrutnät
+  PixelGridMaxSize: Maximal storlek för pixelrutnät
+  PixelGridColor: Färg för pixelrutnät
+  EnablePixelGrid: Aktivera pixelrutnät
+  Autosave: Autosparning
+  EnableAutosave: Aktivera autosparning
+  AutosaveEvery: Autospara var
+  Seconds: sekunder
+  DpiXY: DPI (x, y)
+  ColorMode: Färgläge
+  BitDepth: Bitdjup
+  AlphaFormat: Alfaformat
+  ColorSpaces: Färgrymder
+  Basic: Grundläggande
+  TiffCompression: TIFF-komprimering
+  PngFilter: PNG-filter
+  PngCompression: PNG-komprimering
+  ExportQuality: JPEG / WebP-kvalitet
+  Advanced: Avancerat
+  Confirm: Bekräfta
+  Size: Storlek
+  Layers: Lager
+  Opacity: 'Opacitet:'
+  Checkerboard: Schackbräde
+  ScaleCheckerboardWithCanvas: Skala schackbräde med arbetsyta
+  CheckerboardScale: Schackbrädesskala
+  PixellerTheBest: Pixeller — den bästa grafikredigeraren
+  Canvas: Arbetsyta
+  ViewLocalotNotFound: Hittades inte
+  InvalidBitmap: Ogiltigt bitmappsformat.
+  InvalidPixelData: PixelData-storleken matchar inte bitmappsstorleken.
+  Layer: Lager
+  SupportedFormats: Alla bilder som stöds
+  Image: Bild
+  ImportImage: Importera bild
+  InvalidSVG: Ogiltig eller tom SVG-fil.
+  InvalidDDS: DDS-format som inte stöds eller är ogiltigt.
+  InvalidICO: Ogiltig .ico-fil.
+  UnsupportedImage: Bildformat som inte stöds.
+  FileCorrupted: Filen är skadad eller innehåller ogiltigt innehåll.
+  CantRead: Kunde inte läsa bildinformation.
+  Untitled: utan titel
+  FailedExport: Det gick inte att exportera bilden.
+  DicomInvalidFile: Ogiltig eller skadad DICOM-fil.
+  DicomInvalidImage: DICOM-bildens dimensioner eller pixeldata är ogiltiga.
+  DicomMultiFrameUnsupported: DICOM-bilder med flera bildrutor stöds ännu inte.
+  DicomUnsupportedEncoding: Denna DICOM-pixelkodning stöds inte.
+  Document: Dokument
+  InvalidPdf: Ogiltig eller skadad PDF-fil.
+  TiffCompressionUnsupported: TIFF-komprimering som inte stöds.
+  PdfNoPages: PDF-filen innehåller inga sidor.
+  NotImplemented: inte implementerat ännu.
+  InvalidPalette: Bildpaletten är skadad eller ogiltig.
+  PfimFailed: Pfim-avkodning misslyckades
+  UnhandledPfim: Pfim-format som inte hanteras
+  FileNotFound: Filen hittades inte
+  EmptyConfig: Konfigurationsfilen är tom.
+  Copy: Kopiera
+  UnknownValue: Okänt värde
+  ForEnum: 'för uppräkning'
+  Pen: Penna
+  ColorPicker: Färgväljare
+  PaintBucket: Färghink
+  Eraser: Suddgummi
+  Hand: Hand
+  Add: Lägg till
+  Delete: Ta bort
+  Duplicate: Duplicera
+  Group: Gruppera
+  ToTheTop: Flytta till överst
+  ToTheBottom: Flytta till nederst
+  File: Arkiv
+  Edit: Redigera
+  View: Visa
+  Help: Hjälp
+  FullScreen: Helskärm
+  Windowed: Fönster
+  Hide: Dölj
+  Show: Visa
+  Lock: Lås
+  Unlock: Lås upp
+  InterpolationMode: Interpolationsläge
+  InterpolationNone: Närmaste granne
+  InterpolationMedium: Linjär
+  InterpolationHigh: Kubisk
+  InterpolateOnlyWhen: Interpolera endast vid förminskning
+  PreviewSquareError: Förhandsgranskningskontrollen måste vara kvadratisk.
+  ApplicationCurrentNull: Application.Current är null. Se till att Avalonia är initierat.
+  ThemeFontLoadError: Det gick inte att läsa in temats typsnitt. Se till att typsnittet finns och är åtkomligt.
+  IcoTooLarge: ICO-filens storlek överskrider maxgränsen på 256x256 pixlar.
+  Quantization: Kvantiseringsmetod
+  ColorCount: Antal färger
+  Dither: Utspridning
+  EncoderError: "Formatkodaren stöder inte detta bitdjup"
+  ImageLoadingError: "Ett fel uppstod vid inläsning av bilden. Filen kan vara skadad eller i ett format som inte stöds."
+  Rename: Byt namn
+  Duplicate: Duplicera
+  CreateGroup: Skapa grupp
+  MergeLayers: Slå ihop lager
+  Transform: Transformera
+  Export: Exportera
+  FiltersCorrection: Filter och korrigering
+  Delete: Ta bort

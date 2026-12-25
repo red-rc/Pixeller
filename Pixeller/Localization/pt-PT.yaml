@@ -1,0 +1,150 @@
+localPairs:
+  CreateNew: Criar novo
+  Open: Abrir
+  Import: Importar
+  Save: Guardar
+  SaveAs: Guardar como
+  Export: Exportar
+  LastAutosave: Última gravação automática
+  Exit: Sair
+  Undo: Desfazer
+  Redo: Refazer
+  ImageProperties: Propriedades da imagem
+  Settings: Definições
+  ZoomIn: Aumentar zoom
+  ZoomOut: Reduzir zoom
+  ResetZoom: Repor zoom
+  ResetLayout: Repor disposição
+  LightTheme: Tema claro
+  DarkTheme: Tema escuro
+  Light: Claro
+  Dark: Escuro
+  Gray: Cinzento
+  System: Sistema
+  CheckForUpdates: Verificar atualizações
+  Report: Comunicar um problema
+  ContactUs: Contacte-nos
+  About: Acerca de
+  CreateTitle: Criar ficheiro
+  ExportTitle: Exportar
+  SettingsTitle: Definições
+  MessageTitle: Erro
+  ImagePropertiesTitle: Propriedades da imagem
+  IndexedTitle: Cores indexadas
+  Width: Largura
+  Height: Altura
+  Format: Formato
+  BackgroundColorStr: Cor de fundo
+  Cancel: Cancelar
+  Create: Criar
+  General: Geral
+  Appearance: Aparência
+  Reset: Repor
+  Remove: Remover
+  ClearUnusedColors: Limpar cores não utilizadas
+  Theme: Tema
+  AccentColor: Cor de destaque
+  Language: Idioma
+  PixelGrid: Grelha de píxeis
+  PixelGridMaxSize: Tamanho máximo da grelha de píxeis
+  PixelGridColor: Cor da grelha de píxeis
+  EnablePixelGrid: Ativar grelha de píxeis
+  Autosave: Gravação automática
+  EnableAutosave: Ativar gravação automática
+  AutosaveEvery: Guardar automaticamente a cada
+  Seconds: segundos
+  DpiXY: DPI (x, y)
+  ColorMode: Modo de cor
+  BitDepth: Profundidade de bits
+  AlphaFormat: Formato alfa
+  ColorSpaces: Espaços de cor
+  Basic: Básico
+  TiffCompression: Compressão TIFF
+  PngFilter: Filtro PNG
+  PngCompression: Compressão PNG
+  ExportQuality: Qualidade JPEG / WebP
+  Advanced: Avançado
+  Confirm: Confirmar
+  Size: Tamanho
+  Layers: Camadas
+  Opacity: 'Opacidade:'
+  Checkerboard: Xadrez
+  ScaleCheckerboardWithCanvas: Dimensionar xadrez com a tela
+  CheckerboardScale: Escala do xadrez
+  PixellerTheBest: Pixeller — o melhor editor gráfico
+  Canvas: Tela
+  ViewLocalotNotFound: Não encontrado
+  InvalidBitmap: Formato de bitmap inválido.
+  InvalidPixelData: O tamanho de PixelData não corresponde ao tamanho do bitmap.
+  Layer: Camada
+  SupportedFormats: Todas as imagens suportadas
+  Image: Imagem
+  ImportImage: Importar imagem
+  InvalidSVG: Ficheiro SVG inválido ou vazio.
+  InvalidDDS: Formato DDS não suportado ou inválido.
+  InvalidICO: Ficheiro .ico inválido.
+  UnsupportedImage: Formato de imagem não suportado.
+  FileCorrupted: O ficheiro está corrompido ou contém conteúdo inválido.
+  CantRead: Não foi possível ler as informações da imagem.
+  Untitled: sem título
+  FailedExport: Falha ao exportar a imagem.
+  DicomInvalidFile: Ficheiro DICOM inválido ou corrompido.
+  DicomInvalidImage: As dimensões ou os dados de píxeis da imagem DICOM são inválidos.
+  DicomMultiFrameUnsupported: As imagens DICOM multiframe ainda não são suportadas.
+  DicomUnsupportedEncoding: Esta codificação de píxeis DICOM não é suportada.
+  Document: Documento
+  InvalidPdf: Ficheiro PDF inválido ou corrompido.
+  TiffCompressionUnsupported: Compressão TIFF não suportada.
+  PdfNoPages: O ficheiro PDF não contém páginas.
+  NotImplemented: ainda não implementado.
+  InvalidPalette: A paleta da imagem está corrompida ou é inválida.
+  PfimFailed: Falha na descodificação Pfim
+  UnhandledPfim: Formato Pfim não tratado
+  FileNotFound: Ficheiro não encontrado
+  EmptyConfig: O ficheiro de configuração está vazio.
+  Copy: Copiar
+  UnknownValue: Valor desconhecido
+  ForEnum: 'para enumeração'
+  Pen: Caneta
+  ColorPicker: Seletor de cores
+  PaintBucket: Balde de tinta
+  Eraser: Borracha
+  Hand: Mão
+  Add: Adicionar
+  Delete: Eliminar
+  Duplicate: Duplicar
+  Group: Agrupar
+  ToTheTop: Mover para o topo
+  ToTheBottom: Mover para o fundo
+  File: Ficheiro
+  Edit: Editar
+  View: Ver
+  Help: Ajuda
+  FullScreen: Ecrã inteiro
+  Windowed: Janela
+  Hide: Ocultar
+  Show: Mostrar
+  Lock: Bloquear
+  Unlock: Desbloquear
+  InterpolationMode: Modo de interpolação
+  InterpolationNone: Vizinho mais próximo
+  InterpolationMedium: Linear
+  InterpolationHigh: Cúbica
+  InterpolateOnlyWhen: Interpolar apenas ao reduzir
+  PreviewSquareError: O controlo de pré-visualização deve ser quadrado.
+  ApplicationCurrentNull: Application.Current é nulo. Certifique-se de que o Avalonia está inicializado.
+  ThemeFontLoadError: Falha ao carregar o tipo de letra do tema. Certifique-se de que o tipo de letra existe e está acessível.
+  IcoTooLarge: O tamanho do ficheiro ICO excede o limite máximo de 256x256 píxeis.
+  Quantization: Método de quantização
+  ColorCount: Número de cores
+  Dither: Pontilhamento
+  EncoderError: "O codificador de formato não suporta esta profundidade de bits"
+  ImageLoadingError: "Ocorreu um erro ao carregar a imagem. O ficheiro pode estar corrompido ou num formato não suportado."
+  Rename: Mudar o nome
+  Duplicate: Duplicar
+  CreateGroup: Criar grupo
+  MergeLayers: Unir camadas
+  Transform: Transformar
+  Export: Exportar
+  FiltersCorrection: Filtros e correção
+  Delete: Eliminar

@@ -1,0 +1,150 @@
+localPairs:
+  CreateNew: Nieuw
+  Open: Openen
+  Import: Importeren
+  Save: Opslaan
+  SaveAs: Opslaan als
+  Export: Exporteren
+  LastAutosave: Laatste automatische opslag
+  Exit: Afsluiten
+  Undo: Ongedaan maken
+  Redo: Opnieuw
+  ImageProperties: Afbeeldingseigenschappen
+  Settings: Instellingen
+  ZoomIn: Inzoomen
+  ZoomOut: Uitzoomen
+  ResetZoom: Zoom herstellen
+  ResetLayout: Indeling herstellen
+  LightTheme: Licht thema
+  DarkTheme: Donker thema
+  Light: Licht
+  Dark: Donker
+  Gray: Grijs
+  System: Systeem
+  CheckForUpdates: Controleren op updates
+  Report: Probleem melden
+  ContactUs: Contact opnemen
+  About: Over
+  CreateTitle: Bestand maken
+  ExportTitle: Exporteren
+  SettingsTitle: Instellingen
+  MessageTitle: Fout
+  ImagePropertiesTitle: Afbeeldingseigenschappen
+  IndexedTitle: Geïndexeerde kleuren
+  Width: Breedte
+  Height: Hoogte
+  Format: Formaat
+  BackgroundColorStr: Achtergrondkleur
+  Cancel: Annuleren
+  Create: Maken
+  General: Algemeen
+  Appearance: Weergave
+  Reset: Herstellen
+  Remove: Verwijderen
+  ClearUnusedColors: Ongebruikte kleuren wissen
+  Theme: Thema
+  AccentColor: Accentkleur
+  Language: Taal
+  PixelGrid: Pixelraster
+  PixelGridMaxSize: Maximale afmeting pixelraster
+  PixelGridColor: Kleur pixelraster
+  EnablePixelGrid: Pixelraster inschakelen
+  Autosave: Automatisch opslaan
+  EnableAutosave: Automatisch opslaan inschakelen
+  AutosaveEvery: Automatisch opslaan elke
+  Seconds: seconden
+  DpiXY: DPI (x, y)
+  ColorMode: Kleurmodus
+  BitDepth: Bitdiepte
+  AlphaFormat: Alfa-indeling
+  ColorSpaces: Kleurruimten
+  Basic: Basis
+  TiffCompression: TIFF-compressie
+  PngFilter: PNG-filter
+  PngCompression: PNG-compressie
+  ExportQuality: JPEG / WebP-kwaliteit
+  Advanced: Geavanceerd
+  Confirm: Bevestigen
+  Size: Grootte
+  Layers: Lagen
+  Opacity: 'Dekking:'
+  Checkerboard: Schaakbord
+  ScaleCheckerboardWithCanvas: Schaakbord meeschalen met canvas
+  CheckerboardScale: Schaakbordschaal
+  PixellerTheBest: Pixeller — de beste grafische editor
+  Canvas: Canvas
+  ViewLocalotNotFound: Niet gevonden
+  InvalidBitmap: Ongeldig bitmapformaat.
+  InvalidPixelData: PixelData-grootte komt niet overeen met bitmapgrootte.
+  Layer: Laag
+  SupportedFormats: Alle ondersteunde afbeeldingen
+  Image: Afbeelding
+  ImportImage: Afbeelding importeren
+  InvalidSVG: Ongeldig of leeg SVG-bestand.
+  InvalidDDS: Niet-ondersteund of ongeldig DDS-formaat.
+  InvalidICO: Ongeldig .ico-bestand.
+  UnsupportedImage: Niet-ondersteund afbeeldingsformaat.
+  FileCorrupted: Het bestand is beschadigd of bevat ongeldige inhoud.
+  CantRead: Kan afbeeldingsinformatie niet lezen.
+  Untitled: zonder titel
+  FailedExport: Kan afbeelding niet exporteren.
+  DicomInvalidFile: Ongeldig of beschadigd DICOM-bestand.
+  DicomInvalidImage: DICOM-afmetingen of pixelgegevens zijn ongeldig.
+  DicomMultiFrameUnsupported: DICOM-afbeeldingen met meerdere frames worden nog niet ondersteund.
+  DicomUnsupportedEncoding: Deze DICOM-pixelcodering wordt niet ondersteund.
+  Document: Document
+  InvalidPdf: Ongeldig of beschadigd PDF-bestand.
+  TiffCompressionUnsupported: Niet-ondersteunde TIFF-compressie.
+  PdfNoPages: 'PDF-bestand bevat geen pagina''s.'
+  NotImplemented: nog niet geïmplementeerd.
+  InvalidPalette: Afbeeldingspalet is beschadigd of ongeldig.
+  PfimFailed: Pfim-decodering mislukt
+  UnhandledPfim: Niet-afgehandeld Pfim-formaat
+  FileNotFound: Bestand niet gevonden
+  EmptyConfig: Configuratiebestand is leeg.
+  Copy: Kopiëren
+  UnknownValue: Onbekende waarde
+  ForEnum: 'voor enum'
+  Pen: Pen
+  ColorPicker: Kleurkiezer
+  PaintBucket: Verfemmer
+  Eraser: Gum
+  Hand: Hand
+  Add: Toevoegen
+  Delete: Verwijderen
+  Duplicate: Dupliceren
+  Group: Groeperen
+  ToTheTop: Naar boven verplaatsen
+  ToTheBottom: Naar beneden verplaatsen
+  File: Bestand
+  Edit: Bewerken
+  View: Weergave
+  Help: Help
+  FullScreen: Volledig scherm
+  Windowed: Venster
+  Hide: Verbergen
+  Show: Tonen
+  Lock: Vergrendelen
+  Unlock: Ontgrendelen
+  InterpolationMode: Interpolatiemodus
+  InterpolationNone: Dichtstbijzijnde buur
+  InterpolationMedium: Lineair
+  InterpolationHigh: Kubisch
+  InterpolateOnlyWhen: Alleen interpoleren bij verkleinen
+  PreviewSquareError: Voorbeeldbesturingselement moet vierkant zijn.
+  ApplicationCurrentNull: Application.Current is null. Zorg ervoor dat Avalonia is geïnitialiseerd.
+  ThemeFontLoadError: Kan themalettertype niet laden. Zorg ervoor dat het lettertype bestaat en toegankelijk is.
+  IcoTooLarge: De ICO-bestandsgrootte overschrijdt de maximale limiet van 256x256 pixels.
+  Quantization: Kwantisatiemethode
+  ColorCount: Aantal kleuren
+  Dither: Verstrooiing
+  EncoderError: "De formaat-encoder ondersteunt deze bitdiepte niet"
+  ImageLoadingError: "Er is een fout opgetreden tijdens het laden van de afbeelding. Het bestand is mogelijk beschadigd of heeft een niet-ondersteund formaat."
+  Rename: Naam wijzigen
+  Duplicate: Dupliceren
+  CreateGroup: Groep maken
+  MergeLayers: Lagen samenvoegen
+  Transform: Transformeren
+  Export: Exporteren
+  FiltersCorrection: Filters en correctie
+  Delete: Verwijderen

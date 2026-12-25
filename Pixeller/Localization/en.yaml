@@ -41,6 +41,7 @@ localPairs:
   Appearance: Appearance
   Reset: Reset
   Remove: Remove
+  ClearUnusedColors: Clear unused colors
   Theme: Theme
   AccentColor: Accent color
   Language: Language
