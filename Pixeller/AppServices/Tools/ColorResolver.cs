@@ -21,7 +21,7 @@ public static class ColorResolver
             ColorMode.RGB or ColorMode.BGR => Color.FromArgb(255, color.R, color.G, color.B),
             ColorMode.RG => Color.FromArgb(255, color.R, color.G, 0),
             ColorMode.A => Color.FromArgb(255, 255, 255, 255),
-            _ => color
+            _ => Color.FromArgb(255, color.R, color.G, color.B)
         };
     }
 
@@ -43,5 +43,4 @@ public static class ColorResolver
 
         return (color.ToSKColor(), color.A == 0);
     }
-
 }

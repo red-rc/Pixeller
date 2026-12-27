@@ -58,8 +58,7 @@
                 Width="80"
                 Height="80"
                 HorizontalAlignment="Center"
-                VerticalAlignment="Center"
-                RenderOptions.BitmapInterpolationMode="None" />
+                VerticalAlignment="Center" />
         </Grid>
 
         <Grid Grid.ColumnSpan="2" IsHitTestVisible="False">

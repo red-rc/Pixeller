@@ -3,7 +3,6 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
-using Avalonia.Media.Imaging;
 using Avalonia.VisualTree;
 using Pixeller.AppServices;
 using Pixeller.Windows;
@@ -78,11 +77,7 @@ public partial class TitleBar : UserControl
         set => SetValue(ExtraContentProperty, value);
     }
 
-    public TitleBar()
-    {
-        InitializeComponent();
-        RenderOptions.SetBitmapInterpolationMode(this, BitmapInterpolationMode.None);
-    }
+    public TitleBar() => InitializeComponent();
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {

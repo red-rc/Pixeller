@@ -1,30 +1,29 @@
 ﻿using Avalonia.Controls;
 using Avalonia.Media;
-using Avalonia.Media.Imaging;
-using Avalonia.Platform;
 using Avalonia.Threading;
 using Pixeller.AppServices;
 using Pixeller.AppServices.Shell;
+using Pixeller.AppServices.Theme;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using Color = Avalonia.Media.Color;
 
 namespace Pixeller.Helpers;
 
 public static class ThemeHelper
 {
-    public static Dictionary<string, string> ToHexDict(IResourceDictionary resources, IEnumerable<string> keys)
-        => keys.Where(resources.ContainsKey).ToDictionary(k => k, k => ((Color)resources[k]!).ToString());
-
     public static void ApplyFromHexDict(IResourceDictionary resources, Dictionary<string, string> colors)
     {
         foreach (var (key, hex) in colors)
             resources[key] = Color.Parse(hex);
     }
 
-    public static void ApplyFonts(IResourceDictionary resources, string appFontSource, 
-        string appFontFamilyName, string headingFontSource, string headingFontFamilyName)
+    public static void ApplyFonts(
+        IResourceDictionary resources, 
+        string appFontSource, 
+        string appFontFamilyName, 
+        string headingFontSource, 
+        string headingFontFamilyName)
     {
         FontFamily AppFont;
         FontFamily HeadingFont;
@@ -47,12 +46,8 @@ public static class ThemeHelper
         resources["HeadingFont"] = HeadingFont;
     }
 
-    public static Bitmap LoadBitmap(string avaresRelativePath)
-    {
-        var uri = new Uri(avaresRelativePath, UriKind.Absolute);
-        var s = AssetLoader.Open(uri);
-        return new Bitmap(s);
-    }
+    public static DrawingImage LoadSvgIcon(string avaresRelativePath)
+        => SvgIconService.Load(avaresRelativePath);
 
     public static FontFamily LoadFontFromFile(string relativePath, string familyName)
     {

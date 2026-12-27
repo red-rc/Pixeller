@@ -41,8 +41,7 @@
                         Click="OnCancelClick">
                         <Image 
                             Source="{DynamicResource CancelIcon}" 
-                            Width="18" Height="18" 
-                            RenderOptions.BitmapInterpolationMode="None" />
+                            Width="18" Height="18" />
                     </Button>
                     <Button
                         Name="ConfirmButton"
@@ -55,8 +54,7 @@
                         Click="OnConfirmClick">
                         <Image 
                             Source="{DynamicResource CheckMarkIcon}"
-                            Width="18" Height="18" 
-                            RenderOptions.BitmapInterpolationMode="None" />
+                            Width="18" Height="18" />
                     </Button>
                 </StackPanel>
             </Panel>
@@ -165,8 +163,7 @@
                 Width="80"
                 Height="80"
                 HorizontalAlignment="Center"
-                VerticalAlignment="Center"
-                RenderOptions.BitmapInterpolationMode="None" />
+                VerticalAlignment="Center" />
         </Grid>
 
         <Grid IsHitTestVisible="False">

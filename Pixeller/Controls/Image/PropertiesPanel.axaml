@@ -55,17 +55,17 @@
             <Grid Width="120">
                 <TextBlock HorizontalAlignment="Center" Text="{DynamicResource ColorMode}" />
                 <Button
-                    Width="16"
-                    Height="16"
+                    Width="18"
+                    Height="18"
                     HorizontalAlignment="Right"
                     Classes="ConfigureBtn"
                     Command="{Binding ConfigureCommand}"
                     IsVisible="{Binding ConfigureVisible, ElementName=Root}"
                     IsEnabled="{Binding ConfigureEnabled, ElementName=Root}">
                     <Image
-                        Width="14"
-                        Height="14"
-                        Source="{DynamicResource GearIcon}" />
+                        Width="18"
+                        Height="18"
+                        Source="{DynamicResource SettingsIcon}" />
                 </Button>
             </Grid>
             <ComboBox

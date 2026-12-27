@@ -77,8 +77,7 @@
                 <Image
                     Width="18"
                     Height="18"
-                    Source="{DynamicResource CleanUpIcon}"
-                    RenderOptions.BitmapInterpolationMode="None" />
+                    Source="{DynamicResource CleanUpIcon}" />
             </Button>
         </Grid>
     </Grid>

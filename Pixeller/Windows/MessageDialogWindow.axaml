@@ -104,8 +104,7 @@
                     <Image 
                         Source="{DynamicResource DuplicateIcon}"
                         Width="13" 
-                        Height="13"
-                        RenderOptions.BitmapInterpolationMode="None" />
+                        Height="13" />
                 </Button>
             </StackPanel>
         </Grid>

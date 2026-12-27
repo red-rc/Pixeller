@@ -112,8 +112,7 @@
                                             Background="Transparent">
                                       <Image Source="{DynamicResource SpectrumIcon}"
                                              Width="20"
-                                             Height="20"
-                                             RenderOptions.BitmapInterpolationMode="None" />
+                                             Height="20" />
                                     </Border>
                                   </TabItem.Header>
                                   <Grid RowDefinitions="*"
@@ -189,8 +188,7 @@
                                             Background="Transparent">
                                       <Image Source="{DynamicResource ComponentsIcon}"
                                              Width="20"
-                                             Height="20"
-                                             RenderOptions.BitmapInterpolationMode="None" />
+                                             Height="20" />
                                     </Border>
                                   </TabItem.Header>
                                   <Grid ColumnDefinitions="Auto,Auto,*"

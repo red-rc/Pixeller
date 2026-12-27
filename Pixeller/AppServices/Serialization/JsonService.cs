@@ -1,5 +1,5 @@
 using Pixeller.AppServices.Settings;
-using Pixeller.Styles;
+using Pixeller.AppServices.Theme;
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;

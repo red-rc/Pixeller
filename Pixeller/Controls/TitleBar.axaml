@@ -28,7 +28,8 @@
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
                 Source="{Binding IconSource, ElementName=Root}"
-                IsVisible="{Binding IconVisible, ElementName=Root}" />
+                IsVisible="{Binding IconVisible, ElementName=Root}"
+                RenderOptions.BitmapInterpolationMode="MediumQuality" />
             <TextBlock Text="{Binding Title, ElementName=Root}" IsVisible="{Binding TitleVisible, ElementName=Root}" />
         </StackPanel>
 
@@ -57,8 +58,8 @@
                 Click="OnMinimizeClick"
                 IsVisible="{Binding CanMinimize, ElementName=Root}">
                 <Image
-                    Width="10"
-                    Height="10"
+                    Width="12"
+                    Height="12"
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center"
                     Source="{DynamicResource MinimizeIcon}" />
@@ -70,8 +71,8 @@
                 Click="OnMaximizeClick"
                 IsVisible="{Binding CanMaximize, ElementName=Root}">
                 <Image
-                    Width="10"
-                    Height="10"
+                    Width="12"
+                    Height="12"
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center"
                     Source="{DynamicResource MaximizeIcon}" />
@@ -82,8 +83,8 @@
                 Classes="WindowCloseBtn"
                 Click="OnCloseClick">
                 <Image
-                    Width="10"
-                    Height="10"
+                    Width="12"
+                    Height="12"
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center" />
             </Button>

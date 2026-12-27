@@ -150,7 +150,7 @@ public partial class PalettePanel : UserControl
         });
         PickedColorProperty.Changed.AddClassHandler<PalettePanel>((p, _) =>
         {
-            if (p._visualAttached) p.OnPickedColorChanged();
+            if (p._visualAttached) p.RefreshPaletteState();
         });
 
         _picker.GetObservable(ColorView.ColorProperty).Subscribe(c =>
@@ -213,25 +213,23 @@ public partial class PalettePanel : UserControl
         _picker.Color = _colorAtOpen;
     }
 
-    private void OnPickedColorChanged()
+    private void RefreshPaletteState()
     {
-        RefreshIfEffectiveChanged();
-        UpdateSelection();
-    }
-
-    private void RefreshIfEffectiveChanged()
-    {
-        if (!IsIndexedMode) return;
-
-        var palette = ImagePalette;
-        var count = palette?.Colors.Count ?? -1;
-        var capacity = IndexedCapacity;
-        if (!ReferenceEquals(palette, _lastPaletteRef)
-            || count != _lastPaletteCount
-            || capacity != _lastIndexedCapacity)
+        if (IsIndexedMode)
         {
-            Load();
+            var palette = ImagePalette;
+            var count = palette?.Colors.Count ?? -1;
+            var capacity = IndexedCapacity;
+            if (!ReferenceEquals(palette, _lastPaletteRef)
+                || count != _lastPaletteCount
+                || capacity != _lastIndexedCapacity)
+            {
+                Load();
+                return;
+            }
         }
+
+        UpdateSelection();
     }
 
     private void OnRemoveRequested()
@@ -248,27 +246,32 @@ public partial class PalettePanel : UserControl
             {
                 palette.Colors.RemoveAt(index);
                 palette.Cube = null;
+                Load(index);
             }
+            else
+                UpdateSelection();
         }
         else
         {
             if (index is >= 0 and < SwatchCount)
+            {
                 _localSlots[index] = null;
+                ApplySlotState(index);
+                UpdateSelection();
+            }
         }
-
-        Load();
 
         _flyout.Hide();
         _editing = null;
         _colorAtOpen = default;
     }
 
-    private void Load()
+    private void Load(int start = 0)
     {
         var capacity = IndexedCapacity;
         _indexedCapacity = capacity;
 
-        for (var i = 0; i < SwatchCount; i++)
+        for (var i = start; i < SwatchCount; i++)
             ApplySlotState(i);
 
         UpdateSelection();
@@ -417,63 +420,66 @@ public partial class PalettePanel : UserControl
     {
         if (sender is not Border { DataContext: SwatchItem swatch } border) return;
 
-        RefreshIfEffectiveChanged();
-        UpdateSelection();
+        RefreshPaletteState();
 
         if (!swatch.IsActive) return;
 
         var properties = e.GetCurrentPoint(border).Properties;
         if (properties.IsRightButtonPressed)
         {
-            if (swatch.IsUsed)
-            {
-                _selectedIndex = swatch.Index;
-                PickedColor = swatch.Color;
-                UpdateSelection();
-                e.Handled = true;
-                OpenPicker(border, swatch, swatch.Color);
-                return;
-            }
+            if (!TryPreparePickerOpen(swatch, out var colorAtOpen)) return;
 
-            if (IsIndexedMode)
-            {
-                if (ImagePalette is not { } palette) return;
-                var index = swatch.Index;
-                if (index >= _indexedCapacity) return;
-                if (index != palette.Colors.Count) return;
-                if (palette.Colors.Count >= _indexedCapacity) return;
-
-                var targetColor = PickedColor;
-                palette.Colors.Add(targetColor);
-                palette.Cube = null;
-
-                _selectedIndex = index;
-                Load();
-
-                PickedColor = targetColor;
-                UpdateSelection();
-
-                e.Handled = true;
-                OpenPicker(border, swatch, targetColor);
-                return;
-            }
-
-            if (PickedColor == Colors.Transparent) return;
-
-            var color = PickedColor;
-            _selectedIndex = swatch.Index;
-            StoreColor(swatch.Index, color);
             e.Handled = true;
-            OpenPicker(border, swatch, color);
+            OpenPicker(border, swatch, colorAtOpen);
             return;
         }
 
         if (!properties.IsLeftButtonPressed || !swatch.IsUsed) return;
 
+        SelectSwatch(swatch);
+        border.Focus();
+        e.Handled = true;
+    }
+
+    private void SelectSwatch(SwatchItem swatch)
+    {
         _selectedIndex = swatch.Index;
         PickedColor = swatch.Color;
         UpdateSelection();
-        border.Focus();
-        e.Handled = true;
+    }
+
+    private bool TryPreparePickerOpen(SwatchItem swatch, out Color colorAtOpen)
+    {
+        colorAtOpen = default;
+
+        if (swatch.IsUsed)
+        {
+            SelectSwatch(swatch);
+            colorAtOpen = swatch.Color;
+            return true;
+        }
+
+        if (IsIndexedMode)
+        {
+            if (ImagePalette is not { } palette || palette.Colors.Count >= _indexedCapacity) return false;
+            var index = swatch.Index;
+            if (index >= _indexedCapacity || index != palette.Colors.Count) return false;
+
+            colorAtOpen = PickedColor;
+            palette.Colors.Add(colorAtOpen);
+            palette.Cube = null;
+
+            _selectedIndex = index;
+            Load();
+            PickedColor = colorAtOpen;
+            return true;
+        }
+
+        if (PickedColor == Colors.Transparent) return false;
+
+        colorAtOpen = PickedColor;
+        _selectedIndex = swatch.Index;
+        StoreColor(swatch.Index, colorAtOpen);
+        return true;
     }
 }

@@ -44,9 +44,9 @@
                     Classes="SmallBtn"
                     IsChecked="{Binding EnableProportion}">
                     <Image
-                        Width="14"
-                        Height="7"
-                        Source="{DynamicResource ChainIcon}" />
+                        Width="20"
+                        Height="10"
+                        Source="{DynamicResource LinkIcon}" />
                 </ui:InstantToggleButton>
             </StackPanel>
             <StackPanel Margin="0,-5,0,0">

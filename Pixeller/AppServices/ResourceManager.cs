@@ -2,8 +2,8 @@
 using Avalonia.Threading;
 using Pixeller.AppServices.Serialization;
 using Pixeller.AppServices.Shell;
+using Pixeller.AppServices.Theme;
 using Pixeller.Models.Dock;
-using Pixeller.Styles;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -13,7 +13,7 @@ namespace Pixeller.AppServices;
 
 public static class ResourceManager
 {
-    public const string AppVersion = "0.3.2";
+    public const string AppVersion = "0.3.3";
 
     /// <summary>
     /// Enables the single on-canvas FPS overlay. Debug builds turn it on;

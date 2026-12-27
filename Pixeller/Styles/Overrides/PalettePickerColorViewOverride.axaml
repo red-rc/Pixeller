@@ -58,8 +58,7 @@
                         <Border Height="36">
                           <Image Source="{DynamicResource SpectrumIcon}"
                                  Width="20"
-                                 Height="20"
-                                 RenderOptions.BitmapInterpolationMode="None" />
+                                 Height="20" />
                         </Border>
                       </TabItem.Header>
                         <Grid RowDefinitions="*"
@@ -109,8 +108,7 @@
                         <Border Height="36">
                           <Image Source="{DynamicResource PaletteIcon}"
                                 Width="20"
-                                Height="20"
-                                RenderOptions.BitmapInterpolationMode="None" />
+                                Height="20" />
                         </Border>
                       </TabItem.Header>
                       <Grid />
@@ -125,8 +123,7 @@
                         <Border Height="{DynamicResource ColorViewTabStripHeight}">
                           <Image Source="{DynamicResource ComponentsIcon}"
                                  Width="20"
-                                 Height="20"
-                                 RenderOptions.BitmapInterpolationMode="None" />
+                                 Height="20" />
                         </Border>
                       </TabItem.Header>
                       <Grid ColumnDefinitions="Auto,Auto,*"

@@ -4,7 +4,8 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:viewModels="clr-namespace:Pixeller.ViewModels"
     xmlns:controls="clr-namespace:Pixeller.Controls.Views"
-    xmlns:conv="using:Pixeller.Converters">
+    xmlns:conv="using:Pixeller.Converters"
+    xmlns:app="clr-namespace:Pixeller">
     <!--  "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options.  -->
 
     <Application.DataTemplates>
@@ -33,5 +34,11 @@
         <StyleInclude Source="avares://Pixeller.Core/Styles/Overrides/WindowDrawnDecorationsOverride.axaml" />
         <StyleInclude Source="avares://Pixeller.Core/Styles/Overrides/SliderOverride.axaml" />
         <StyleInclude Source="avares://Pixeller.Core/Styles/Overrides/ProgressBarOverride.axaml" />
+
+        <!--  Global text antialiasing experiment (grayscale AA, strong hinting, aligned baselines).
+              For no antialiasing, switch Antialias to Alias in GlobalTextOptions.cs; remove this style to revert.  -->
+        <Style Selector=":is(TopLevel)">
+            <Setter Property="app:GlobalTextOptions.Apply" Value="True" />
+        </Style>
     </Application.Styles>
 </Application>

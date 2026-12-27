@@ -38,7 +38,7 @@
         <Setter Property="Background" Value="{DynamicResource PrimaryColor}" />
         <Setter Property="ClipToBounds" Value="False" />
         <Setter Property="CornerRadius" Value="50" />
-        <Setter Property="FontSize" Value="22.5" />
+        <Setter Property="FontSize" Value="22" />
         <Setter Property="FontWeight" Value="DemiBold" />
 
         <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
@@ -57,7 +57,7 @@
         <Setter Property="ClipToBounds" Value="False" />
         <Setter Property="BorderThickness" Value="2.5" />
         <Setter Property="CornerRadius" Value="50" />
-        <Setter Property="FontSize" Value="22.5" />
+        <Setter Property="FontSize" Value="22" />
         <Setter Property="FontWeight" Value="DemiBold" />
 
         <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
@@ -97,7 +97,7 @@
         <Setter Property="ClipToBounds" Value="False" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="CornerRadius" Value="50" />
-        <Setter Property="FontSize" Value="22.5" />
+        <Setter Property="FontSize" Value="22" />
         <Setter Property="FontWeight" Value="DemiBold" />
 
         <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">

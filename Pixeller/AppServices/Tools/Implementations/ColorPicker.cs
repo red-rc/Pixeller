@@ -29,6 +29,7 @@ public class ColorPicker : ITool
         if (layer is null || ctx.HoverPixel is null) return;
 
         var color = layer.Pixels.ColorAt(ctx.HoverPixel.Value);
-        ctx.PickedColor = Color.FromArgb(color.Alpha, color.Red, color.Green, color.Blue);
+        if (color.Alpha != 0)
+            ctx.PickedColor = Color.FromArgb(color.Alpha, color.Red, color.Green, color.Blue);
     }
 }

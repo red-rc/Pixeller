@@ -176,7 +176,7 @@
                 <Image Source="{DynamicResource DuplicateIcon}" />
             </Button>
             <Button Classes="ActionBtn" Tag="{DynamicResource Group}" Click="GroupClick">
-                <Image Source="{DynamicResource GroupIcon}" />
+                <Image Source="{DynamicResource FolderIcon}" />
             </Button>
             <Button Classes="ActionBtn" Tag="{DynamicResource ToTheTop}" Click="ToTheTopClick">
                 <Image Source="{DynamicResource UpIcon}" />

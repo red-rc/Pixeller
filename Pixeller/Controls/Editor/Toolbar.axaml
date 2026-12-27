@@ -44,7 +44,7 @@
                     Height="18"
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center"
-                    Source="{DynamicResource ColorPickerIcon}" />
+                    Source="{DynamicResource PipetteIcon}" />
             </ui:InstantToggleButton>
             <ui:InstantToggleButton
                 HorizontalAlignment="Center"
