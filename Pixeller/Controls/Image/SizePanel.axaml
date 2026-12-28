@@ -7,7 +7,6 @@
     xmlns:ui="clr-namespace:Pixeller.UI"
     xmlns:vm="clr-namespace:Pixeller.ViewModels"
     Width="80"
-    Height="150"
     d:DesignHeight="150"
     d:DesignWidth="80"
     x:DataType="vm:ImagePropertiesUCVM"
@@ -22,7 +21,7 @@
             <Setter Property="FontSize" Value="14" />
             <Setter Property="Minimum" Value="1" />
             <Setter Property="Maximum" Value="300000" />
-            <Setter Property="Height" Value="30" />
+            <Setter Property="MinHeight" Value="30" />
         </Style>
     </UserControl.Styles>
 

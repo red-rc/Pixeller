@@ -61,11 +61,13 @@
                         Content="{DynamicResource Canvas}" />
                 </ListBox>
             </StackPanel>
-            <StackPanel Grid.Column="1" >
-                <ScrollViewer Height="370" HorizontalScrollBarVisibility="Hidden">
+            <Grid Grid.Column="1" RowDefinitions="*">
+                <ScrollViewer
+                    VerticalScrollBarVisibility="Auto"
+                    HorizontalScrollBarVisibility="Hidden">
                     <ContentControl Margin="20,20,40,0" Content="{Binding SelectedTabIndex, Converter={StaticResource TabToViewConverter}}" />
                 </ScrollViewer>
-            </StackPanel>
+            </Grid>
         </Grid>
         <Grid
             Grid.Row="2"

@@ -15,7 +15,7 @@
         <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Background="{DynamicResource BackgroundColor}">
             <TextBlock 
                 Grid.Column="0" 
-                Margin="10,10,10,5" 
+                Margin="10,7.5,10,5" 
                 Text="{DynamicResource Layers}"
                 Classes="Heading"
                 FontSize="16"

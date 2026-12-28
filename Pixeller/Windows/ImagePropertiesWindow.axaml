@@ -9,8 +9,8 @@
     xmlns:vm="clr-namespace:Pixeller.ViewModels"
     xmlns:editor="clr-namespace:Pixeller.Controls.Editor"
     Width="550"
-    Height="450"
-    d:DesignHeight="450"
+    Height="475"
+    d:DesignHeight="475"
     d:DesignWidth="550"
     x:DataType="vm:ImagePropertiesVM"
     Background="{DynamicResource BackgroundColor}"
@@ -37,30 +37,34 @@
             CanMinimize="False" 
             CanMaximize="False" />
         <Grid RowDefinitions="*,Auto" Grid.Row="1">
-            <Grid
+            <ScrollViewer
                 Grid.Row="0"
-                VerticalAlignment="Center"
-                HorizontalAlignment="Center"
-                ColumnDefinitions="250,Auto,10,Auto"
-                DockPanel.Dock="Top">
-                <editor:SliderPreviewControl
-                     Grid.Column="0"
-                     Margin="0,0,0,10"
-                     VerticalAlignment="Center"
-                     RenderData="{Binding ImageProps.RenderData}" />
+                VerticalScrollBarVisibility="Auto"
+                HorizontalScrollBarVisibility="Disabled">
+                <Grid
+                    Margin="12,0,12,0"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Center"
+                    ColumnDefinitions="250,Auto,10,Auto">
+                    <editor:SliderPreviewControl
+                         Grid.Column="0"
+                         Margin="0,0,0,10"
+                         VerticalAlignment="Center"
+                         RenderData="{Binding ImageProps.RenderData}" />
 
-                <StackPanel Grid.Column="1" Spacing="10">
-                    <TextBlock Classes="Header" Text="{DynamicResource Size}" />
-                    <controls:SizePanel DataContext="{Binding ImageProps}" />
-                </StackPanel>
-                <StackPanel Grid.Column="3" Spacing="10">
-                    <TextBlock Classes="Header" Text="{DynamicResource Advanced}" />
-                    <controls:PropertiesPanel 
-                        DataContext="{Binding ImageProps}" 
-                        ConfigureVisible="True"
-                        ConfigureEnabled="{Binding IsIndexed}" />
-                </StackPanel>
-            </Grid>
+                    <StackPanel Grid.Column="1" Spacing="10">
+                        <TextBlock Classes="Header" Text="{DynamicResource Size}" />
+                        <controls:SizePanel DataContext="{Binding ImageProps}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="3" Spacing="10">
+                        <TextBlock Classes="Header" Text="{DynamicResource Advanced}" />
+                        <controls:PropertiesPanel 
+                            DataContext="{Binding ImageProps}" 
+                            ConfigureVisible="True"
+                            ConfigureEnabled="{Binding IsIndexed}" />
+                    </StackPanel>
+                </Grid>
+            </ScrollViewer>
             <Grid
                 Grid.Row="1"
                 Height="100"

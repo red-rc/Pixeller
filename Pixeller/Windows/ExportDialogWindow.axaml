@@ -27,26 +27,32 @@
             CanMinimize="False" 
             CanMaximize="False" />
         <Grid RowDefinitions="*,Auto"  Grid.Row="1">
-            <Grid Grid.Row="0"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
-                ColumnDefinitions="250,Auto">
-                <editor:SliderPreviewControl
-                    Grid.Column="0"
+            <ScrollViewer
+                Grid.Row="0"
+                VerticalScrollBarVisibility="Auto"
+                HorizontalScrollBarVisibility="Disabled">
+                <Grid
+                    Margin="12,0,12,0"
+                    HorizontalAlignment="Center"
                     VerticalAlignment="Center"
-                    RenderData="{Binding ImageProps.RenderData}" />
-
-                <Grid Grid.Column="1" ColumnDefinitions="*,*">
-                    <controls:PropertiesPanel 
+                    ColumnDefinitions="250,Auto">
+                    <editor:SliderPreviewControl
                         Grid.Column="0"
-                        DataContext="{Binding ImageProps}" 
-                        ConfigureVisible="True"
-                        ConfigureEnabled="{Binding IsIndexed}" />
-                    <controls:ExportPanel 
-                        Grid.Column="1"
-                        DataContext="{Binding ImageProps}" />
+                        VerticalAlignment="Center"
+                        RenderData="{Binding ImageProps.RenderData}" />
+
+                    <Grid Grid.Column="1" ColumnDefinitions="*,*">
+                        <controls:PropertiesPanel 
+                            Grid.Column="0"
+                            DataContext="{Binding ImageProps}" 
+                            ConfigureVisible="True"
+                            ConfigureEnabled="{Binding IsIndexed}" />
+                        <controls:ExportPanel 
+                            Grid.Column="1"
+                            DataContext="{Binding ImageProps}" />
+                    </Grid>
                 </Grid>
-            </Grid>
+            </ScrollViewer>
             <Grid
                 Grid.Row="1"
                 Height="100"

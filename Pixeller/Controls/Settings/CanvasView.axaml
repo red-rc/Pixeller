@@ -33,7 +33,7 @@
     </UserControl.Styles>
 
   
-    <StackPanel Height="400" Orientation="Vertical" Spacing="15">
+    <StackPanel Orientation="Vertical" Spacing="15">
         <StackPanel Spacing="5">
             <TextBlock
                 Classes="Heading"

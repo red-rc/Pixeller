@@ -9,8 +9,8 @@
     xmlns:controlsGlobal="clr-namespace:Pixeller.Controls"
     xmlns:vm="clr-namespace:Pixeller.ViewModels"
     Width="550"
-    Height="450"
-    d:DesignHeight="450"
+    Height="475"
+    d:DesignHeight="475"
     d:DesignWidth="550"
     x:DataType="vm:CreateDialogVM"
     Background="{DynamicResource BackgroundColor}"
@@ -41,43 +41,49 @@
             CanMinimize="False" 
             CanMaximize="False" />
         <Grid RowDefinitions="*,Auto" Grid.Row="1">
-            <Grid
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
-                ColumnDefinitions="250,Auto,10,Auto">
-                <editor:SliderPreviewControl
-                    Grid.Row="0"
-                    Grid.Column="0"
-                    Margin="0,0,0,10"
+            <ScrollViewer
+                Grid.Row="0"
+                VerticalScrollBarVisibility="Auto"
+                HorizontalScrollBarVisibility="Disabled">
+                <Grid
+                    Margin="12,0,12,0"
+                    HorizontalAlignment="Center"
                     VerticalAlignment="Center"
-                    RenderData="{Binding RenderData}" />
+                    ColumnDefinitions="250,Auto,10,Auto">
+                    <editor:SliderPreviewControl
+                        Grid.Row="0"
+                        Grid.Column="0"
+                        Margin="0,0,0,10"
+                        VerticalAlignment="Center"
+                        RenderData="{Binding RenderData}" />
 
-                <StackPanel Grid.Column="1" Spacing="10">
-                    <TextBlock Classes="Header" Text="{DynamicResource Basic}" />
-                    <controls:SizePanel DataContext="{Binding ImageProperties}" />
+                    <StackPanel Grid.Column="1" Spacing="10">
+                        <TextBlock Classes="Header" Text="{DynamicResource Basic}" />
+                        <controls:SizePanel DataContext="{Binding ImageProperties}" />
 
-                    <StackPanel Margin="0,-20,0,0">
-                        <TextBlock 
-                            TextAlignment="Center" 
-                            HorizontalAlignment="Center" 
-                            Width="100"
-                            TextWrapping="Wrap"
-                            Text="{DynamicResource BackgroundColorStr}" />
-                        <ColorPicker
-                            x:Name="BackgroundColorPicker"
-                            Width="100"
-                            HorizontalAlignment="Center"
-                            Color="{Binding BackgroundColor, Mode=TwoWay}" />
+                        <StackPanel>
+                            <TextBlock 
+                                TextAlignment="Center" 
+                                HorizontalAlignment="Center" 
+                                Width="100"
+                                TextWrapping="Wrap"
+                                Text="{DynamicResource BackgroundColorStr}" />
+                            <ColorPicker
+                                x:Name="BackgroundColorPicker"
+                                Width="100"
+                                HorizontalAlignment="Center"
+                                Color="{Binding BackgroundColor, Mode=TwoWay}" />
+                        </StackPanel>
                     </StackPanel>
-                </StackPanel>
-                <StackPanel Grid.Column="3" Spacing="10">
-                    <TextBlock Classes="Header" Text="{DynamicResource Advanced}" />
-                    <controls:PropertiesPanel 
-                        DataContext="{Binding ImageProperties}" 
-                        ConfigureVisible="False" 
-                        ConfigureEnabled="False" />
-                </StackPanel>
-            </Grid>
+                    <StackPanel Grid.Column="3" Spacing="10">
+                        <TextBlock Classes="Header" Text="{DynamicResource Advanced}" />
+                        <controls:PropertiesPanel 
+                            DataContext="{Binding ImageProperties}" 
+                            ConfigureVisible="False" 
+                            ConfigureEnabled="False" />
+                    </StackPanel>
+                </Grid>
+            </ScrollViewer>
             <Grid
                 Grid.Row="1"
                 Height="100"
