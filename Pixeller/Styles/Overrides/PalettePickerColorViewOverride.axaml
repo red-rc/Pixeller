@@ -365,23 +365,30 @@
                         IsAccentColorsVisible="False"
                         IsVisible="{TemplateBinding IsColorPreviewVisible}" />
                   </Border>
-                  <!-- Reset / Remove buttons -->
-                  <Grid Grid.Row="2"
-                        ColumnDefinitions="*,*"
+                  <!-- Reset / Remove / Save buttons -->
+                  <Grid x:Name="PART_ButtonRow"
+                        Grid.Row="2"
+                        ColumnDefinitions="*,*,0"
                         ColumnSpacing="8"
                         Margin="12,0,12,12">
                     <Button x:Name="PART_ResetBtn"
                             Grid.Column="0"
                             Classes="CancelBtn"
-                            Height="33"
-                            Padding="12,1"
+                            Height="28"
+                            Padding="10,0"
                             Content="{DynamicResource Reset}" />
                     <Button x:Name="PART_RemoveBtn"
                             Grid.Column="1"
                             Classes="RemoveBtn"
-                            Height="33"
-                            Padding="12,1"
+                            Height="28"
+                            Padding="10,0"
                             Content="{DynamicResource Remove}" />
+                    <Button x:Name="PART_SaveBtn"
+                            Grid.Column="2"
+                            Classes="ConfirmBtn"
+                            Height="28"
+                            Padding="10,0"
+                            Content="{DynamicResource Save}" />
                   </Grid>
                 </Grid>
               </ControlTemplate>
@@ -393,9 +400,12 @@
     </Styles.Resources>
 
     <Style Selector="ui|PalettePickerColorView Button.CancelBtn#PART_ResetBtn">
-      <Setter Property="FontSize" Value="20" />
+      <Setter Property="FontSize" Value="16" />
     </Style>
     <Style Selector="ui|PalettePickerColorView Button.RemoveBtn#PART_RemoveBtn">
-      <Setter Property="FontSize" Value="20" />
+      <Setter Property="FontSize" Value="16" />
+    </Style>
+    <Style Selector="ui|PalettePickerColorView Button.ConfirmBtn#PART_SaveBtn">
+      <Setter Property="FontSize" Value="16" />
     </Style>
 </Styles>

@@ -1,12 +1,22 @@
 ﻿using Avalonia.Media;
+using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Pixeller.Models.Canvas;
 
 public enum PaletteQuantization { Octree, MedianCut, KMeans }
 
+public sealed class PaletteColorChangedEventArgs(Color oldColor, Color newColor) : EventArgs
+{
+    public Color OldColor { get; } = oldColor;
+    public Color NewColor { get; } = newColor;
+}
+
 public class Palette(List<Color> colors, PaletteQuantization? quantizationMethod = null, bool dither = false)
 {
+    public event EventHandler<PaletteColorChangedEventArgs>? ColorChanged;
+
     public List<Color> Colors
     {
         get => colors;
@@ -15,6 +25,28 @@ public class Palette(List<Color> colors, PaletteQuantization? quantizationMethod
             colors = value;
             Cube = null;
         }
+    }
+
+    public void SetColor(int index, Color newColor)
+    {
+        var oldColor = Colors[index];
+
+        if (oldColor == newColor)
+            return;
+
+        Colors[index] = newColor;
+        Cube = null;
+        ColorChanged?.Invoke(this, new PaletteColorChangedEventArgs(oldColor, newColor));
+    }
+
+    public void RemoveColor(int index)
+    {
+        var oldColor = Colors[index];
+        var newColor = index > 0 ? Colors[0] : Colors.FirstOrDefault(c => c != Colors[0]);
+
+        Colors.RemoveAt(index);
+        Cube = null;
+        ColorChanged?.Invoke(this, new PaletteColorChangedEventArgs(oldColor, newColor));
     }
 
     public PaletteQuantization? QuantizationMethod { get; set; } = quantizationMethod;

@@ -74,6 +74,7 @@ public class ImagePropertiesVM : ViewBase
             if (!isExport)
             {
                 ImageProps.SaveTo(editorVM, model);
+                editorVM.Canvas?.InvalidatePixels();
 
                 var mode = editorVM.Model.ColorMode;
                 var layers = editorVM.LayerManager;

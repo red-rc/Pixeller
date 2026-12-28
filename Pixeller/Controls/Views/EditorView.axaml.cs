@@ -111,7 +111,7 @@ public partial class EditorView : UserControl
 
         MainLayout.LayoutUpdated += OnMainLayoutLayoutUpdated;
 
-        Dispatcher.UIThread.Post(PrepareCanvas, DispatcherPriority.Background);
+        Dispatcher.UIThread.Post(InvalidateCanvas, DispatcherPriority.Background);
         Dispatcher.UIThread.Post(FocusRoot);
     }
 
@@ -149,7 +149,7 @@ public partial class EditorView : UserControl
         Dispatcher.UIThread.Post(FocusRoot, DispatcherPriority.Input);
     }
 
-    private void PrepareCanvas() => CanvasControl.InvalidateVisual();
+    private void InvalidateCanvas() => CanvasControl.InvalidateVisual();
 
     protected override void OnInitialized()
     {
@@ -212,7 +212,7 @@ public partial class EditorView : UserControl
         }
         finally
         {
-            PrepareCanvas();
+            InvalidateCanvas();
             vm.EndImport();
             Dispatcher.UIThread.Post(FocusRoot, DispatcherPriority.Input);
         }
@@ -304,7 +304,7 @@ public partial class EditorView : UserControl
                 });
 
             Dispatcher.UIThread.Post(FocusRoot);
-            Dispatcher.UIThread.Post(PrepareCanvas, DispatcherPriority.Background);
+            Dispatcher.UIThread.Post(InvalidateCanvas, DispatcherPriority.Background);
         }
     }
 

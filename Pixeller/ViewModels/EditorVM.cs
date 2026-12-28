@@ -12,7 +12,7 @@ using System.Numerics;
 
 namespace Pixeller.ViewModels;
 
-public partial class EditorVM : ViewBase
+public partial class EditorVM : ViewBase, IDisposable
 {
     [Reactive] public partial double DragBgOpacity { get; set; } = 0;
     [Reactive] public partial bool IsDragImageVisible { get; set; } = false;
@@ -50,6 +50,9 @@ public partial class EditorVM : ViewBase
         get => _layerManager;
         private set => this.RaiseAndSetIfChanged(ref _layerManager, value);
     }
+
+    private Palette? _subscribedPalette;
+    private IDisposable? _paletteSubscription;
 
     public event Action<List<LayerModel>, EditorVM>? LayersPasted;
     public void NotifyLayersPasted(List<LayerModel> layers) => LayersPasted?.Invoke(layers, this);
@@ -124,7 +127,21 @@ public partial class EditorVM : ViewBase
 
         this.WhenAnyValueUnsafe(vm => vm.IsConfirmPanelVisible)
             .ToProperty(this, vm => vm.IsTransforming, out _isTransforming);
+
+        _paletteSubscription = this.WhenAnyValueUnsafe(vm => vm.Model.Palette).Subscribe(AttachPalette);
     }
+
+    private void AttachPalette(Palette? palette)
+    {
+        if (ReferenceEquals(_subscribedPalette, palette)) return;
+
+        _subscribedPalette?.ColorChanged -= OnPaletteColorChanged;
+        _subscribedPalette = palette;
+        _subscribedPalette?.ColorChanged += OnPaletteColorChanged;
+    }
+
+    private void OnPaletteColorChanged(object? sender, PaletteColorChangedEventArgs e)
+        => LayerManager.ReplaceColor(e.OldColor, e.NewColor);
 
     public void StartDragging(Point startMousePos)
     {
@@ -209,5 +226,14 @@ public partial class EditorVM : ViewBase
 
         var progress = (logCur - logMin) / (logMax - logMin);
         ScaleText = $"{progress * 100:0}%";
+    }
+
+    public void Dispose()
+    {
+        _paletteSubscription?.Dispose();
+        _paletteSubscription = null;
+        _subscribedPalette?.ColorChanged -= OnPaletteColorChanged;
+        _subscribedPalette = null;
+        GC.SuppressFinalize(this);
     }
 }

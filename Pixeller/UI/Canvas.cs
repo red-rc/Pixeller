@@ -89,9 +89,8 @@ public class Canvas : Control, ICanvasContext
         set
         {
             if (HoverPixel == value) return;
-            _hoverPixelColor = null;
             SetValue(HoverPixelProperty, value);
-            InvalidateVisual();
+            InvalidatePixels();
         }
     }
 
@@ -177,25 +176,17 @@ public class Canvas : Control, ICanvasContext
         _layersSubscription = new CompositeDisposable(
             changeSet
                 .OnItemRemoved(layer => layer.Dispose())
-                .Subscribe(_ =>
-                {
-                    _hoverPixelColor = null;
-                    InvalidateVisual();
-                }),
+                .Subscribe(_ => InvalidatePixels()),
             changeSet
                 .MergeMany(layer => layer.WhenAnyValue(x => x.Pixels))
-                .Subscribe(_ =>
-                {
-                    _hoverPixelColor = null;
-                    InvalidateVisual();
-                }),
+                .Subscribe(_ => InvalidatePixels()),
             changeSet
                 .MergeMany(layer => layer.WhenAnyValue(x => x.IsVisible, x => x.Opacity))
-                .Subscribe(_ =>
-                {
-                    _hoverPixelColor = null;
-                    InvalidateVisual();
-                })
+                .Subscribe(_ => InvalidatePixels()),
+            Observable.FromEvent(
+                handler => LayerManager.PixelsChanged += handler,
+                handler => LayerManager.PixelsChanged -= handler)
+                .Subscribe(_ => InvalidatePixels())
         );
     }
 

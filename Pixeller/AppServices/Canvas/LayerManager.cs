@@ -1,4 +1,6 @@
+using Avalonia.Media;
 using Pixeller.AppServices.Bitmap;
+using Pixeller.AppServices.Bitmap.Quantization;
 using Pixeller.AppServices.ImageProcessing;
 using Pixeller.Models.Canvas;
 using Pixeller.TileRasterEngine.Tiles;
@@ -12,6 +14,9 @@ public class LayerManager
     public ObservableCollection<LayerModel> Layers { get; } = [];
     public LayerModel? ActiveLayer { get; set; }
 
+    // NotifyPixelsChanged with an unchanged Pixels reference is suppressed by WhenAnyValue.
+    public event Action? PixelsChanged;
+
     public LayerModel InitializeFirstLayer(int width, int height, byte[] pixelData, string layerName)
     {
         Layers.Clear();
@@ -22,6 +27,7 @@ public class LayerManager
         var layer = new LayerModel(width, height, pixelData, layerName);
         Layers.Add(layer);
         ActiveLayer = layer;
+        PixelsChanged?.Invoke();
 
         return layer;
     }
@@ -30,6 +36,8 @@ public class LayerManager
     {
         foreach (var layer in Layers)
             layer.Resize(newWidth, newHeight);
+
+        PixelsChanged?.Invoke();
     }
 
     public void ToIndexed(Palette palette, int width)
@@ -49,8 +57,30 @@ public class LayerManager
             layer.NotifyPixelsChanged();
             layer.RequestThumbnailUpdate();
         }
+
+        PixelsChanged?.Invoke();
     }
 
-    public byte[] GetCompositePixelData(int width, int height)
-        => LayerPixels.CompositePixels(Layers, width, height);
+    public void ReplaceColor(Color oldColor, Color newColor)
+    {
+        var srcPacked = QuantizationService.Pack(oldColor.R, oldColor.G, oldColor.B, oldColor.A);
+        var dstPacked = QuantizationService.Pack(newColor.R, newColor.G, newColor.B, newColor.A);
+        if (srcPacked == dstPacked) return;
+
+        var anyChanged = false;
+        foreach (var layer in Layers)
+        {
+            var count = layer.Pixels.ReplaceColor(srcPacked, dstPacked);
+            if (count == 0) continue;
+
+            anyChanged = true;
+            layer.NotifyPixelsChanged();
+            layer.RequestThumbnailUpdate();
+        }
+
+        if (anyChanged)
+            PixelsChanged?.Invoke();
+    }
+
+    public byte[] GetCompositePixelData(int width, int height) => LayerPixels.CompositePixels(Layers, width, height);
 }

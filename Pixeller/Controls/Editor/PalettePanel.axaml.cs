@@ -102,6 +102,7 @@ public partial class PalettePanel : UserControl
     private readonly Flyout _flyout;
     private SwatchItem? _editing;
     private Color _colorAtOpen;
+    private bool _pendingNewSlot;
     private bool _suppressPickerStore;
     private bool _visualAttached;
     private int _selectedIndex = -1;
@@ -142,6 +143,7 @@ public partial class PalettePanel : UserControl
         });
         CurrentColorModeProperty.Changed.AddClassHandler<PalettePanel>((p, _) =>
         {
+            p._picker.CurrentColorMode = p.CurrentColorMode;
             if (p._visualAttached) p.OnColorModeChanged();
         });
         CurrentBitDepthProperty.Changed.AddClassHandler<PalettePanel>((p, _) =>
@@ -155,7 +157,7 @@ public partial class PalettePanel : UserControl
 
         _picker.GetObservable(ColorView.ColorProperty).Subscribe(c =>
         {
-            if (_suppressPickerStore || _editing is null) return;
+            if (_suppressPickerStore || _editing is null || IsIndexedMode && !_pendingNewSlot) return;
             var editingIndex = _editing.Index;
             _selectedIndex = editingIndex;
             StoreColor(editingIndex, c);
@@ -164,6 +166,7 @@ public partial class PalettePanel : UserControl
 
         _picker.ResetRequested += (_, _) => OnResetRequested();
         _picker.RemoveRequested += (_, _) => OnRemoveRequested();
+        _picker.SaveRequested += (_, _) => OnSaveRequested();
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -192,6 +195,8 @@ public partial class PalettePanel : UserControl
         _flyout.Hide();
         _editing = null;
         _colorAtOpen = default;
+        _pendingNewSlot = false;
+        _picker.ShowSaveButton = false;
         Load();
     }
 
@@ -205,6 +210,7 @@ public partial class PalettePanel : UserControl
 
         _editing = null;
         _colorAtOpen = default;
+        _pendingNewSlot = false;
     }
 
     private void OnResetRequested()
@@ -220,6 +226,7 @@ public partial class PalettePanel : UserControl
             var palette = ImagePalette;
             var count = palette?.Colors.Count ?? -1;
             var capacity = IndexedCapacity;
+
             if (!ReferenceEquals(palette, _lastPaletteRef)
                 || count != _lastPaletteCount
                 || capacity != _lastIndexedCapacity)
@@ -244,8 +251,7 @@ public partial class PalettePanel : UserControl
         {
             if (ImagePalette is { } palette && index >= 0 && index < palette.Colors.Count)
             {
-                palette.Colors.RemoveAt(index);
-                palette.Cube = null;
+                palette.RemoveColor(index);
                 Load(index);
             }
             else
@@ -264,6 +270,7 @@ public partial class PalettePanel : UserControl
         _flyout.Hide();
         _editing = null;
         _colorAtOpen = default;
+        _pendingNewSlot = false;
     }
 
     private void Load(int start = 0)
@@ -321,11 +328,12 @@ public partial class PalettePanel : UserControl
 
     private void StoreColor(int index, Color color)
     {
-        if (index is < 0 or >= SwatchCount) return;
-
-        if (IsIndexedMode)
+        if (index is < 0 or >= SwatchCount || _editing is null) return;
+        
+        if (IsIndexedMode && ImagePalette is { } palette && _pendingNewSlot)
         {
-            if (ImagePalette is not { } palette || index >= palette.Colors.Count) return;
+            if (index != palette.Colors.Count - 1 || index >= _indexedCapacity) return;
+            
             palette.Colors[index] = color;
             palette.Cube = null;
         }
@@ -394,6 +402,7 @@ public partial class PalettePanel : UserControl
 
         _pendingBorder = border;
         _pendingSwatch = swatch;
+        _picker.ShowSaveButton = _editing != null && !_pendingNewSlot;
 
         if (_flyout.IsOpen)
         {
@@ -451,6 +460,7 @@ public partial class PalettePanel : UserControl
     private bool TryPreparePickerOpen(SwatchItem swatch, out Color colorAtOpen)
     {
         colorAtOpen = default;
+        _pendingNewSlot = false;
 
         if (swatch.IsUsed)
         {
@@ -466,8 +476,10 @@ public partial class PalettePanel : UserControl
             if (index >= _indexedCapacity || index != palette.Colors.Count) return false;
 
             colorAtOpen = PickedColor;
+            _colorAtOpen = colorAtOpen;
             palette.Colors.Add(colorAtOpen);
             palette.Cube = null;
+            _pendingNewSlot = true;
 
             _selectedIndex = index;
             Load();
@@ -481,5 +493,22 @@ public partial class PalettePanel : UserControl
         _selectedIndex = swatch.Index;
         StoreColor(swatch.Index, colorAtOpen);
         return true;
+    }
+
+    private void OnSaveRequested()
+    {
+        if (_editing is null || !IsIndexedMode || ImagePalette is not { } palette) return;
+
+        var index = _editing.Index;
+        var newColor = _picker.Color;
+    
+        if (index < 0 || index >= palette.Colors.Count || _pendingNewSlot) return;
+
+        palette.SetColor(index, newColor);
+        ApplySlotState(index);
+        RefreshPaletteState();
+
+        PickedColor = newColor;
+        _flyout.Hide();
     }
 }
