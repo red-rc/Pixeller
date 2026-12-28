@@ -13,7 +13,7 @@ namespace Pixeller.AppServices;
 
 public static class ResourceManager
 {
-    public const string AppVersion = "0.3.4";
+    public const string AppVersion = "0.3.5";
 
     /// <summary>
     /// Enables the single on-canvas FPS overlay. Debug builds turn it on;

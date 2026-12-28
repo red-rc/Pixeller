@@ -49,6 +49,15 @@ public class Palette(List<Color> colors, PaletteQuantization? quantizationMethod
         ColorChanged?.Invoke(this, new PaletteColorChangedEventArgs(oldColor, newColor));
     }
 
+    public void RemoveColorsWhere(Func<Color, bool> predicate)
+    {
+        var removed = Colors.RemoveAll(color => predicate(color));
+        if (removed > 0)
+            Cube = null;
+
+        // Removed entries are unused by layer pixels, so no ColorChanged/recoloring is needed.
+    }
+
     public PaletteQuantization? QuantizationMethod { get; set; } = quantizationMethod;
     public bool Dither { get; set; } = dither;
     public Color[]? Cube { get; set; }

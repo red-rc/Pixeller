@@ -477,7 +477,8 @@
                         ImagePalette="{Binding $parent[ui:PaletteColorView].ImagePalette}"
                         CurrentColorMode="{Binding $parent[ui:PaletteColorView].CurrentColorMode}"
                         CurrentBitDepth="{Binding $parent[ui:PaletteColorView].CurrentBitDepth}"
-                        PickedColor="{Binding $parent[ui:PaletteColorView].PickedColor, Mode=TwoWay}" />
+                        PickedColor="{Binding $parent[ui:PaletteColorView].PickedColor, Mode=TwoWay}"
+                        ClearUnusedColorsCommand="{Binding $parent[ui:PaletteColorView].ClearUnusedColorsCommand}" />
                   </Grid>
                   <!-- Previewer -->
                   <!-- Note that the drop shadow is allowed to extend past the control bounds -->

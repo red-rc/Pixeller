@@ -1,10 +1,12 @@
 using Avalonia.Media;
+using Avalonia.Skia;
 using Pixeller.AppServices.Bitmap;
 using Pixeller.AppServices.Bitmap.Quantization;
 using Pixeller.AppServices.ImageProcessing;
 using Pixeller.Models.Canvas;
 using Pixeller.TileRasterEngine.Tiles;
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 
 namespace Pixeller.AppServices.Canvas;
@@ -80,6 +82,40 @@ public class LayerManager
 
         if (anyChanged)
             PixelsChanged?.Invoke();
+    }
+
+    public HashSet<uint> CollectUsedColors()
+    {
+        var used = new HashSet<uint>();
+        foreach (var layer in Layers)
+            layer.Pixels.CollectUsedColors(used);
+
+        return used;
+    }
+
+    public void ClearUnusedColors(Palette? palette)
+    {
+        if (palette is null || palette.Colors.Count == 0) return;
+
+        var used = CollectUsedColors();
+        var colors = palette.Colors;
+        var keep = new bool[colors.Count];
+        var keptCount = 0;
+
+        for (var i = 0; i < colors.Count; i++)
+        {
+            var color = colors[i];
+            var isKept = color.A == 0 || used.Contains(LayerPixels.PackPremultiplied(color.ToSKColor()));
+            keep[i] = isKept;
+
+            if (isKept) 
+                keptCount++;
+        }
+
+        if (keptCount == 0 || keptCount == colors.Count) return;
+
+        var index = 0;
+        palette.RemoveColorsWhere(_ => !keep[index++]);
     }
 
     public byte[] GetCompositePixelData(int width, int height) => LayerPixels.CompositePixels(Layers, width, height);

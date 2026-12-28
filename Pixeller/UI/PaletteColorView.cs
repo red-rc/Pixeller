@@ -6,6 +6,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Pixeller.Models.Canvas;
 using System;
+using System.Windows.Input;
 
 namespace Pixeller.UI;
 
@@ -88,6 +89,9 @@ public class PaletteColorView : ColorView
     public static readonly StyledProperty<BitDepth> CurrentBitDepthProperty =
         AvaloniaProperty.Register<PaletteColorView, BitDepth>(nameof(CurrentBitDepth));
 
+    public static readonly StyledProperty<ICommand?> ClearUnusedColorsCommandProperty =
+        AvaloniaProperty.Register<PaletteColorView, ICommand?>(nameof(ClearUnusedColorsCommand));
+
     public Palette? ImagePalette
     {
         get => GetValue(ImagePaletteProperty);
@@ -110,5 +114,11 @@ public class PaletteColorView : ColorView
     {
         get => GetValue(CurrentBitDepthProperty);
         set => SetValue(CurrentBitDepthProperty, value);
+    }
+
+    public ICommand? ClearUnusedColorsCommand
+    {
+        get => GetValue(ClearUnusedColorsCommandProperty);
+        set => SetValue(ClearUnusedColorsCommandProperty, value);
     }
 }

@@ -54,6 +54,8 @@ public partial class EditorVM : ViewBase, IDisposable
     private Palette? _subscribedPalette;
     private IDisposable? _paletteSubscription;
 
+    public ReactiveCommand<RxVoid, RxVoid> ClearUnusedColorsCommand { get; }
+
     public event Action<List<LayerModel>, EditorVM>? LayersPasted;
     public void NotifyLayersPasted(List<LayerModel> layers) => LayersPasted?.Invoke(layers, this);
 
@@ -129,7 +131,10 @@ public partial class EditorVM : ViewBase, IDisposable
             .ToProperty(this, vm => vm.IsTransforming, out _isTransforming);
 
         _paletteSubscription = this.WhenAnyValueUnsafe(vm => vm.Model.Palette).Subscribe(AttachPalette);
+        ClearUnusedColorsCommand = ReactiveCommand.Create(ClearUnusedColors);
     }
+
+    private void ClearUnusedColors() => LayerManager.ClearUnusedColors(Model.Palette);
 
     private void AttachPalette(Palette? palette)
     {

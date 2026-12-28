@@ -13,6 +13,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reactive.Linq;
+using System.Windows.Input;
 
 namespace Pixeller.Controls.Editor;
 
@@ -62,6 +63,9 @@ public partial class PalettePanel : UserControl
     public static readonly StyledProperty<BitDepth> CurrentBitDepthProperty =
         AvaloniaProperty.Register<PalettePanel, BitDepth>(nameof(CurrentBitDepth));
 
+    public static readonly StyledProperty<ICommand?> ClearUnusedColorsCommandProperty =
+        AvaloniaProperty.Register<PalettePanel, ICommand?>(nameof(ClearUnusedColorsCommand));
+
     public Palette? ImagePalette
     {
         get => GetValue(ImagePaletteProperty);
@@ -84,6 +88,12 @@ public partial class PalettePanel : UserControl
     {
         get => GetValue(CurrentBitDepthProperty);
         set => SetValue(CurrentBitDepthProperty, value);
+    }
+
+    public ICommand? ClearUnusedColorsCommand
+    {
+        get => GetValue(ClearUnusedColorsCommandProperty);
+        set => SetValue(ClearUnusedColorsCommandProperty, value);
     }
 
     private bool IsIndexedMode => CurrentColorMode == ColorMode.Indexed;
@@ -115,6 +125,8 @@ public partial class PalettePanel : UserControl
     public PalettePanel()
     {
         InitializeComponent();
+        PART_CleanUpBtn.Click += OnCleanUpClick;
+        PART_CleanUpBtn.IsEnabled = IsIndexedMode;
 
         _flyout = new Flyout
         {
@@ -144,6 +156,7 @@ public partial class PalettePanel : UserControl
         CurrentColorModeProperty.Changed.AddClassHandler<PalettePanel>((p, _) =>
         {
             p._picker.CurrentColorMode = p.CurrentColorMode;
+            p.PART_CleanUpBtn.IsEnabled = p.IsIndexedMode;
             if (p._visualAttached) p.OnColorModeChanged();
         });
         CurrentBitDepthProperty.Changed.AddClassHandler<PalettePanel>((p, _) =>
@@ -217,6 +230,16 @@ public partial class PalettePanel : UserControl
     {
         if (_editing is null) return;
         _picker.Color = _colorAtOpen;
+    }
+
+    private void OnCleanUpClick(object? sender, RoutedEventArgs e)
+    {
+        if (!IsIndexedMode) return;
+
+        if (ClearUnusedColorsCommand is { } command && command.CanExecute(null))
+            command.Execute(null);
+
+        RefreshPaletteState();
     }
 
     private void RefreshPaletteState()

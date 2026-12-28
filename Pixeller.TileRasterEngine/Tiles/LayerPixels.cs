@@ -401,6 +401,8 @@ public sealed class LayerPixels : IDisposable
         return blue | (green << 8) | (red << 16) | ((uint)alpha << 24);
     }
 
+    public static uint PackPremultiplied(SKColor color) => Premultiply(PackStraight(color));
+
     private void LoadTilePremulPixels(TileCoord coord, byte[] buffer, out int tileW, out int tileH)
     {
         var bounds = Grid.Bounds(coord.X, coord.Y);
@@ -416,7 +418,7 @@ public sealed class LayerPixels : IDisposable
 
         if (tile.TileKind == TileData.Kind.Solid)
         {
-            var packed = Premultiply(PackStraight(tile.SolidColor));
+            var packed = PackPremultiplied(tile.SolidColor);
             for (var y = 0; y < tileH; y++)
             {
                 var row = MemoryMarshal.Cast<byte, uint>(
@@ -661,7 +663,7 @@ public sealed class LayerPixels : IDisposable
 
             if (tile.TileKind == TileData.Kind.Solid)
             {
-                if (Premultiply(PackStraight(tile.SolidColor)) != srcPremul) continue;
+                if (PackPremultiplied(tile.SolidColor) != srcPremul) continue;
 
                 Grid.Set(coord.X, coord.Y, TileData.Solid(UnpackStraight(dstPacked)));
                 count += bounds.Width * bounds.Height;
@@ -691,6 +693,41 @@ public sealed class LayerPixels : IDisposable
         }
 
         return count;
+    }
+
+    public void CollectUsedColors(HashSet<uint> usedPremultiplied)
+    {
+        var coords = new List<TileCoord>();
+        foreach (var (tileX, tileY, _) in Grid.Entries())
+            coords.Add(new TileCoord(tileX, tileY));
+
+        var buffer = new byte[TileGrid.TileSize * TileGrid.TileSize * 4];
+
+        foreach (var coord in coords)
+        {
+            var tile = Grid.Get(coord.X, coord.Y);
+            if (tile is null) continue;
+
+            var bounds = Grid.Bounds(coord.X, coord.Y);
+            if (bounds.Width <= 0 || bounds.Height <= 0) continue;
+
+            if (tile.TileKind == TileData.Kind.Solid)
+            {
+                usedPremultiplied.Add(PackPremultiplied(tile.SolidColor));
+                continue;
+            }
+
+            if (tile.Texture is null) continue;
+
+            LoadTilePremulPixels(coord, buffer, out var tileW, out var tileH);
+            for (var y = 0; y < tileH; y++)
+            {
+                var row = MemoryMarshal.Cast<byte, uint>(
+                    buffer.AsSpan(y * TileGrid.TileSize * 4, tileW * 4));
+                for (var x = 0; x < tileW; x++)
+                    usedPremultiplied.Add(row[x]);
+            }
+        }
     }
 
     public void Replace(byte[] data)
