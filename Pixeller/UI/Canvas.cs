@@ -111,21 +111,26 @@ public class Canvas : Control, ICanvasContext
 
     public LayerManager LayerManager { get; private set; } = null!;
     private CompositeDisposable? _layersSubscription;
+    private bool _disposingLayerSubscription;
+    private CompositeDisposable _subscriptions = [];
 
     private double RenderScaling => TopLevel.GetTopLevel(this)?.RenderScaling ?? 1.0;
 
-    public Canvas()
+    private void Subscribe()
     {
-        Settings.WhenAnyValue(x => x.InterpolationMode, x => x.InterpolateOnlyWhenScalingDown)
-            .Subscribe(_ => UpdateInterpolationMode());
-
-        Settings.WhenAnyValue(x => x.GridColor).Subscribe(_ => InvalidateVisual());
-        Settings.WhenAnyValue(x => x.EnableGrid, x => x.GridMaxSize).Subscribe(_ => InvalidateVisual());
+        _subscriptions.Dispose();
+        _subscriptions =
+        [
+            Settings.WhenAnyValue(x => x.InterpolationMode, x => x.InterpolateOnlyWhenScalingDown)
+                .Subscribe(_ => UpdateInterpolationMode()),
+            Settings.WhenAnyValue(x => x.GridColor).Subscribe(_ => InvalidateVisual()),
+            Settings.WhenAnyValue(x => x.EnableGrid, x => x.GridMaxSize).Subscribe(_ => InvalidateVisual()),
+        ];
 
         var modelChanges = this.WhenAnyValue(x => x.Model).Where(m => m is not null);
 
         // One resize call for the final pair of dimensions.
-        Observable.Switch(modelChanges.Select(m => Observable.FromEvent(
+        _subscriptions.Add(Observable.Switch(modelChanges.Select(m => Observable.FromEvent(
             handler => m.SizeChanged += handler,
             handler => m.SizeChanged -= handler)))
             .Subscribe(_ =>
@@ -134,19 +139,28 @@ public class Canvas : Control, ICanvasContext
 
                 LayerManager.ResizeLayers(Model.Width, Model.Height);
                 InvalidateVisual();
-            });
+            }));
 
-        Observable.Switch(modelChanges.Select(m => m.WhenAnyValue(x => x.Palette)))
-            .Subscribe(_ => InvalidateVisual());
+        _subscriptions.Add(Observable.Switch(modelChanges.Select(m => m.WhenAnyValue(x => x.Palette)))
+            .Subscribe(_ => InvalidateVisual()));
 
-        this.GetObservable(SelectedToolProperty).Subscribe(newTool =>
+        _subscriptions.Add(this.GetObservable(SelectedToolProperty).Subscribe(newTool =>
         {
             if (LayerManager is not null)
                 _currentTool.OnPointerReleased(this);
             _currentTool = ToolManager.Get(newTool);
-        });
-        this.GetObservable(OffsetProperty).Subscribe(_ => InvalidateVisual());
-        this.GetObservable(ScaleProperty).Subscribe(_ => UpdateInterpolationMode());
+        }));
+        _subscriptions.Add(this.GetObservable(OffsetProperty).Subscribe(_ => InvalidateVisual()));
+        _subscriptions.Add(this.GetObservable(ScaleProperty).Subscribe(_ => UpdateInterpolationMode()));
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        Subscribe();
+
+        if (LayerManager is not null)
+            AttachLayerManager(LayerManager);
     }
 
     private BitmapInterpolationMode CurrentInterpolationMode()
@@ -166,7 +180,13 @@ public class Canvas : Control, ICanvasContext
 
     public void AttachLayerManager(LayerManager layerManager)
     {
-        _layersSubscription?.Dispose();
+        if (ReferenceEquals(LayerManager, layerManager) && _layersSubscription is not null)
+        {
+            InvalidatePixels();
+            return;
+        }
+
+        DisposeLayerSubscription();
 
         LayerManager = layerManager;
         _hoverPixelColor = null;
@@ -175,19 +195,48 @@ public class Canvas : Control, ICanvasContext
 
         _layersSubscription = new CompositeDisposable(
             changeSet
-                .OnItemRemoved(layer => layer.Dispose())
+                .OnItemRemoved(layer =>
+                {
+                    if (!_disposingLayerSubscription)
+                        layer.Dispose();
+                })
                 .Subscribe(_ => InvalidatePixels()),
             changeSet
-                .MergeMany(layer => layer.WhenAnyValue(x => x.Pixels))
-                .Subscribe(_ => InvalidatePixels()),
-            changeSet
-                .MergeMany(layer => layer.WhenAnyValue(x => x.IsVisible, x => x.Opacity))
+                .MergeMany(layer => layer.WhenAnyValue(x => x.Pixels, x => x.IsVisible, x => x.Opacity))
                 .Subscribe(_ => InvalidatePixels()),
             Observable.FromEvent(
                 handler => LayerManager.PixelsChanged += handler,
                 handler => LayerManager.PixelsChanged -= handler)
                 .Subscribe(_ => InvalidatePixels())
         );
+
+        InvalidatePixels();
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        CancelActiveStroke();
+        _subscriptions.Dispose();
+        DisposeLayerSubscription();
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    private void DisposeLayerSubscription()
+    {
+        if (_layersSubscription is null) return;
+
+        var subscription = _layersSubscription;
+        _layersSubscription = null;
+        _disposingLayerSubscription = true;
+
+        try
+        {
+            subscription.Dispose();
+        }
+        finally
+        {
+            _disposingLayerSubscription = false;
+        }
     }
 
     protected override void OnPointerPressed(PointerPressedEventArgs e)

@@ -44,6 +44,7 @@
                                 Classes.selected="{Binding IsSelected}"
                                 CornerRadius="50"
                                 IsHitTestVisible="False"
+                                RenderOptions.BitmapInterpolationMode="None"
                                 Background="{Binding VisualBackground}" />
                         </Border>
                     </DataTemplate>

@@ -107,6 +107,7 @@
                             <Border
                                 Width="{Binding ThumbWidth}"
                                 Height="{Binding ThumbHeight}"
+                                RenderOptions.BitmapInterpolationMode="None"
                                 Background="{x:Static ui:ThumbnailBackground.Brush}">
                                 <ui:ThumbnailImage
                                     Source="{Binding RenderData.Bitmap}"

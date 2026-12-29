@@ -51,7 +51,11 @@ public class Pen : ITool
         if (!_strokeActive)
         {
             var color = ctx.DrawColor;
-            layer.Pixels.BeginStroke(new SKColor(color.R, color.G, color.B, color.A));
+            if (color.A != 0)
+                layer.Pixels.BeginStroke(new SKColor(color.R, color.G, color.B, color.A));
+            else
+                layer.Pixels.BeginStroke(new SKColor(color.R, color.G, color.B, color.A), erase: true);
+
             _strokeActive = true;
         }
 

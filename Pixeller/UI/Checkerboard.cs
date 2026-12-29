@@ -9,6 +9,7 @@ using Pixeller.Helpers;
 using Pixeller.Models.Canvas;
 using System;
 using System.Numerics;
+using System.Reactive.Disposables;
 using System.Reactive.Linq;
 
 namespace Pixeller.UI;
@@ -82,22 +83,39 @@ public class Checkerboard : Control
 
     private DrawingBrush? _checkerboardBrush;
     private readonly BoxShadows _shadow = Application.Current?.Resources["CardShadow"] as BoxShadows? ?? default;
+    private CompositeDisposable _subscriptions = [];
 
-    public Checkerboard()
+    public Checkerboard() => RenderOptions.SetBitmapInterpolationMode(this, BitmapInterpolationMode.None);
+
+    private void Subscribe()
     {
-        RenderOptions.SetBitmapInterpolationMode(this, BitmapInterpolationMode.None);
+        _subscriptions.Dispose();
+        _subscriptions =
+        [
+            Settings.WhenAnyValue(x => x.ScaleCheckerboardWithCanvas, x => x.CheckerboardScale)
+                .Subscribe(_ => UpdateCheckerboardBrush()),
+            Observable.Switch(this.WhenAnyValue(x => x.Model)
+                .Where(model => model is not null)
+                .Select(model => model.WhenAnyValue(m => m.Width, m => m.Height, m => m.Data)))
+                .Subscribe(_ => InvalidateVisual()),
+            this.GetObservable(OffsetProperty).Subscribe(_ => InvalidateVisual()),
+            this.GetObservable(ScaleProperty).Subscribe(_ => UpdateCheckerboardBrush()),
+            this.GetObservable(DataWidthProperty).Subscribe(_ => InvalidateVisual()),
+            this.GetObservable(DataHeightProperty).Subscribe(_ => InvalidateVisual()),
+        ];
+    }
 
-        Settings.WhenAnyValue(x => x.ScaleCheckerboardWithCanvas, x => x.CheckerboardScale).Subscribe(_ => UpdateCheckerboardBrush());
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        Subscribe();
+    }
 
-        Observable.Switch(this.WhenAnyValue(x => x.Model)
-            .Where(model => model is not null)
-            .Select(model => model.WhenAnyValue(m => m.Width, m => m.Height, m => m.Data)))
-            .Subscribe(_ => InvalidateVisual());
-
-        this.GetObservable(OffsetProperty).Subscribe(_ => InvalidateVisual());
-        this.GetObservable(ScaleProperty).Subscribe(_ => UpdateCheckerboardBrush());
-        this.GetObservable(DataWidthProperty).Subscribe(_ => InvalidateVisual());
-        this.GetObservable(DataHeightProperty).Subscribe(_ => InvalidateVisual());
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        // There is no need to do _subsciptions = []; because Dispose() already clears the collection and disposes of the subscriptions
+        _subscriptions.Dispose();
+        base.OnDetachedFromVisualTree(e);
     }
 
     private void UpdateCheckerboardBrush()

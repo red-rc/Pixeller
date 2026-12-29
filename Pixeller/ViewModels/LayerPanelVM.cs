@@ -7,14 +7,16 @@ using ReactiveUI.SourceGenerators;
 using System;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Reactive.Disposables;
 
 namespace Pixeller.ViewModels;
 
-public partial class LayerPanelVM : ReactiveObject
+public partial class LayerPanelVM : ReactiveObject, IDisposable
 {
     private LayerManager? _layerManager;
     public ObservableCollectionExtended<LayerItem> LayerItems { get; } = [];
-    private IDisposable? _layerManagerSubscription;
+    private readonly SerialDisposable _layerManagerSubscription = new();
+    private readonly CompositeDisposable _subscriptions = [];
 
     public int OriginalWidth;
     public int OriginalHeight;
@@ -73,23 +75,24 @@ public partial class LayerPanelVM : ReactiveObject
 
     public LayerPanelVM()
     {
-        Services.Settings.WhenAnyValue(x => x.Theme).Subscribe(_ =>
+        _subscriptions.Add(_layerManagerSubscription);
+        _subscriptions.Add(Services.Settings.WhenAnyValue(x => x.Theme).Subscribe(_ =>
         {
             foreach (var item in LayerItems)
                 item.RefreshIcons();
-        });
-        Services.Settings.WhenAnyValue(x => x.Language).Subscribe(_ =>
+        }));
+        _subscriptions.Add(Services.Settings.WhenAnyValue(x => x.Language).Subscribe(_ =>
         {
             foreach (var item in LayerItems)
                 item.RefreshTags();
-        });
+        }));
     }
 
     public void SetLayerManager(LayerManager? layerManager)
     {
         if (layerManager is null) return;
 
-        _layerManagerSubscription?.Dispose();
+        _layerManagerSubscription.Disposable = null;
 
         foreach (var item in LayerItems) 
             item.Dispose();
@@ -99,7 +102,7 @@ public partial class LayerPanelVM : ReactiveObject
         SelLayerItems = [];
         _layerManager = layerManager;
 
-        _layerManagerSubscription = _layerManager.Layers
+        _layerManagerSubscription.Disposable = _layerManager.Layers
             .ToObservableChangeSet()
             .Transform(layer => new LayerItem(layer))
             .OnItemRemoved(item => item.Dispose())
@@ -113,5 +116,15 @@ public partial class LayerPanelVM : ReactiveObject
             OriginalWidth = SelLayerItem.Layer.Width;
             OriginalHeight = SelLayerItem.Layer.Height;
         }
+    }
+
+    public void Dispose()
+    {
+        _subscriptions.Dispose();
+
+        foreach (var item in LayerItems.ToArray())
+            item.Dispose();
+
+        GC.SuppressFinalize(this);
     }
 }

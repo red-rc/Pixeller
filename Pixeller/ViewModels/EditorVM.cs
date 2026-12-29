@@ -53,6 +53,8 @@ public partial class EditorVM : ViewBase, IDisposable
 
     private Palette? _subscribedPalette;
     private IDisposable? _paletteSubscription;
+    private IDisposable? _hoverPixelSubscription;
+    private bool _disposed;
 
     public ReactiveCommand<RxVoid, RxVoid> ClearUnusedColorsCommand { get; }
 
@@ -97,6 +99,16 @@ public partial class EditorVM : ViewBase, IDisposable
 
     public void SetCanvas(Canvas canvas)
     {
+        if (_disposed) return;
+
+        if (ReferenceEquals(Canvas, canvas) &&
+            ReferenceEquals(canvas.LayerManager, LayerManager) &&
+            _hoverPixelSubscription is not null)
+        {
+            canvas.AttachLayerManager(LayerManager);
+            return;
+        }
+
         Canvas = canvas;
 
         if (_layerManager.Layers.Count == 0)
@@ -111,7 +123,8 @@ public partial class EditorVM : ViewBase, IDisposable
 
         canvas.AttachLayerManager(LayerManager);
 
-        Canvas.WhenAnyValueUnsafe(x => x.HoverPixel).Subscribe(coord =>
+        _hoverPixelSubscription?.Dispose();
+        _hoverPixelSubscription = Canvas.WhenAnyValueUnsafe(x => x.HoverPixel).Subscribe(coord =>
         {
             CoordinatesText = coord is null
                 ? "X: - Y: -"
@@ -127,8 +140,7 @@ public partial class EditorVM : ViewBase, IDisposable
         if (layerManager is not null) _layerManager = layerManager;
         IsConfirmPanelVisible = false;
 
-        this.WhenAnyValueUnsafe(vm => vm.IsConfirmPanelVisible)
-            .ToProperty(this, vm => vm.IsTransforming, out _isTransforming);
+        this.WhenAnyValueUnsafe(vm => vm.IsConfirmPanelVisible).ToProperty(this, vm => vm.IsTransforming, out _isTransforming);
 
         _paletteSubscription = this.WhenAnyValueUnsafe(vm => vm.Model.Palette).Subscribe(AttachPalette);
         ClearUnusedColorsCommand = ReactiveCommand.Create(ClearUnusedColors);
@@ -138,7 +150,7 @@ public partial class EditorVM : ViewBase, IDisposable
 
     private void AttachPalette(Palette? palette)
     {
-        if (ReferenceEquals(_subscribedPalette, palette)) return;
+        if (_disposed || ReferenceEquals(_subscribedPalette, palette)) return;
 
         _subscribedPalette?.ColorChanged -= OnPaletteColorChanged;
         _subscribedPalette = palette;
@@ -235,10 +247,23 @@ public partial class EditorVM : ViewBase, IDisposable
 
     public void Dispose()
     {
+        if (_disposed) return;
+        _disposed = true;
+
+        _hoverPixelSubscription?.Dispose();
+        _hoverPixelSubscription = null;
+
         _paletteSubscription?.Dispose();
         _paletteSubscription = null;
         _subscribedPalette?.ColorChanged -= OnPaletteColorChanged;
         _subscribedPalette = null;
+
+        ClearUnusedColorsCommand.Dispose();
+        _isTransforming.Dispose();
+        LayersPasted = null;
+
+        LayerManager.Dispose();
+
         GC.SuppressFinalize(this);
     }
 }

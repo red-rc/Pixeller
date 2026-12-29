@@ -28,6 +28,7 @@ public partial class EditorView : UserControl
     private HotkeysService? _hotkeysService;
 
     private IDisposable? _modelSubscription;
+    private IDisposable? _settingsSubscription;
     private EditorVM? _subscribedVM;
     private TopLevel? _topLevel;
     private Window? _window;
@@ -104,10 +105,19 @@ public partial class EditorView : UserControl
 
         SubscribeTopLevel();
         AttachViewModel();
+
+        if (ViewModel is not null)
+        {
+            ViewModel.SetCanvas(CanvasControl);
+            LayerPanelControl.LayerManager = ViewModel.LayerManager;
+            SubscribeModel();
+        }
+
         _layoutManager.InitializeRects();
         _layoutManager.LoadLayout();
 
-        Services.Settings.WhenAnyValue(x => x.Layout).Subscribe(_ => _layoutManager.LoadLayout());
+        _settingsSubscription?.Dispose();
+        _settingsSubscription = Services.Settings.WhenAnyValue(x => x.Layout).Subscribe(_ => _layoutManager.LoadLayout());
 
         MainLayout.LayoutUpdated += OnMainLayoutLayoutUpdated;
 
@@ -118,7 +128,24 @@ public partial class EditorView : UserControl
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         UnsubscribeTopLevel();
+        DisposeEditorSubscriptions();
         base.OnDetachedFromVisualTree(e);
+    }
+
+    private void DisposeEditorSubscriptions()
+    {
+        _modelSubscription?.Dispose();
+        _modelSubscription = null;
+
+        _settingsSubscription?.Dispose();
+        _settingsSubscription = null;
+
+        _subscribedVM?.LayersPasted -= OnLayersPasted;
+        _subscribedVM = null;
+
+        MainLayout.LayoutUpdated -= OnMainLayoutLayoutUpdated;
+        _zoomTimer.Stop();
+        _hotkeysService = null;
     }
 
     private void SubscribeTopLevel()
@@ -281,31 +308,38 @@ public partial class EditorView : UserControl
 
     private void OnDataContextChanged(object? sender, EventArgs e)
     {
-        _modelSubscription?.Dispose();
         AttachViewModel();
+        _hotkeysService = null;
+        SubscribeModel();
+
         if (ViewModel is not null)
         {
             ViewModel.SetCanvas(CanvasControl);
             LayerPanelControl.LayerManager = ViewModel.LayerManager;
 
-            _hotkeysService = null;
-
             ViewModel.AdjustCanvas(CanvasPanel.Bounds.Width, CanvasPanel.Bounds.Height, resetView: true);
-
-            // One model resize raises one SizeChanged after both dimensions are applied.
-            _modelSubscription = Observable.Switch(ViewModel.WhenAnyValue(x => x.Model)
-                .Select(model => Observable.FromEvent(
-                    handler => model.SizeChanged += handler,
-                    handler => model.SizeChanged -= handler)))
-                .Subscribe(_ =>
-                {
-                    if (CanvasPanel.Bounds is not { Width: > 0, Height: > 0 }) return;
-                    ViewModel.AdjustCanvas(CanvasPanel.Bounds.Width, CanvasPanel.Bounds.Height, resetView: true);
-                });
 
             Dispatcher.UIThread.Post(FocusRoot);
             Dispatcher.UIThread.Post(InvalidateCanvas, DispatcherPriority.Background);
         }
+    }
+
+    private void SubscribeModel()
+    {
+        _modelSubscription?.Dispose();
+        _modelSubscription = null;
+        if (ViewModel is null) return;
+
+        // One model resize raises one SizeChanged after both dimensions are applied.
+        _modelSubscription = Observable.Switch(ViewModel.WhenAnyValue(x => x.Model)
+            .Select(model => Observable.FromEvent(
+                handler => model.SizeChanged += handler,
+                handler => model.SizeChanged -= handler)))
+            .Subscribe(_ =>
+            {
+                if (CanvasPanel.Bounds is not { Width: > 0, Height: > 0 }) return;
+                ViewModel.AdjustCanvas(CanvasPanel.Bounds.Width, CanvasPanel.Bounds.Height, resetView: true);
+            });
     }
 
     private void QueueZoom(double factor, double steps, Point? pos)

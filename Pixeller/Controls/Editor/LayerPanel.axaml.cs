@@ -21,7 +21,7 @@ namespace Pixeller.Controls.Editor;
 
 public partial class LayerPanel : UserControl, ILayerPanelContext
 {
-    private readonly LayerPanelVM? _vm;
+    private LayerPanelVM? _vm;
     public LayerPanelVM ViewModel => _vm!;
     public ICanvasContext? GetCanvasContext()
         => Services.Navigation.GetViewModel() is EditorVM vm ? vm.Canvas : null;
@@ -46,6 +46,7 @@ public partial class LayerPanel : UserControl, ILayerPanelContext
     public LayerCmdList LayerCommands { get; private set; } = null!;
     private LayerDnDManager DndManager { get; set; } = null!;
     private IDisposable? _transformSubscription;
+    private Flyout? _contextFlyout;
 
     private void AddClick(object? sender, RoutedEventArgs e) => LayerCommands?.AddCmd.Execute(LayerManager);
     public void DeleteClick(object? sender, RoutedEventArgs e) => LayerCommands?.DeleteCmd.Execute(LayerManager);
@@ -97,30 +98,35 @@ public partial class LayerPanel : UserControl, ILayerPanelContext
         )];
     }
 
+    static LayerPanel() => LayerManagerProperty.Changed.AddClassHandler<LayerPanel>((p, _) => p.OnLayerManagerChanged());
+
     public LayerPanel()
     {
-        _vm = new LayerPanelVM();
-        DataContext = _vm;
         InitializeComponent();
 
         LayerListBox.AddHandler(PointerPressedEvent, OnItemPointerPressed, RoutingStrategies.Tunnel);
         LayerListBox.AddHandler(PointerMovedEvent, OnItemPointerMoved, RoutingStrategies.Tunnel);
         LayerListBox.AddHandler(PointerReleasedEvent, OnItemPointerReleased, RoutingStrategies.Tunnel);
         LayerListBox.AddHandler(PointerPressedEvent, OnLockButtonPointerPressed, RoutingStrategies.Tunnel);
+    }
 
-        _vm.SelectRequested = item =>
+    private void OnLayerManagerChanged()
+    {
+        _vm?.SetLayerManager(LayerManager);
+        DndManager?.LayerManager = LayerManager;
+        SubscribeTransformState();
+    }
+
+    private static LayerPanelVM CreateViewModel() => new();
+
+    private void ConfigureViewModel(LayerPanelVM vm)
+    {
+        vm.SelectRequested = item =>
         {
             LayerListBox.SelectedItems?.Clear();
             if (item is not null)
                 LayerListBox.SelectedItems?.Add(item);
         };
-
-        this.GetObservable(LayerManagerProperty).Subscribe(_ =>
-        {
-            _vm?.SetLayerManager(LayerManager);
-            DndManager?.LayerManager = LayerManager;
-            SubscribeTransformState();
-        });
     }
 
     private void SubscribeTransformState()
@@ -146,9 +152,34 @@ public partial class LayerPanel : UserControl, ILayerPanelContext
 
         var topLevel = TopLevel.GetTopLevel(this)!;
 
-        if (_vm is null) return;
+        _vm?.Dispose();
+        _vm = CreateViewModel();
+        DataContext = _vm;
+        ConfigureViewModel(_vm);
+
+        var activeLayer = LayerManager?.ActiveLayer;
+        _vm.SetLayerManager(LayerManager);
+
+        if (activeLayer is not null && _vm.LayerItems.FirstOrDefault(i => i.Layer == activeLayer) is { } activeItem)
+            _vm.SelectLayerItem(activeItem);
+
+        SubscribeTransformState();
+
         LayerCommands = new LayerCmdList(_vm, LayerListBox, topLevel);
         DndManager = new LayerDnDManager(LayerListBox, FloatingHost, CountBadge, CountBadgeText, LayerManager);
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        _transformSubscription?.Dispose();
+        _transformSubscription = null;
+
+        _contextFlyout?.Hide();
+        _contextFlyout = null;
+
+        _vm?.Dispose();
+
+        base.OnDetachedFromVisualTree(e);
     }
 
     private void LayerListBox_SelectionChanged(object? sender, SelectionChangedEventArgs e)
@@ -408,6 +439,13 @@ public partial class LayerPanel : UserControl, ILayerPanelContext
             var dx = popupScreenPos.X < clickScreenPos.X ? 6 : -6;
 
             flyout.Popup.HorizontalOffset = dx;
+        };
+
+        _contextFlyout = flyout;
+        flyout.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(_contextFlyout, flyout))
+                _contextFlyout = null;
         };
 
         flyout.ShowAt(LayerListBox, showAtPointer: true);

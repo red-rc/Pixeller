@@ -11,8 +11,10 @@ using System.Collections.ObjectModel;
 
 namespace Pixeller.AppServices.Canvas;
 
-public class LayerManager
+public class LayerManager : IDisposable
 {
+    private bool _disposed;
+
     public ObservableCollection<LayerModel> Layers { get; } = [];
     public LayerModel? ActiveLayer { get; set; }
 
@@ -119,4 +121,16 @@ public class LayerManager
     }
 
     public byte[] GetCompositePixelData(int width, int height) => LayerPixels.CompositePixels(Layers, width, height);
+
+    public void Dispose()
+    {
+        if (_disposed) return;
+        _disposed = true;
+
+        var layers = new List<LayerModel>(Layers);
+        foreach (var layer in layers)
+            layer.Dispose();
+
+        GC.SuppressFinalize(this);
+    }
 }

@@ -122,6 +122,28 @@ public partial class PalettePanel : UserControl
     private int _lastPaletteCount = -1;
     private int _lastIndexedCapacity = -1;
 
+    static PalettePanel()
+    {
+        ImagePaletteProperty.Changed.AddClassHandler<PalettePanel>((p, _) =>
+        {
+            if (p._visualAttached && p.IsIndexedMode) p.Load();
+        });
+        CurrentColorModeProperty.Changed.AddClassHandler<PalettePanel>((p, _) =>
+        {
+            p._picker.CurrentColorMode = p.CurrentColorMode;
+            p.PART_CleanUpBtn?.IsEnabled = p.IsIndexedMode;
+            if (p._visualAttached) p.OnColorModeChanged();
+        });
+        CurrentBitDepthProperty.Changed.AddClassHandler<PalettePanel>((p, _) =>
+        {
+            if (p._visualAttached && p.IsIndexedMode) p.Load();
+        });
+        PickedColorProperty.Changed.AddClassHandler<PalettePanel>((p, _) =>
+        {
+            if (p._visualAttached) p.RefreshPaletteState();
+        });
+    }
+
     public PalettePanel()
     {
         InitializeComponent();
@@ -149,25 +171,6 @@ public partial class PalettePanel : UserControl
         };
         _flyout.Closed += (_, _) => OnFlyoutClosed();
 
-        ImagePaletteProperty.Changed.AddClassHandler<PalettePanel>((p, _) =>
-        {
-            if (p._visualAttached && p.IsIndexedMode) p.Load();
-        });
-        CurrentColorModeProperty.Changed.AddClassHandler<PalettePanel>((p, _) =>
-        {
-            p._picker.CurrentColorMode = p.CurrentColorMode;
-            p.PART_CleanUpBtn.IsEnabled = p.IsIndexedMode;
-            if (p._visualAttached) p.OnColorModeChanged();
-        });
-        CurrentBitDepthProperty.Changed.AddClassHandler<PalettePanel>((p, _) =>
-        {
-            if (p._visualAttached && p.IsIndexedMode) p.Load();
-        });
-        PickedColorProperty.Changed.AddClassHandler<PalettePanel>((p, _) =>
-        {
-            if (p._visualAttached) p.RefreshPaletteState();
-        });
-
         _picker.GetObservable(ColorView.ColorProperty).Subscribe(c =>
         {
             if (_suppressPickerStore || _editing is null || IsIndexedMode && !_pendingNewSlot) return;
@@ -193,6 +196,7 @@ public partial class PalettePanel : UserControl
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         _visualAttached = false;
+        _flyout.Hide();
         base.OnDetachedFromVisualTree(e);
     }
 
