@@ -16,6 +16,7 @@ public sealed class LayerPixels : IDisposable
     public bool IsEmpty => Grid.Count == 0;
 
     public static LayerPixels Import(byte[] data, int width, int height) => new(TileGrid.Import(data, width, height));
+    public static LayerPixels Uniform(int width, int height, SKColor fillColor) => new(TileGrid.Uniform(width, height, fillColor));
     public LayerPixels Clone() => new(Grid.Clone());
 
     private TilePainter.PaintStroke? _stroke;
@@ -203,18 +204,39 @@ public sealed class LayerPixels : IDisposable
             return null;
 
         var dstPacked = PackStraight(color);
+        // Same colour TilePainter.Create stores for an empty result, so direct solid writes match it.
+        var dstColor = (dstPacked >> 24) == 0
+            ? new SKColor(0, 0, 0, 0)
+            : UnpackStraight(dstPacked);
         var buffer = new byte[TileGrid.TileSize * TileGrid.TileSize * 4];
         var visited = new Dictionary<TileCoord, FillVisit>();
         var pending = new Dictionary<TileCoord, List<int>>();
         var queued = new HashSet<TileCoord>();
+        var filledUniformTiles = new HashSet<TileCoord>();
+        var uniformWork = new Stack<TileCoord>();
         var queue = new Queue<TileCoord>();
         var stack = new Stack<int>();
 
         var startCoord = new TileCoord(start.X / TileGrid.TileSize, start.Y / TileGrid.TileSize);
-        LoadTilePixels(startCoord, buffer, out _, out _);
-        var startLocal = (start.Y - startCoord.Y * TileGrid.TileSize) * TileGrid.TileSize +
-            start.X - startCoord.X * TileGrid.TileSize;
-        var srcPacked = ReadPacked(buffer, startLocal);
+        var startBounds = Grid.Bounds(startCoord.X, startCoord.Y);
+        var startLocal = (start.Y - startBounds.Y) * TileGrid.TileSize + start.X - startBounds.X;
+        var startTile = Grid.Get(startCoord.X, startCoord.Y);
+        var startTileW = 0;
+        var startTileH = 0;
+        var startBufferLoaded = false;
+        uint srcPacked;
+        if (startTile is null || startTile.TileKind == TileData.Kind.Solid)
+        {
+            // Same packed value LoadTilePixels writes for absent and Solid tiles, without the tile buffer.
+            srcPacked = startTile is null ? 0u : PackStraight(startTile.SolidColor);
+        }
+        else
+        {
+            LoadTilePixels(startCoord, buffer, out startTileW, out startTileH);
+            startBufferLoaded = true;
+            srcPacked = ReadPacked(buffer, startLocal);
+        }
+
         if (srcPacked == dstPacked)
             return null;
 
@@ -232,10 +254,25 @@ public sealed class LayerPixels : IDisposable
             queued.Remove(coord);
             if (!pending.Remove(coord, out var seeds))
                 continue;
+            if (filledUniformTiles.Contains(coord))
+                continue;
 
             var bounds = Grid.Bounds(coord.X, coord.Y);
-            LoadTilePixels(coord, buffer, out var tileW, out var tileH);
+            int tileW;
+            int tileH;
+            if (startBufferLoaded && coord == startCoord)
+            {
+                tileW = startTileW;
+                tileH = startTileH;
+                startBufferLoaded = false;
+            }
+            else
+                LoadTilePixels(coord, buffer, out tileW, out tileH);
+
             var visit = visited[coord];
+            var queriedTile = new TileCoord(-1, -1);
+            TileData? queriedTileData = null;
+            var queriedTileFilled = false;
 
             stack.Clear();
             foreach (var global in seeds)
@@ -257,12 +294,35 @@ public sealed class LayerPixels : IDisposable
             while (stack.Count > 0)
             {
                 var local = stack.Pop();
-                WritePacked(buffer, local, dstPacked);
 
                 var localX = local % TileGrid.TileSize;
                 var localY = local / TileGrid.TileSize;
                 var globalX = bounds.X + localX;
                 var globalY = bounds.Y + localY;
+                var pixelTile = new TileCoord(globalX / TileGrid.TileSize, globalY / TileGrid.TileSize);
+
+                if (pixelTile != queriedTile)
+                {
+                    queriedTile = pixelTile;
+                    queriedTileData = Grid.Get(pixelTile.X, pixelTile.Y);
+                    queriedTileFilled = filledUniformTiles.Contains(pixelTile);
+                }
+
+                if (queriedTileFilled)
+                    continue;
+
+                if (queriedTileData is null || queriedTileData.TileKind == TileData.Kind.Solid)
+                {
+                    var uniformPacked = queriedTileData is null ? 0u : PackStraight(queriedTileData.SolidColor);
+                    if (Matches(uniformPacked, srcPacked))
+                    {
+                        FastFillUniform(pixelTile);
+                        queriedTileFilled = true;
+                        continue;
+                    }
+                }
+
+                WritePacked(buffer, local, dstPacked);
 
                 if (globalX < changedMinX) changedMinX = globalX;
                 if (globalX > changedMaxX) changedMaxX = globalX;
@@ -298,6 +358,9 @@ public sealed class LayerPixels : IDisposable
                         var neighborCoord = new TileCoord(
                             neighborX / TileGrid.TileSize,
                             neighborY / TileGrid.TileSize);
+                        if (filledUniformTiles.Contains(neighborCoord))
+                            continue;
+
                         var neighborBounds = Grid.Bounds(neighborCoord.X, neighborCoord.Y);
                         var neighborLocal =
                             (neighborY - neighborBounds.Y) * TileGrid.TileSize +
@@ -328,6 +391,91 @@ public sealed class LayerPixels : IDisposable
         }
 
         return new PixelRect(minX, minY, maxX - minX + 1, maxY - minY + 1);
+
+        void FastFillUniform(TileCoord startTileCoord)
+        {
+            if (!filledUniformTiles.Add(startTileCoord))
+                return;
+
+            uniformWork.Clear();
+            uniformWork.Push(startTileCoord);
+
+            while (uniformWork.Count > 0)
+            {
+                var tileCoord = uniformWork.Pop();
+                var fillBounds = Grid.Bounds(tileCoord.X, tileCoord.Y);
+                if (fillBounds.Width <= 0 || fillBounds.Height <= 0)
+                    continue;
+
+                Grid.Set(tileCoord.X, tileCoord.Y, TileData.Solid(dstColor));
+
+                if (fillBounds.X < minX) minX = fillBounds.X;
+                if (fillBounds.Y < minY) minY = fillBounds.Y;
+                var tileMaxX = fillBounds.X + fillBounds.Width - 1;
+                var tileMaxY = fillBounds.Y + fillBounds.Height - 1;
+                if (tileMaxX > maxX) maxX = tileMaxX;
+                if (tileMaxY > maxY) maxY = tileMaxY;
+
+                // FillTile ran this for the same full-tile rect, refreshing textured aprons of neighbours.
+                TilePainter.SyncBorders(Grid, tileCoord.X, tileCoord.Y, fillBounds);
+
+                TryFillNeighbour(tileCoord.X - 1, tileCoord.Y, fillBounds, -1, 0);
+                TryFillNeighbour(tileCoord.X + 1, tileCoord.Y, fillBounds, 1, 0);
+                TryFillNeighbour(tileCoord.X, tileCoord.Y - 1, fillBounds, 0, -1);
+                TryFillNeighbour(tileCoord.X, tileCoord.Y + 1, fillBounds, 0, 1);
+            }
+        }
+
+        void TryFillNeighbour(int neighbourX, int neighbourY, PixelRect tileBounds, int dx, int dy)
+        {
+            if (!Grid.IsInside(neighbourX, neighbourY))
+                return;
+
+            var neighbourCoord = new TileCoord(neighbourX, neighbourY);
+            if (filledUniformTiles.Contains(neighbourCoord))
+                return;
+
+            var neighbourTile = Grid.Get(neighbourX, neighbourY);
+            if (neighbourTile is not null && neighbourTile.TileKind != TileData.Kind.Solid)
+            {
+                // Textured neighbour: seed its pixels along the shared edge so the per-pixel path picks up matches.
+                var neighbourBounds = Grid.Bounds(neighbourX, neighbourY);
+                if (neighbourBounds.Width <= 0 || neighbourBounds.Height <= 0)
+                    return;
+
+                if (dx != 0)
+                {
+                    var x = dx > 0 ? tileBounds.X + tileBounds.Width : tileBounds.X - 1;
+                    var localX = x - neighbourBounds.X;
+                    for (var y = tileBounds.Y; y < tileBounds.Y + tileBounds.Height; y++)
+                    {
+                        var local = (y - neighbourBounds.Y) * TileGrid.TileSize + localX;
+                        if (Mark(neighbourCoord, local))
+                            QueueSeed(neighbourCoord, y * Width + x);
+                    }
+                }
+                else
+                {
+                    var y = dy > 0 ? tileBounds.Y + tileBounds.Height : tileBounds.Y - 1;
+                    var localY = y - neighbourBounds.Y;
+                    for (var x = tileBounds.X; x < tileBounds.X + tileBounds.Width; x++)
+                    {
+                        var local = localY * TileGrid.TileSize + x - neighbourBounds.X;
+                        if (Mark(neighbourCoord, local))
+                            QueueSeed(neighbourCoord, y * Width + x);
+                    }
+                }
+
+                return;
+            }
+
+            var neighbourPacked = neighbourTile is null ? 0u : PackStraight(neighbourTile.SolidColor);
+            if (!Matches(neighbourPacked, srcPacked))
+                return;
+
+            if (filledUniformTiles.Add(neighbourCoord))
+                uniformWork.Push(neighbourCoord);
+        }
 
         void QueueSeed(TileCoord coord, int global)
         {
@@ -666,6 +814,7 @@ public sealed class LayerPixels : IDisposable
                 if (PackPremultiplied(tile.SolidColor) != srcPremul) continue;
 
                 Grid.Set(coord.X, coord.Y, TileData.Solid(UnpackStraight(dstPacked)));
+                TilePainter.SyncBorders(Grid, coord.X, coord.Y, bounds);
                 count += bounds.Width * bounds.Height;
                 continue;
             }
@@ -680,7 +829,7 @@ public sealed class LayerPixels : IDisposable
                     buffer.AsSpan(y * TileGrid.TileSize * 4, tileW * 4));
                 for (var x = 0; x < tileW; x++)
                 {
-                    if (row[x] != srcPremul) continue;
+                    if (!Matches(row[x], srcPremul)) continue;
                     row[x] = dstPremul;
                     matches++;
                 }
@@ -690,6 +839,25 @@ public sealed class LayerPixels : IDisposable
 
             count += matches;
             TilePainter.FillTile(Grid, coord.X, coord.Y, bounds, CopyPremulRegion(buffer, bounds, bounds));
+        }
+
+        if (srcPremul >> 24 == 0)
+        {
+            var dstColor = UnpackStraight(dstPacked);
+            for (var tileY = 0; tileY < Grid.Rows; tileY++)
+            {
+                for (var tileX = 0; tileX < Grid.Columns; tileX++)
+                {
+                    if (Grid.Get(tileX, tileY) is not null) continue;
+
+                    var bounds = Grid.Bounds(tileX, tileY);
+                    if (bounds.Width <= 0 || bounds.Height <= 0) continue;
+
+                    Grid.Set(tileX, tileY, TileData.Solid(dstColor));
+                    TilePainter.SyncBorders(Grid, tileX, tileY, bounds);
+                    count += bounds.Width * bounds.Height;
+                }
+            }
         }
 
         return count;

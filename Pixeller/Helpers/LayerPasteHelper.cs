@@ -34,6 +34,7 @@ public static class LayerPasteHelper
             data,
             model.Name ?? LayerNameHelper.GetNewLayerName(layerManager)));
 
+        model.Data = [];
         var index = 0;
         if (!insertAtTop)
         {

@@ -113,13 +113,14 @@ public partial class EditorVM : ViewBase, IDisposable
 
         if (_layerManager.Layers.Count == 0)
         {
-            LayerManager.InitializeFirstLayer(
-                Model.Width,
-                Model.Height,
-                Model.Data,
-                Model.Name ?? $"{LocalizationService.Get("Layer")} {LayerManager.Layers.Count + 1}");
-            Model.Data = [];
+            if (Model.UniformFill is { } fillColor)
+                LayerManager.InitializeFirstLayer(Model.Width, Model.Height, fillColor: fillColor, layerName: Model.Name);
+            else
+                LayerManager.InitializeFirstLayer(Model.Width, Model.Height, data: Model.Data, layerName: Model.Name);
         }
+
+        Model.Data = [];
+        Model.UniformFill = null;
 
         canvas.AttachLayerManager(LayerManager);
 

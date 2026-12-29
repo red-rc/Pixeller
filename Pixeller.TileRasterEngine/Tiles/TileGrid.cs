@@ -106,6 +106,22 @@ public sealed class TileGrid : IDisposable
         return new PixelRect(x0, y0, Math.Min(Width, x0 + TileSize) - x0, Math.Min(Height, y0 + TileSize) - y0);
     }
 
+    // A zero premultiplied fill stays an empty sparse grid; other fills store one solid tile per coordinate.
+    public static TileGrid Uniform(int width, int height, SKColor fillColor)
+    {
+        var grid = new TileGrid(width, height);
+        if (fillColor.Alpha == 0)
+            return grid;
+
+        for (var tileY = 0; tileY < grid.Rows; tileY++)
+        {
+            for (var tileX = 0; tileX < grid.Columns; tileX++)
+                grid._tiles[grid.Index(tileX, tileY)] = TileData.Solid(fillColor);
+        }
+
+        return grid;
+    }
+
     // Input is straight-alpha BGRA; stored tiles are premultiplied.
     public static unsafe TileGrid Import(byte[] data, int width, int height)
     {

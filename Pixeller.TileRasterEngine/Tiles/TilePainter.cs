@@ -55,7 +55,7 @@ internal sealed class TilePainter
         grid.Set(tileX, tileY, Create(state, image));
     }
 
-    private static void SyncBorders(TileGrid grid, int tileX, int tileY, PixelRect rect)
+    internal static void SyncBorders(TileGrid grid, int tileX, int tileY, PixelRect rect)
     {
         var bounds = grid.Bounds(tileX, tileY);
         var texRect = new PixelRect(
@@ -85,7 +85,8 @@ internal sealed class TilePainter
                 var neighbourX = tileX + dx;
                 var neighbourY = tileY + dy;
                 var neighbour = grid.Get(neighbourX, neighbourY);
-                if (neighbour is null)
+                // Solid tiles carry no border texture; syncing them would just rebuild and discard the strip.
+                if (neighbour is null || neighbour.TileKind == TileData.Kind.Solid)
                     continue;
 
                 var (src, dst) = BorderStrip(dx, dy);
@@ -164,7 +165,7 @@ internal sealed class TilePainter
 
         if (source.TileKind == TileData.Kind.Solid)
         {
-            using var paint = new SKPaint { Color = source.SolidColor, IsAntialias = false };
+            using var paint = new SKPaint { Color = source.SolidColor, BlendMode = SKBlendMode.Src, IsAntialias = false };
             canvas.DrawRect(dst, paint);
             return;
         }
@@ -174,7 +175,10 @@ internal sealed class TilePainter
     }
 
     private static void DrawStrip(SKImage source, SKCanvas canvas, SKRect src, SKRect dst)
-        => canvas.DrawImage(source, src, dst, new SKSamplingOptions(SKFilterMode.Nearest));
+    {
+        using var paint = new SKPaint { BlendMode = SKBlendMode.Src, IsAntialias = false };
+        canvas.DrawImage(source, src, dst, new SKSamplingOptions(SKFilterMode.Nearest), paint);
+    }
 
     private static void DrawStrip(SKImage source, SKCanvas canvas, SKRect src, SKRect dst, SKPaint paint)
         => canvas.DrawImage(source, src, dst, new SKSamplingOptions(SKFilterMode.Nearest), paint);
@@ -234,12 +238,12 @@ internal sealed class TilePainter
             canvas.DrawImage(texture.Image, new SKPoint(0, 0), new SKSamplingOptions(SKFilterMode.Nearest));
     }
 
-    private static TileData? Create(TileState state, SKImage image)
+    private static TileData Create(TileState state, SKImage image)
     {
         if (state.Empty)
         {
             image.Dispose();
-            return null;
+            return TileData.Solid(new SKColor(0, 0, 0, 0));
         }
 
         if (state.Solid)
@@ -429,8 +433,13 @@ internal sealed class TilePainter
                 {
                     if (stage.BaseTile is not null)
                     {
-                        _grid.Set(stage.X, stage.Y, null);
-                        changed.Add(coord);
+                        var unchanged = stage.BaseTile is { TileKind: TileData.Kind.Solid } baseSolid &&
+                            baseSolid.SolidColor.Alpha == 0;
+                        if (!unchanged)
+                        {
+                            _grid.Set(stage.X, stage.Y, TileData.Solid(new SKColor(0, 0, 0, 0)));
+                            changed.Add(coord);
+                        }
                     }
                 }
                 else if (state.Solid)
@@ -585,8 +594,11 @@ internal sealed class TilePainter
                             if (!_grid.IsInside(nx, ny))
                                 continue;
 
-                            var neighbourExists = _grid.Get(nx, ny) is not null ||
+                            var neighbour = _grid.Get(nx, ny);
+                            var neighbourExists = neighbour is not null &&
+                                (neighbour.TileKind != TileData.Kind.Solid || neighbour.SolidColor.Alpha != 0) ||
                                 _stages.ContainsKey(_grid.Index(nx, ny));
+
                             if (!neighbourExists)
                                 continue;
 

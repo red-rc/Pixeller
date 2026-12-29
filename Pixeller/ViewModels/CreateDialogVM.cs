@@ -1,9 +1,9 @@
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Skia;
 using Pixeller.Models;
 using Pixeller.Models.Canvas;
 using System;
-using System.Runtime.InteropServices;
 
 namespace Pixeller.ViewModels;
 
@@ -52,33 +52,19 @@ public class CreateDialogVM : ReactiveObject
             DpiY = 96
         });
 
-        CreateCommand = ReactiveCommand.Create(() =>
+        CreateCommand = ReactiveCommand.Create(() => dialog.Close(new PixelModel
         {
-            var data = new byte[ImageProperties.Width * ImageProperties.Height * 4];
-            if (BackgroundColor != Colors.Transparent)
-            {
-                var packed = (uint)(
-                    BackgroundColor.B | 
-                    BackgroundColor.G << 8 | 
-                    BackgroundColor.R << 16 | 
-                    BackgroundColor.A << 24);
-
-                MemoryMarshal.Cast<byte, uint>(data.AsSpan()).Fill(packed);
-            }
-
-            dialog.Close(new PixelModel
-            {
-                Width = ImageProperties.Width,
-                Height = ImageProperties.Height,
-                ColorMode = ImageProperties.ColorMode,
-                BitDepth = ImageProperties.BitDepth,
-                ColorSpace = ImageProperties.ColorSpace,
-                AlphaFormat = ImageProperties.AlphaFormat,
-                DpiX = ImageProperties.DpiX,
-                DpiY = ImageProperties.DpiY,
-                Data = data
-            });
-        });
+            Width = ImageProperties.Width,
+            Height = ImageProperties.Height,
+            ColorMode = ImageProperties.ColorMode,
+            BitDepth = ImageProperties.BitDepth,
+            ColorSpace = ImageProperties.ColorSpace,
+            AlphaFormat = ImageProperties.AlphaFormat,
+            DpiX = ImageProperties.DpiX,
+            DpiY = ImageProperties.DpiY,
+            Data = [],
+            UniformFill = BackgroundColor.ToSKColor()
+        }));
 
         CancelCommand = ReactiveCommand.Create(dialog.Close);
 

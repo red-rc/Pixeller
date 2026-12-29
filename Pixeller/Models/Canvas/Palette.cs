@@ -16,6 +16,7 @@ public sealed class PaletteColorChangedEventArgs(Color oldColor, Color newColor)
 public class Palette(List<Color> colors, PaletteQuantization? quantizationMethod = null, bool dither = false)
 {
     public event EventHandler<PaletteColorChangedEventArgs>? ColorChanged;
+    public event EventHandler? ColorsChanged;
 
     public List<Color> Colors
     {
@@ -25,6 +26,13 @@ public class Palette(List<Color> colors, PaletteQuantization? quantizationMethod
             colors = value;
             Cube = null;
         }
+    }
+
+    public void AddColor(Color color)
+    {
+        Colors.Add(color);
+        Cube = null;
+        ColorsChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public void SetColor(int index, Color newColor)

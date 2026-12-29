@@ -48,7 +48,7 @@ public class PaletteService
 
         if (palette.Colors.Count < GetPaletteMaxColorCount(bitDepth))
         {
-            palette.Colors.Add(color);
+            palette.AddColor(color);
             return color;
         }
 

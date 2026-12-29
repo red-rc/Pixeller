@@ -1,6 +1,7 @@
 ﻿using FellowOakDicom;
 using ReactiveUI.SourceGenerators;
 using SixLabors.ImageSharp.Formats.Png;
+using SkiaSharp;
 using System;
 
 namespace Pixeller.Models.Canvas;
@@ -76,6 +77,9 @@ public partial class PixelModel : ReactiveObject
     [Reactive] public partial AlphaFormat AlphaFormat { get; set; }
     [Reactive] public partial Palette? Palette { get; set; }
     [Reactive] public partial byte[] Data { get; set; } = [];
+
+    // Uniform new-document background; avoids materialising a full Data buffer.
+    [Reactive] public partial SKColor? UniformFill { get; set; }
     [Reactive] public partial DicomDataset? DicomDataset { get; set; }
 }
 

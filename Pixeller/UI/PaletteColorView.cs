@@ -14,6 +14,9 @@ public class PaletteColorView : ColorView
 {
     protected override Type StyleKeyOverride => typeof(ColorView);
 
+    protected override Color OnCoerceColor(Color value) => value;
+    protected override HsvColor OnCoerceHsvColor(HsvColor value) => value;
+
     private TabControl? _tabControl;
     private TabItem? _paletteTabItem;
     private Control? _paletteOverlay;

@@ -359,11 +359,15 @@
                   <!-- Previewer -->
                   <!-- Note that the drop shadow is allowed to extend past the control bounds -->
                   <Border Grid.Row="1" Classes="ShadowBorder" Height="30" Margin="36,0,36,12">
-                    <primitives:ColorPreviewer 
-                        Height="30"
-                        HsvColor="{Binding HsvColor, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
-                        IsAccentColorsVisible="False"
-                        IsVisible="{TemplateBinding IsColorPreviewVisible}" />
+                    <Panel ClipToBounds="True">
+                      <Border Background="{StaticResource ColorControlCheckeredBackgroundBrush}"
+                              IsVisible="{TemplateBinding IsColorPreviewVisible}" />
+                      <primitives:ColorPreviewer 
+                          Height="30"
+                          HsvColor="{Binding HsvColor, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                          IsAccentColorsVisible="False"
+                          IsVisible="{TemplateBinding IsColorPreviewVisible}" />
+                    </Panel>
                   </Border>
                   <!-- Reset / Remove / Save buttons -->
                   <Grid x:Name="PART_ButtonRow"

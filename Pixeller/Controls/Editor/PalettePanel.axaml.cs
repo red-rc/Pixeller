@@ -119,6 +119,7 @@ public partial class PalettePanel : UserControl
     private Border? _pendingBorder;
     private SwatchItem? _pendingSwatch;
     private Palette? _lastPaletteRef;
+    private Palette? _subscribedPalette;
     private int _lastPaletteCount = -1;
     private int _lastIndexedCapacity = -1;
 
@@ -126,7 +127,9 @@ public partial class PalettePanel : UserControl
     {
         ImagePaletteProperty.Changed.AddClassHandler<PalettePanel>((p, _) =>
         {
-            if (p._visualAttached && p.IsIndexedMode) p.Load();
+            if (!p._visualAttached) return;
+            p.AttachPalette(p.ImagePalette);
+            if (p.IsIndexedMode) p.Load();
         });
         CurrentColorModeProperty.Changed.AddClassHandler<PalettePanel>((p, _) =>
         {
@@ -176,8 +179,9 @@ public partial class PalettePanel : UserControl
             if (_suppressPickerStore || _editing is null || IsIndexedMode && !_pendingNewSlot) return;
             var editingIndex = _editing.Index;
             _selectedIndex = editingIndex;
-            StoreColor(editingIndex, c);
-            PickedColor = c;
+            var color = IsIndexedMode ? NormalizePickedColor(c) : c;
+            StoreColor(editingIndex, color);
+            PickedColor = color;
         });
 
         _picker.ResetRequested += (_, _) => OnResetRequested();
@@ -189,6 +193,7 @@ public partial class PalettePanel : UserControl
     {
         base.OnAttachedToVisualTree(e);
         _visualAttached = true;
+        AttachPalette(ImagePalette);
         SwatchesControl.ItemsSource ??= Swatches;
         Load();
     }
@@ -196,8 +201,24 @@ public partial class PalettePanel : UserControl
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         _visualAttached = false;
+        AttachPalette(null);
         _flyout.Hide();
         base.OnDetachedFromVisualTree(e);
+    }
+
+    private void AttachPalette(Palette? palette)
+    {
+        if (ReferenceEquals(_subscribedPalette, palette)) return;
+
+        _subscribedPalette?.ColorsChanged -= OnPaletteColorsChanged;
+        _subscribedPalette = palette;
+        _subscribedPalette?.ColorsChanged += OnPaletteColorsChanged;
+    }
+
+    private void OnPaletteColorsChanged(object? sender, EventArgs e)
+    {
+        if (_visualAttached && IsIndexedMode)
+            RefreshPaletteState();
     }
 
     private void CancelPendingOpen()
@@ -342,9 +363,9 @@ public partial class PalettePanel : UserControl
         UpdateSwatchVisual(swatch);
     }
 
-    private static void UpdateSwatchVisual(SwatchItem swatch)
+    private void UpdateSwatchVisual(SwatchItem swatch)
     {
-        swatch.IsTransparentSlot = swatch.IsUsed && swatch.Color == Colors.Transparent;
+        swatch.IsTransparentSlot = swatch.IsUsed && IsIndexedMode && swatch.Color.A == 0;
         swatch.VisualOpacity = swatch.IsLocked ? 0.6 : swatch.IsActive ? 1.0 : 0.2;
         swatch.VisualBackground = !swatch.IsUsed 
             ? null 
@@ -504,8 +525,7 @@ public partial class PalettePanel : UserControl
 
             colorAtOpen = PickedColor;
             _colorAtOpen = colorAtOpen;
-            palette.Colors.Add(colorAtOpen);
-            palette.Cube = null;
+            palette.AddColor(colorAtOpen);
             _pendingNewSlot = true;
 
             _selectedIndex = index;
@@ -527,8 +547,8 @@ public partial class PalettePanel : UserControl
         if (_editing is null || !IsIndexedMode || ImagePalette is not { } palette) return;
 
         var index = _editing.Index;
-        var newColor = _picker.Color;
-    
+        var newColor = NormalizePickedColor(_picker.Color);
+
         if (index < 0 || index >= palette.Colors.Count || _pendingNewSlot) return;
 
         palette.SetColor(index, newColor);
@@ -538,4 +558,10 @@ public partial class PalettePanel : UserControl
         PickedColor = newColor;
         _flyout.Hide();
     }
+
+    // The picker has alpha disabled, so editing a transparent slot keeps A=0; promote it so saving replaces the colour.
+    private static Color NormalizePickedColor(Color color)
+        => color.A == 0
+            ? Color.FromArgb(255, color.R, color.G, color.B)
+            : color;
 }

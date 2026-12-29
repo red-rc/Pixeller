@@ -1,5 +1,6 @@
 using Pixeller.TileRasterEngine.Tiles;
 using ReactiveUI.SourceGenerators;
+using SkiaSharp;
 using System;
 
 namespace Pixeller.Models.Canvas;
@@ -8,6 +9,11 @@ public sealed partial class LayerModel : ReactiveObject, IDisposable, ILayerSour
 {
     public LayerModel(int width, int height, byte[] data, string name)
         : this(width, height, LayerPixels.Import(data, width, height), name)
+    {
+    }
+
+    public LayerModel(int width, int height, SKColor fillColor, string name)
+        : this(width, height, LayerPixels.Uniform(width, height, fillColor), name)
     {
     }
 
