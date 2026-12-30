@@ -141,10 +141,9 @@ localPairs:
   PngEncoderError: Кодер формату не підтримує цю глибину кольору
   ImageLoadingError: Під час завантаження зображення сталася помилка. Файл може бути пошкоджений або непідтримуваного формату.
   Rename: Перейменувати
-  Duplicate: Дублювати
   CreateGroup: Створити групу
   MergeLayers: Об'єднати шари
   Transform: Трансформувати
-  Export: Експортувати
   FiltersCorrection: Фільтри та корекція
-  Delete: Видалити
+  PaletteImportError: Не вдалося імпортувати палітру. Файл недійсний або не підтримується.
+  PaletteExportError: Не вдалося експортувати палітру.

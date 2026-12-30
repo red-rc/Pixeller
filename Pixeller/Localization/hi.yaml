@@ -141,10 +141,9 @@ localPairs:
   EncoderError: "प्रारूप एन्कोडर यह बिट गहराई समर्थित नहीं करता"
   ImageLoadingError: "छवि लोड करते समय त्रुटि हुई। फ़ाइल क्षतिग्रस्त हो सकती है या असमर्थित प्रारूप में हो सकती है।"
   Rename: नाम बदलें
-  Duplicate: डुप्लिकेट करें
   CreateGroup: समूह बनाएँ
   MergeLayers: परतें विलय करें
   Transform: रूपांतरित करें
-  Export: निर्यात करें
   FiltersCorrection: फ़िल्टर और सुधार
-  Delete: हटाएँ
+  PaletteImportError: पैलेट आयात करने में विफल। फ़ाइल अमान्य या असमर्थित है।
+  PaletteExportError: पैलेट निर्यात करने में विफल।

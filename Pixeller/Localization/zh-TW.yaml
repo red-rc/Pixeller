@@ -141,10 +141,9 @@ localPairs:
   EncoderError: "格式編碼器不支援此位元深度"
   ImageLoadingError: "載入影像時發生錯誤。檔案可能已損毀或格式不受支援。"
   Rename: 重新命名
-  Duplicate: 建立複本
   CreateGroup: 建立群組
   MergeLayers: 合併圖層
   Transform: 轉換
-  Export: 匯出
   FiltersCorrection: 濾鏡與校正
-  Delete: 刪除
+  PaletteImportError: 匯入調色盤失敗。檔案無效或不受支援。
+  PaletteExportError: 匯出調色盤失敗。

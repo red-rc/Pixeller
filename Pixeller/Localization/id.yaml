@@ -141,10 +141,9 @@ localPairs:
   EncoderError: "Encoder format tidak mendukung kedalaman bit ini"
   ImageLoadingError: "Terjadi kesalahan saat memuat gambar. File mungkin rusak atau dalam format yang tidak didukung."
   Rename: Ganti Nama
-  Duplicate: Duplikat
   CreateGroup: Buat Grup
   MergeLayers: Gabungkan Lapisan
   Transform: Transformasi
-  Export: Ekspor
   FiltersCorrection: Filter dan Koreksi
-  Delete: Hapus
+  PaletteImportError: Gagal mengimpor palet. File tidak valid atau tidak didukung.
+  PaletteExportError: Gagal mengekspor palet.

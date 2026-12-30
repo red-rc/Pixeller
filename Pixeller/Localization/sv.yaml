@@ -141,10 +141,9 @@ localPairs:
   EncoderError: "Formatkodaren stöder inte detta bitdjup"
   ImageLoadingError: "Ett fel uppstod vid inläsning av bilden. Filen kan vara skadad eller i ett format som inte stöds."
   Rename: Byt namn
-  Duplicate: Duplicera
   CreateGroup: Skapa grupp
   MergeLayers: Slå ihop lager
   Transform: Transformera
-  Export: Exportera
   FiltersCorrection: Filter och korrigering
-  Delete: Ta bort
+  PaletteImportError: Det gick inte att importera paletten. Filen är ogiltig eller stöds inte.
+  PaletteExportError: Det gick inte att exportera paletten.

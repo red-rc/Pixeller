@@ -141,10 +141,9 @@ localPairs:
   PngEncoderError: このビット深度は、フォーマットエンコーダーでサポートされていません
   ImageLoadingError: 画像の読み込み中にエラーが発生しました。ファイルが破損しているか、サポートされていない形式の可能性があります。
   Rename: 名前を変更
-  Duplicate: 複製
   CreateGroup: グループを作成
   MergeLayers: レイヤーを結合
   Transform: 変形
-  Export: エクスポート
   FiltersCorrection: フィルターと補正
-  Delete: 削除
+  PaletteImportError: パレットのインポートに失敗しました。ファイルが無効か、サポートされていません。
+  PaletteExportError: パレットのエクスポートに失敗しました。

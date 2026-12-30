@@ -33,59 +33,16 @@ namespace Pixeller.AppServices.ImageProcessing;
 
 public static class ImageExportService
 {
-    private static readonly List<FilePickerFileType> ExportFileTypes =
-    [
-        new($"PNG {LocalizationService.Get("Image")}")             { Patterns = ["*.png"] },
-        new($"JPEG {LocalizationService.Get("Image")}")            { Patterns = ["*.jpg", "*.jpeg"] },
-        new($"Bitmap {LocalizationService.Get("Image")}")          { Patterns = ["*.bmp"] },
-        new($"GIF {LocalizationService.Get("Image")}")             { Patterns = ["*.gif"] },
-        new($"TIFF {LocalizationService.Get("Image")}")            { Patterns = ["*.tif", "*.tiff"] },
-        new($"SVG {LocalizationService.Get("Image")}")             { Patterns = ["*.svg"] },
-        new($"WebP {LocalizationService.Get("Image")}")            { Patterns = ["*.webp"] },
-        new($"DDS {LocalizationService.Get("Image")}")             { Patterns = ["*.dds"] },
-        new($"AVIF {LocalizationService.Get("Image")}")            { Patterns = ["*.avif"] },
-        new($"HEIF {LocalizationService.Get("Image")}")            { Patterns = ["*.heif"] },
-        new($"TGA {LocalizationService.Get("Image")}")             { Patterns = ["*.tga"] },
-        new($"Portable {LocalizationService.Get("Image")}")        { Patterns = ["*.pbm"] },
-        new($"QOI {LocalizationService.Get("Image")}")             { Patterns = ["*.qoi"] },
-        new($"DICOM {LocalizationService.Get("Image")}")           { Patterns = ["*.dcm", "*.dicom"] },
-        new($"PDF {LocalizationService.Get("Document")}")          { Patterns = ["*.pdf"] },
-        new($"Icon")                                               { Patterns = ["*.ico"] }
-    ];
-
     public static async Task<IStorageFile?> PickExportFileAsync(Window dialog, PixelModel model)
     {
-        var validFileTypes = model.ColorMode switch
-        {
-            ColorMode.Indexed => [.. ExportFileTypes.Where(t => t.Patterns is not null && t.Patterns.Any(p =>
-                p.Equals("*.png", StringComparison.OrdinalIgnoreCase) ||
-                p.Equals("*.bmp", StringComparison.OrdinalIgnoreCase) ||
-                p.Equals("*.gif", StringComparison.OrdinalIgnoreCase)))],
-
-                    ColorMode.LA => [.. ExportFileTypes.Where(t => t.Patterns is not null && t.Patterns.Any(p =>
-                !p.Equals("*.jpg", StringComparison.OrdinalIgnoreCase) &&
-                !p.Equals("*.jpeg", StringComparison.OrdinalIgnoreCase) &&
-                !p.Equals("*.dcm", StringComparison.OrdinalIgnoreCase) &&
-                !p.Equals("*.dicom", StringComparison.OrdinalIgnoreCase) &&
-                !p.Equals("*.pbm", StringComparison.OrdinalIgnoreCase)))],
-
-                    ColorMode.CMYK => [.. ExportFileTypes.Where(t => t.Patterns is not null && t.Patterns.Any(p =>
-                p.Equals("*.jpg", StringComparison.OrdinalIgnoreCase) ||
-                p.Equals("*.jpeg", StringComparison.OrdinalIgnoreCase) ||
-                p.Equals("*.pdf", StringComparison.OrdinalIgnoreCase) ||
-                p.Equals("*.tif", StringComparison.OrdinalIgnoreCase) ||
-                p.Equals("*.tiff", StringComparison.OrdinalIgnoreCase)))],
-
-            _ => ExportFileTypes
-        };
-
-        var defaultType = validFileTypes.FirstOrDefault(t =>
-            t.Patterns is not null && t.Patterns.Any(p => p.TrimStart('*', '.').Equals(model.Extension, StringComparison.OrdinalIgnoreCase)));
+        var fileTypes = ImageFileFormats.CreateExportFileTypes();
+        var validFileTypes = ImageFileFormats.FilterExportFileTypes(fileTypes, model.ColorMode);
+        var defaultType = ImageFileFormats.FindDefaultExportType(validFileTypes, model.Extension);
 
         var saveOptions = new FilePickerSaveOptions
         {
-            Title = $"{LocalizationService.Get("Export")}",
-            SuggestedFileName = model.Name ?? $"{LocalizationService.Get("Untitled")}",
+            Title = LocalizationService.Get("Export"),
+            SuggestedFileName = model.Name ?? LocalizationService.Get("Untitled"),
             DefaultExtension = model.Extension,
             FileTypeChoices = defaultType is not null
                 ? [defaultType, .. validFileTypes.Where(t => t != defaultType)]
@@ -132,43 +89,43 @@ public static class ImageExportService
 
                 await using var stream = await file.OpenWriteAsync();
         
-                var extension = Path.GetExtension(file.Name).ToLowerInvariant();
+                var extension = ImageFileFormats.GetFileExtension(file.Name);
 
-                if (isCmyk && extension is ".tif" or ".tiff")
+                if (isCmyk && extension is ImageFileFormats.TifExtension or ImageFileFormats.TiffExtension)
                     TiffCmykService.Save(stream, bgraData, model.Width, model.Height, model.DpiX, model.DpiY, model.BitDepth, model.Compression, icc);
-                else if (isCmyk && extension == ".pdf")
+                else if (isCmyk && extension is ImageFileFormats.PdfExtension)
                     PdfService.SaveCmyk(stream, bgraData, model.Width, model.Height, model.DpiX, model.DpiY, icc);
-                else if (isCmyk && extension is ".jpg" or ".jpeg" && icc is not null)
+                else if (isCmyk && extension is ImageFileFormats.JpgExtension or ImageFileFormats.JpegExtension && icc is not null)
                     JpegCmykCodec.Encode(stream, CmykConverter.FromBgra(bgraData, icc), model.Width, model.Height, model.Quality, icc);
-                else if (extension is ".dcm" or ".dicom")
+                else if (extension is ImageFileFormats.DcmExtension or ImageFileFormats.DicomExtension)
                     DicomService.Save(stream, exportData, model.Width, model.Height, model.DicomDataset);
-                else if (extension is ".pdf")
+                else if (extension is ImageFileFormats.PdfExtension)
                     PdfService.Save(stream, exportData, model.Width, model.Height, model.DpiX, model.DpiY);
-                else if (extension is ".ico")
+                else if (extension is ImageFileFormats.IcoExtension)
                     IcoService.Save(stream, image.CloneAs<Rgba32>());
-                else if (extension is ".dds")
+                else if (extension is ImageFileFormats.DdsExtension)
                     DdsService.Save(stream, exportData, model.Width, model.Height);
-                else if (extension is ".svg")
+                else if (extension is ImageFileFormats.SvgExtension)
                     await ExportAsSvgWrapper(image, stream, model.Width, model.Height);
                 else
                 {
-                    IImageEncoder encoder = Path.GetExtension(file.Name).ToLowerInvariant() switch
+                    IImageEncoder encoder = extension switch
                     {
-                        ".png" => BuildPngEncoder(model),
-                        ".jpg" or ".jpeg" => new JpegEncoder
+                        ImageFileFormats.PngExtension => BuildPngEncoder(model),
+                        ImageFileFormats.JpgExtension or ImageFileFormats.JpegExtension => new JpegEncoder
                         {
                             Quality = model.Quality,
                             ColorType = isCmyk ? JpegEncodingColor.Cmyk : null
                         },
-                        ".bmp" => BuildBmpEncoder(model),
-                        ".gif" => BuildGifEncoder(model),
-                        ".tif" or ".tiff" => new TiffEncoder { Compression = BuildTiffCompression(model.Compression) },
-                        ".webp" => new WebpEncoder { Quality = model.Quality },
-                        ".tga" => new TgaEncoder(),
-                        ".pbm" => new PbmEncoder(),
-                        ".qoi" => new QoiEncoder(),
-                        ".avif" => new AvifEncoder(),
-                        ".heif" => new HeifEncoder(),
+                        ImageFileFormats.BmpExtension => BuildBmpEncoder(model),
+                        ImageFileFormats.GifExtension => BuildGifEncoder(model),
+                        ImageFileFormats.TifExtension or ImageFileFormats.TiffExtension => new TiffEncoder { Compression = BuildTiffCompression(model.Compression) },
+                        ImageFileFormats.WebpExtension => new WebpEncoder { Quality = model.Quality },
+                        ImageFileFormats.TgaExtension => new TgaEncoder(),
+                        ImageFileFormats.PbmExtension => new PbmEncoder(),
+                        ImageFileFormats.QoiExtension => new QoiEncoder(),
+                        ImageFileFormats.AvifExtension => new AvifEncoder(),
+                        ImageFileFormats.HeifExtension => new HeifEncoder(),
                         _ => new PngEncoder()
                     };
                     image.Save(stream, encoder);

@@ -95,6 +95,57 @@ public class LayerManager : IDisposable
             PixelsChanged?.Invoke();
     }
 
+    public void ReplaceColors(IReadOnlyDictionary<uint, uint> colorMap)
+    {
+        if (colorMap.Count == 0) return;
+
+        var anyChanged = false;
+        foreach (var layer in Layers)
+        {
+            var pixels = layer.Pixels.ToPixels();
+            var layerChanged = false;
+
+            for (var index = 0; index + 3 < pixels.Length; index += 4)
+            {
+                var key = (uint)pixels[index]
+                    | ((uint)pixels[index + 1] << 8)
+                    | ((uint)pixels[index + 2] << 16)
+                    | ((uint)pixels[index + 3] << 24);
+
+                if (!colorMap.TryGetValue(key, out var mapped) || mapped == key)
+                    continue;
+
+                pixels[index] = (byte)mapped;
+                pixels[index + 1] = (byte)(mapped >> 8);
+                pixels[index + 2] = (byte)(mapped >> 16);
+                pixels[index + 3] = (byte)(mapped >> 24);
+                layerChanged = true;
+            }
+
+            if (!layerChanged) continue;
+
+            layer.Pixels.Replace(pixels);
+            layer.NotifyPixelsChanged();
+            layer.RequestThumbnailUpdate();
+            anyChanged = true;
+        }
+
+        if (anyChanged)
+            PixelsChanged?.Invoke();
+    }
+
+    internal void RestoreLayerPixels(IReadOnlyList<(LayerModel Layer, LayerPixels Pixels)> snapshots)
+    {
+        foreach (var (layer, pixels) in snapshots)
+        {
+            layer.Pixels.ReplaceWith(pixels);
+            layer.NotifyPixelsChanged();
+            layer.RequestThumbnailUpdate();
+        }
+
+        PixelsChanged?.Invoke();
+    }
+
     public HashSet<uint> CollectUsedColors()
     {
         var used = new HashSet<uint>();

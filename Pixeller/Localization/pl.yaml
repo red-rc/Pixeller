@@ -141,10 +141,9 @@ localPairs:
   EncoderError: "Koder formatu nie obsługuje tej głębi bitowej"
   ImageLoadingError: "Wystąpił błąd podczas ładowania obrazu. Plik może być uszkodzony lub mieć nieobsługiwany format."
   Rename: Zmień nazwę
-  Duplicate: Duplikuj
   CreateGroup: Utwórz grupę
   MergeLayers: Scal warstwy
   Transform: Przekształć
-  Export: Eksportuj
   FiltersCorrection: Filtry i korekcja
-  Delete: Usuń
+  PaletteImportError: Nie udało się zaimportować palety. Plik jest nieprawidłowy lub nieobsługiwany.
+  PaletteExportError: Nie udało się wyeksportować palety.

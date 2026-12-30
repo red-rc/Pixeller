@@ -141,10 +141,9 @@ localPairs:
   EncoderError: "格式编码器不支持此位深度"
   ImageLoadingError: "加载图像时发生错误。文件可能已损坏或采用不支持的格式。"
   Rename: 重命名
-  Duplicate: 创建副本
   CreateGroup: 创建组
   MergeLayers: 合并图层
   Transform: 变换
-  Export: 导出
   FiltersCorrection: 滤镜与校正
-  Delete: 删除
+  PaletteImportError: 导入调色板失败。文件无效或不受支持。
+  PaletteExportError: 导出调色板失败。

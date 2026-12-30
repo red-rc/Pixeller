@@ -141,10 +141,9 @@ localPairs:
   EncoderError: "De formaat-encoder ondersteunt deze bitdiepte niet"
   ImageLoadingError: "Er is een fout opgetreden tijdens het laden van de afbeelding. Het bestand is mogelijk beschadigd of heeft een niet-ondersteund formaat."
   Rename: Naam wijzigen
-  Duplicate: Dupliceren
   CreateGroup: Groep maken
   MergeLayers: Lagen samenvoegen
   Transform: Transformeren
-  Export: Exporteren
   FiltersCorrection: Filters en correctie
-  Delete: Verwijderen
+  PaletteImportError: Kan palet niet importeren. Het bestand is ongeldig of wordt niet ondersteund.
+  PaletteExportError: Kan palet niet exporteren.

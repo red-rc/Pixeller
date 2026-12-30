@@ -141,10 +141,9 @@ localPairs:
   EncoderError: "Format encoder doesn't support this bit depth"
   ImageLoadingError: "An error occurred while loading the image. The file may be corrupted or in an unsupported format."
   Rename: Rename
-  Duplicate: Duplicate
   CreateGroup: Create Group
   MergeLayers: Merge Layers
   Transform: Transform
-  Export: Export
   FiltersCorrection: Filters & Correction
-  Delete: Delete
+  PaletteImportError: "Failed to import palette. The file is invalid or unsupported."
+  PaletteExportError: Failed to export palette.

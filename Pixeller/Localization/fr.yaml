@@ -141,10 +141,9 @@ localPairs:
   EncoderError: "L'encodeur de format ne prend pas en charge cette profondeur de bits"
   ImageLoadingError: "Une erreur s'est produite lors du chargement de l'image. Le fichier est peut-être corrompu ou dans un format non pris en charge."
   Rename: Renommer
-  Duplicate: Dupliquer
   CreateGroup: Créer un groupe
   MergeLayers: Fusionner les calques
   Transform: Transformer
-  Export: Exporter
   FiltersCorrection: Filtres et correction
-  Delete: Supprimer
+  PaletteImportError: Échec de l'importation de la palette. Le fichier est invalide ou non pris en charge.
+  PaletteExportError: Échec de l'exportation de la palette.

@@ -141,10 +141,9 @@ localPairs:
   EncoderError: "Biçim kodlayıcısı bu bit derinliğini desteklemiyor"
   ImageLoadingError: "Görüntü yüklenirken bir hata oluştu. Dosya bozuk olabilir veya desteklenmeyen bir biçimde olabilir."
   Rename: Yeniden Adlandır
-  Duplicate: Çoğalt
   CreateGroup: Grup Oluştur
   MergeLayers: Katmanları Birleştir
   Transform: Dönüştür
-  Export: Dışa Aktar
   FiltersCorrection: Filtreler ve Düzeltme
-  Delete: Sil
+  PaletteImportError: Palet içe aktarılamadı. Dosya geçersiz veya desteklenmiyor.
+  PaletteExportError: Palet dışa aktarılamadı.

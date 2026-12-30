@@ -141,10 +141,9 @@ localPairs:
   EncoderError: "لا يدعم مُشفّر التنسيق عمق البت هذا"
   ImageLoadingError: "حدث خطأ أثناء تحميل الصورة. قد يكون الملف تالفًا أو بتنسيق غير مدعوم."
   Rename: إعادة تسمية
-  Duplicate: تكرار
   CreateGroup: إنشاء مجموعة
   MergeLayers: دمج الطبقات
   Transform: تحويل
-  Export: تصدير
   FiltersCorrection: المرشحات والتصحيح
-  Delete: حذف
+  PaletteImportError: فشل استيراد اللوحة. الملف غير صالح أو غير مدعوم.
+  PaletteExportError: فشل تصدير اللوحة.

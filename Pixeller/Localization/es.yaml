@@ -141,10 +141,9 @@ localPairs:
   EncoderError: "El codificador de formato no admite esta profundidad de bits"
   ImageLoadingError: "Se produjo un error al cargar la imagen. El archivo puede estar dañado o tener un formato no compatible."
   Rename: Cambiar nombre
-  Duplicate: Duplicar
   CreateGroup: Crear grupo
   MergeLayers: Combinar capas
   Transform: Transformar
-  Export: Exportar
   FiltersCorrection: Filtros y corrección
-  Delete: Eliminar
+  PaletteImportError: No se pudo importar la paleta. El archivo no es válido o no es compatible.
+  PaletteExportError: No se pudo exportar la paleta.

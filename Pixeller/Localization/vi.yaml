@@ -141,10 +141,9 @@ localPairs:
   EncoderError: "Bộ mã hóa định dạng không hỗ trợ độ sâu bit này"
   ImageLoadingError: "Đã xảy ra lỗi khi tải hình ảnh. Tệp có thể bị hỏng hoặc ở định dạng không được hỗ trợ."
   Rename: Đổi tên
-  Duplicate: Nhân bản
   CreateGroup: Tạo nhóm
   MergeLayers: Hợp nhất lớp
   Transform: Biến đổi
-  Export: Xuất
   FiltersCorrection: Bộ lọc và hiệu chỉnh
-  Delete: Xóa
+  PaletteImportError: Không thể nhập bảng màu. Tệp không hợp lệ hoặc không được hỗ trợ.
+  PaletteExportError: Không thể xuất bảng màu.

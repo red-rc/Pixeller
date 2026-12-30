@@ -141,10 +141,9 @@ localPairs:
   EncoderError: "형식 인코더가 이 비트 심도를 지원하지 않습니다"
   ImageLoadingError: "이미지를 불러오는 중 오류가 발생했습니다. 파일이 손상되었거나 지원되지 않는 형식일 수 있습니다."
   Rename: 이름 바꾸기
-  Duplicate: 복제
   CreateGroup: 그룹 만들기
   MergeLayers: 레이어 병합
   Transform: 변환
-  Export: 내보내기
   FiltersCorrection: 필터 및 보정
-  Delete: 삭제
+  PaletteImportError: 팔레트를 가져오지 못했습니다. 파일이 잘못되었거나 지원되지 않습니다.
+  PaletteExportError: 팔레트를 내보내지 못했습니다.

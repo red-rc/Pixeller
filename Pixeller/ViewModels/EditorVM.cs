@@ -149,6 +149,23 @@ public partial class EditorVM : ViewBase, IDisposable
 
     private void ClearUnusedColors() => LayerManager.ClearUnusedColors(Model.Palette);
 
+    public IReversibleOperation ApplyPaletteReplace(IReadOnlyList<Color> newColors)
+    {
+        if (Model.Palette is not { } palette)
+            throw new InvalidOperationException("Image palette is null.");
+
+        var operation = new ReplacePaletteOperation(Model, LayerManager, palette, newColors);
+        operation.Apply();
+        return operation;
+    }
+
+    public IReversibleOperation ApplyImageModeChange(ImagePropertiesUCVM imageProps, PixelModel preparedModel)
+    {
+        var operation = new ImageModeChangeOperation(this, imageProps, preparedModel);
+        operation.Apply();
+        return operation;
+    }
+
     private void AttachPalette(Palette? palette)
     {
         if (_disposed || ReferenceEquals(_subscribedPalette, palette)) return;

@@ -73,24 +73,8 @@ public class ImagePropertiesVM : ViewBase
         {
             if (!isExport)
             {
-                ImageProps.SaveTo(editorVM, model);
-                editorVM.Canvas?.InvalidatePixels();
-
-                var mode = editorVM.Model.ColorMode;
-                var layers = editorVM.LayerManager;
-
-                if (mode == ColorMode.Indexed && editorVM.Model.Palette is not null)
-                    layers.ToIndexed(editorVM.Model.Palette, editorVM.Model.Width);
-                else if (mode == ColorMode.L)
-                    layers.ToGrayscale();
-                else if (mode == ColorMode.LA)
-                    layers.ToGrayscaleAlpha();
-                else if (mode is ColorMode.RGB or ColorMode.BGR)
-                    layers.ToRgb();
-                else if (mode == ColorMode.RG)
-                    layers.ToRedGreen();
-                else if (mode == ColorMode.A)
-                    layers.ToAlpha();
+                // Undo history is not wired yet, so dispose the operation after applying it.
+                using var op = editorVM.ApplyImageModeChange(ImageProps, model);
             }
             else
             {

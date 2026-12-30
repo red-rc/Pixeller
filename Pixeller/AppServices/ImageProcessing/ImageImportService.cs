@@ -20,39 +20,13 @@ namespace Pixeller.AppServices.ImageProcessing;
 
 public static class ImageImportService
 {
-    private static readonly List<FilePickerFileType> ImportFileTypes =
-    [
-        new(LocalizationService.Get("SupportedFormats"))
-        {
-            Patterns = ["*.png", "*.jpg", "*.jpeg", "*.bmp", "*.gif",
-                        "*.tif", "*.tiff", "*.svg", "*.dds", "*.webp",
-                        "*.avif", "*.heif", "*.tga", "*.pbm", "*.qoi", "*.dcm", "*.dicom", "*.pdf", "*.ico"]
-        },
-        new($"PNG {LocalizationService.Get("Image")}")              { Patterns = ["*.png"] },
-        new($"JPEG {LocalizationService.Get("Image")}")             { Patterns = ["*.jpg", "*.jpeg"] },
-        new($"Bitmap {LocalizationService.Get("Image")}")           { Patterns = ["*.bmp"] },
-        new($"GIF {LocalizationService.Get("Image")}")              { Patterns = ["*.gif"] },
-        new($"TIFF {LocalizationService.Get("Image")}")             { Patterns = ["*.tif", "*.tiff"] },
-        new($"SVG {LocalizationService.Get("Image")}")              { Patterns = ["*.svg"] },
-        new($"WebP {LocalizationService.Get("Image")}")             { Patterns = ["*.webp"] },
-        new($"DDS {LocalizationService.Get("Image")}")              { Patterns = ["*.dds"] },
-        new($"AVIF {LocalizationService.Get("Image")}")             { Patterns = ["*.avif"] },
-        new($"HEIF {LocalizationService.Get("Image")}")             { Patterns = ["*.heif"] },
-        new($"TGA {LocalizationService.Get("Image")}")              { Patterns = ["*.tga"] },
-        new($"Portable {LocalizationService.Get("Image")}")         { Patterns = ["*.pbm"] },
-        new($"QOI {LocalizationService.Get("Image")}")              { Patterns = ["*.qoi"] },
-        new($"DICOM {LocalizationService.Get("Image")}")            { Patterns = ["*.dcm", "*.dicom"] },
-        new($"PDF {LocalizationService.Get("Document")}")           { Patterns = ["*.pdf"] },
-        new($"Icon")                                                { Patterns = ["*.ico"] }
-    ];
-
     public static async Task<IStorageFile?> PickImportFileAsync()
     {
         var loadOptions = new FilePickerOpenOptions
         {
-            Title = $"{LocalizationService.Get("ImportImage")}",
+            Title = LocalizationService.Get("ImportImage"),
             AllowMultiple = false,
-            FileTypeFilter = ImportFileTypes
+            FileTypeFilter = ImageFileFormats.CreateImportFileTypes()
         };
 
         if (Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime desktop)
@@ -99,10 +73,10 @@ public static class ImageImportService
             return buffer;
         });
 
-        var ext = !string.IsNullOrEmpty(fileName) ? Path.GetExtension(fileName).ToLowerInvariant() : string.Empty;
+        var ext = ImageFileFormats.GetFileExtension(fileName);
         var name = Path.GetFileNameWithoutExtension(fileName);
 
-        if (ext == ".svg")
+        if (ext == ImageFileFormats.SvgExtension)
         {
             var (svgModel, svgError) = await Task.Run(() =>
             {
@@ -125,7 +99,7 @@ public static class ImageImportService
 
             return svgModel;
         }
-        else if (ext is ".dcm" or ".dicom")
+        else if (ext is ImageFileFormats.DcmExtension or ImageFileFormats.DicomExtension)
         {
             var (dicomModel, dicomError) = await Task.Run(() =>
             {
@@ -148,7 +122,7 @@ public static class ImageImportService
 
             return dicomModel;
         }
-        else if (ext == ".pdf")
+        else if (ext == ImageFileFormats.PdfExtension)
         {
             var (pdfModel, pdfError) = await Task.Run(() =>
             {
@@ -171,7 +145,7 @@ public static class ImageImportService
 
             return pdfModel;
         }
-        else if (ext == ".dds")
+        else if (ext == ImageFileFormats.DdsExtension)
         {
             var (ddsModel, ddsError) = await Task.Run(() =>
             {
@@ -195,7 +169,7 @@ public static class ImageImportService
             return ddsModel;
         }
 
-        else if (ext is ".tif" or ".tiff" && TiffCmykService.IsCmyk(ms))
+        else if (ext is ImageFileFormats.TifExtension or ImageFileFormats.TiffExtension && TiffCmykService.IsCmyk(ms))
         {
             var (tiffModel, tiffError) = await Task.Run(() =>
             {
@@ -223,7 +197,7 @@ public static class ImageImportService
         {
             ms.Position = 0;
 
-            if (ext == ".ico")
+            if (ext == ImageFileFormats.IcoExtension)
             {
                 var extracted = IcoService.ExtractLargestImage(ms);
                 if (extracted is null) return (null, null, $"{LocalizationService.Get("InvalidICO")}");
@@ -299,7 +273,7 @@ public static class ImageImportService
         if (model is not null)
         {
             model.Name = name;
-            model.Extension = string.IsNullOrEmpty(ext) ? (detectedExt ?? "png") : ext.TrimStart('.');
+            model.Extension = ImageFileFormats.NormalizeImportExtension(ext, detectedExt);
         }
 
         return model;

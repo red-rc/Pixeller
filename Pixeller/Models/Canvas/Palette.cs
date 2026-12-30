@@ -28,6 +28,12 @@ public class Palette(List<Color> colors, PaletteQuantization? quantizationMethod
         }
     }
 
+    public void ReplaceColors(IReadOnlyList<Color> newColors)
+    {
+        Colors = [.. newColors];
+        ColorsChanged?.Invoke(this, EventArgs.Empty);
+    }
+
     public void AddColor(Color color)
     {
         Colors.Add(color);

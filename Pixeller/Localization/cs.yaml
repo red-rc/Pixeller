@@ -141,10 +141,9 @@ localPairs:
   EncoderError: "Kodér formátu tuto bitovou hloubku nepodporuje"
   ImageLoadingError: "Při načítání obrázku došlo k chybě. Soubor může být poškozený nebo v nepodporovaném formátu."
   Rename: Přejmenovat
-  Duplicate: Duplikovat
   CreateGroup: Vytvořit skupinu
   MergeLayers: Sloučit vrstvy
   Transform: Transformovat
-  Export: Exportovat
   FiltersCorrection: Filtry a korekce
-  Delete: Odstranit
+  PaletteImportError: Nepodařilo se importovat paletu. Soubor je neplatný nebo nepodporovaný.
+  PaletteExportError: Nepodařilo se exportovat paletu.

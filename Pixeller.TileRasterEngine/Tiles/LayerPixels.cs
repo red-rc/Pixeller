@@ -19,12 +19,12 @@ public sealed class LayerPixels : IDisposable
     public static LayerPixels Uniform(int width, int height, SKColor fillColor) => new(TileGrid.Uniform(width, height, fillColor));
     public LayerPixels Clone() => new(Grid.Clone());
 
-    private TilePainter.PaintStroke? _stroke;
+    private PaintStroke? _stroke;
 
     public void BeginStroke(SKColor color, bool erase = false, byte eraseStrength = 255)
     {
         _stroke?.Dispose();
-        _stroke = new TilePainter.PaintStroke(Grid, color, erase, eraseStrength);
+        _stroke = new PaintStroke(Grid, color, erase, eraseStrength);
     }
 
     public void CancelStroke()

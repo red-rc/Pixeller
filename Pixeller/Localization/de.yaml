@@ -141,10 +141,9 @@ localPairs:
   EncoderError: "Der Format-Encoder unterstützt diese Bittiefe nicht"
   ImageLoadingError: "Beim Laden des Bildes ist ein Fehler aufgetreten. Die Datei ist möglicherweise beschädigt oder hat ein nicht unterstütztes Format."
   Rename: Umbenennen
-  Duplicate: Duplizieren
   CreateGroup: Gruppe erstellen
   MergeLayers: Ebenen zusammenführen
   Transform: Transformieren
-  Export: Exportieren
   FiltersCorrection: Filter & Korrektur
-  Delete: Löschen
+  PaletteImportError: Import der Palette fehlgeschlagen. Die Datei ist ungültig oder wird nicht unterstützt.
+  PaletteExportError: Export der Palette fehlgeschlagen.

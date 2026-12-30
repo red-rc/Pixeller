@@ -1,16 +1,23 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Pixeller.AppServices;
 using Pixeller.AppServices.Bitmap;
+using Pixeller.AppServices.PaletteProcessing;
+using Pixeller.AppServices.Shell;
 using Pixeller.Models.Canvas;
 using Pixeller.UI;
+using Pixeller.ViewModels;
 using ReactiveUI.SourceGenerators;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Reactive.Linq;
 using System.Windows.Input;
@@ -122,6 +129,7 @@ public partial class PalettePanel : UserControl
     private Palette? _subscribedPalette;
     private int _lastPaletteCount = -1;
     private int _lastIndexedCapacity = -1;
+    private bool _busy;
 
     static PalettePanel()
     {
@@ -152,6 +160,8 @@ public partial class PalettePanel : UserControl
         InitializeComponent();
         PART_CleanUpBtn.Click += OnCleanUpClick;
         PART_CleanUpBtn.IsEnabled = IsIndexedMode;
+        PART_ImportBtn.Click += OnImportClick;
+        PART_ExportBtn.Click += OnExportClick;
 
         _flyout = new Flyout
         {
@@ -218,7 +228,7 @@ public partial class PalettePanel : UserControl
     private void OnPaletteColorsChanged(object? sender, EventArgs e)
     {
         if (_visualAttached && IsIndexedMode)
-            RefreshPaletteState();
+            Load();
     }
 
     private void CancelPendingOpen()
@@ -557,6 +567,154 @@ public partial class PalettePanel : UserControl
 
         PickedColor = newColor;
         _flyout.Hide();
+    }
+
+    private async void OnImportClick(object? sender, RoutedEventArgs e)
+    {
+        if (_busy) return;
+        _busy = true;
+
+        try
+        {
+            var indexedMode = IsIndexedMode;
+            if (indexedMode && ImagePalette is null)
+            {
+                await ActionService.ShowError(
+                    LocalizationService.Get("InvalidPalette"),
+                    LocalizationService.Get("MessageTitle"));
+                return;
+            }
+
+            var host = GetFileDialogHost();
+            if (host is null) return;
+
+            var maxColors = Math.Min(PaletteService.GetPaletteMaxColorCount(CurrentBitDepth), SwatchCount);
+            var options = new FilePickerOpenOptions
+            {
+                Title = LocalizationService.Get("Import"),
+                AllowMultiple = false,
+                FileTypeFilter = PaletteFileFormats.CreateImportFileTypes()
+            };
+
+            var files = await host.StorageProvider.OpenFilePickerAsync(options);
+            if (files.Count == 0 || files[0] is null) return;
+
+            var imported = await PaletteFileService.ImportAsync(files[0], maxColors);
+            if (indexedMode)
+            {
+                if (Services.Navigation.GetViewModel() is not EditorVM editorVM) return;
+                using var op = editorVM.ApplyPaletteReplace(imported);
+            }
+            else
+                ApplyLocalPaletteImport(imported);
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception)
+        {
+            await ActionService.ShowError(
+                LocalizationService.Get("PaletteImportError"),
+                LocalizationService.Get("MessageTitle"));
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async void OnExportClick(object? sender, RoutedEventArgs e)
+    {
+        if (_busy) return;
+        _busy = true;
+
+        try
+        {
+            var indexedMode = IsIndexedMode;
+            List<Color> snapshot;
+
+            if (indexedMode)
+            {
+                if (ImagePalette is not { } palette) return;
+                if (palette.Colors.Count == 0)
+                {
+                    await ActionService.ShowError(
+                        LocalizationService.Get("InvalidPalette"),
+                        LocalizationService.Get("MessageTitle"));
+                    return;
+                }
+
+                snapshot = [.. palette.Colors];
+            }
+            else
+            {
+                snapshot = GetLocalPaletteColors();
+                if (snapshot.Count == 0) return;
+            }
+
+            var host = GetFileDialogHost();
+            if (host is null) return;
+
+            var options = new FilePickerSaveOptions
+            {
+                Title = LocalizationService.Get("Export"),
+                SuggestedFileName = "palette",
+                DefaultExtension = "gpl",
+                FileTypeChoices = PaletteFileFormats.CreateExportFileTypes()
+            };
+
+            var file = await host.StorageProvider.SaveFilePickerAsync(options);
+            if (file is null) return;
+
+            var extension = Path.GetExtension(file.Name);
+            await PaletteFileService.ExportAsync(file, extension, snapshot);
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception)
+        {
+            await ActionService.ShowError(
+                LocalizationService.Get("PaletteExportError"),
+                LocalizationService.Get("MessageTitle"));
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private void ApplyLocalPaletteImport(List<Color> imported)
+    {
+        for (var index = 0; index < SwatchCount; index++)
+        {
+            var slotColor = index < imported.Count ? imported[index] : (Color?)null;
+            _localSlots[index] = slotColor is { } color && color != Colors.Transparent ? color : null;
+        }
+
+        Load();
+    }
+
+    private List<Color> GetLocalPaletteColors()
+    {
+        var colors = new List<Color>();
+        for (var index = 0; index < SwatchCount; index++)
+        {
+            if (_localSlots[index] is { } color)
+                colors.Add(color);
+        }
+
+        return colors;
+    }
+
+    private TopLevel? GetFileDialogHost()
+    {
+        var topLevel = TopLevel.GetTopLevel(this);
+        return topLevel is not null
+            ? topLevel
+            : Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop
+            ? desktop.Windows.FirstOrDefault(w => w.IsActive)
+            : null;
     }
 
     // The picker has alpha disabled, so editing a transparent slot keeps A=0; promote it so saving replaces the colour.
