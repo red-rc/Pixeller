@@ -1,19 +1,24 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using Pixeller.AppServices;
 using Pixeller.AppServices.EditorUI;
+using Pixeller.Helpers;
+using Pixeller.TileRasterEngine;
 using Pixeller.ViewModels;
 using System.Linq;
 using Pixeller.AppServices.Shell;
 
 namespace Pixeller.Controls.Views;
 
-public partial class StartMenuView : UserControl
+public partial class StartMenuView : UserControl, IMipPrewarmHost
 {
     private readonly ImageDropHandler _dropHandler;
+    private TilePrewarmState? _prewarmState;
 
     public StartMenuView()
     {
@@ -29,6 +34,30 @@ public partial class StartMenuView : UserControl
         AddHandler(KeyDownEvent, OnHotkeys, RoutingStrategies.Tunnel);
 
         AttachedToVisualTree += (_, _) => Dispatcher.UIThread.Post(() => Focus());
+    }
+
+    void IMipPrewarmHost.SetPrewarmState(TilePrewarmState? state) => _prewarmState = state;
+
+    public override void Render(DrawingContext context)
+    {
+        base.Render(context);
+
+        if (_prewarmState is { } state)
+            context.Custom(new TilePrewarmOperation(state));
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        MipPrewarmHelper.Register(this);
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        MipPrewarmHelper.Unregister(this);
+        _prewarmState?.Abandon();
+        _prewarmState = null;
+        base.OnDetachedFromVisualTree(e);
     }
 
     private void OnDragOver(object? sender, DragEventArgs e) => _dropHandler.HandleDragOver(e);

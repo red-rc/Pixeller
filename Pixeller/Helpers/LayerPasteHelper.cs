@@ -42,6 +42,8 @@ public static class LayerPasteHelper
             index = activeLayerItem is not null ? vm.LayerItems.IndexOf(activeLayerItem) : 0;
         }
 
+        await MipPrewarmHelper.PrewarmAsync(newLayer.Pixels);
+
         layerManager.Layers.Insert(index, newLayer);
         vm.SelectLayerItem(vm.LayerItems.FirstOrDefault(x => x.Layer == newLayer));
 

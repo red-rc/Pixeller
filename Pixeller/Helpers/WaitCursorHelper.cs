@@ -22,12 +22,6 @@ public static class WaitCursorHelper
         }, setWaitVisual, msDelay);
     }
 
-    public static Task<T> RunWithWaitCursorAsync<T>(Task<T> task, Action<bool> setWaitVisual, int msDelay = 300)
-    {
-        ArgumentNullException.ThrowIfNull(task);
-        return RunWithWaitCursorAsync(() => task, setWaitVisual, msDelay);
-    }
-
     public static async Task<T> RunWithWaitCursorAsync<T>(Func<Task<T>> work, Action<bool> setWaitVisual, int msDelay = 300)
     {
         ArgumentNullException.ThrowIfNull(work);

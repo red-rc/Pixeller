@@ -41,7 +41,6 @@ public static class ActionService
         var model = await ImageImportService.GetPixelModelFromFile(file);
         if (model is null) return null;
 
-        reportProgress?.Invoke(100);
         var editor = await EditorVM.CreateAsync(model);
         return editor;
     }
@@ -52,7 +51,6 @@ public static class ActionService
         var model = await ClipboardImageService.GetModel(clipboard);
         if (model is null) return null;
 
-        reportProgress?.Invoke(100);
         var editor = await EditorVM.CreateAsync(model);
         return editor;
     }

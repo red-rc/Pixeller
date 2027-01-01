@@ -2,6 +2,7 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Pixeller.AppServices;
@@ -10,6 +11,7 @@ using Pixeller.AppServices.ImageProcessing;
 using Pixeller.AppServices.Shell;
 using Pixeller.Helpers;
 using Pixeller.Models.Canvas;
+using Pixeller.TileRasterEngine;
 using Pixeller.ViewModels;
 using System;
 using System.Collections.Generic;
@@ -19,9 +21,10 @@ using System.Threading.Tasks;
 
 namespace Pixeller.Controls.Views;
 
-public partial class EditorView : UserControl
+public partial class EditorView : UserControl, IMipPrewarmHost
 {
     private readonly LayoutManager _layoutManager;
+    private TilePrewarmState? _prewarmState;
     private readonly TooltipManager _tooltipManager;
     private readonly ImageDropHandler _dropHandler;
     private readonly PanelDragController _dragController;
@@ -99,9 +102,20 @@ public partial class EditorView : UserControl
         DataContextChanged += OnDataContextChanged;
     }
 
+    void IMipPrewarmHost.SetPrewarmState(TilePrewarmState? state) => _prewarmState = state;
+
+    public override void Render(DrawingContext context)
+    {
+        base.Render(context);
+
+        if (_prewarmState is { } state)
+            context.Custom(new TilePrewarmOperation(state));
+    }
+
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
+        MipPrewarmHelper.Register(this);
 
         SubscribeTopLevel();
         AttachViewModel();
@@ -127,6 +141,9 @@ public partial class EditorView : UserControl
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        MipPrewarmHelper.Unregister(this);
+        _prewarmState?.Abandon();
+        _prewarmState = null;
         UnsubscribeTopLevel();
         DisposeEditorSubscriptions();
         ViewModel?.EndImport();
@@ -215,8 +232,10 @@ public partial class EditorView : UserControl
             {
                 var errors = new List<string>();
                 var model = await ImageImportService.GetPixelModelFromFile(f, false, errors);
+
                 if (model is null && errors.Count == 0)
                     errors.Add(LocalizationService.Get("ImageLoadingError"));
+
                 return (Model: model, Errors: errors);
             }));
             if (ViewModel is null || LayerPanelControl.ViewModel is not { } panelVm) return;
@@ -229,7 +248,7 @@ public partial class EditorView : UserControl
                 await LayerPasteHelper.InsertPastedAsync(model, vm.LayerManager, panelVm, true);
 
                 if (results.Length > 2)
-                    vm.ProgressValue = 100.0 * (i + 1) / results.Length;
+                    vm.ReportProgress(100.0 * (i + 1) / results.Length);
             }
 
             foreach (var result in results)

@@ -3,6 +3,7 @@ using Avalonia.Media;
 using Pixeller.AppServices;
 using Pixeller.AppServices.Canvas;
 using Pixeller.AppServices.Tools;
+using Pixeller.Helpers;
 using Pixeller.Models.Canvas;
 using Pixeller.UI;
 using ReactiveUI.SourceGenerators;
@@ -148,6 +149,7 @@ public partial class EditorVM : ViewBase, IDisposable
         var layerManager = new LayerManager();
         layerManager.AddFirstLayer(layer);
 
+        await MipPrewarmHelper.PrewarmAsync(layer.Pixels);
         return new EditorVM(model, layerManager);
     }
 

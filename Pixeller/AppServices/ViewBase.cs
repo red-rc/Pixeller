@@ -1,4 +1,5 @@
-﻿using Pixeller.AppServices.Shell;
+﻿using Avalonia.Threading;
+using Pixeller.AppServices.Shell;
 using Pixeller.Helpers;
 using ReactiveUI.SourceGenerators;
 using System;
@@ -23,11 +24,21 @@ public abstract partial class ViewBase : ReactiveObject
 
         try
         {
-            var result = await WaitCursorHelper.RunWithWaitCursorAsync(load, v =>
+            var result = await WaitCursorHelper.RunWithWaitCursorAsync(async () =>
+            {
+                var loaded = await load();
+                if (loaded is not null)
+                {
+                    ProgressValue = 100;
+                    await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Render);
+                }
+
+                return loaded;
+            }, v =>
             {
                 IsImporting = v;
                 if (v) StartProgressLoop();
-            }, 500);
+            }, 300);
 
             if (result is null)
             {
@@ -47,6 +58,7 @@ public abstract partial class ViewBase : ReactiveObject
     public void ReportProgress(double value)
     {
         _progressTarget = Math.Max(_progressTarget, Math.Min(100, value));
+        if (value >= 100) ProgressValue = 100;
         if (IsImporting) StartProgressLoop();
     }
 
@@ -66,14 +78,12 @@ public abstract partial class ViewBase : ReactiveObject
     public void BeginImport(int fileCount)
     {
         ProgressValue = 0;
+        _progressTarget = 0;
         IsImporting = fileCount >= 3;
         IsWaitCursor = fileCount is >= 1 and <= 2;
 
         if (IsImporting)
-        {
-            _progressTarget = 100;
             StartProgressLoop();
-        }
     }
 
     public void EndImport()
