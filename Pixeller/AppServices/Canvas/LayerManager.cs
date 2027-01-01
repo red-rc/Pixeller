@@ -5,7 +5,6 @@ using Pixeller.AppServices.Bitmap.Quantization;
 using Pixeller.AppServices.ImageProcessing;
 using Pixeller.Models.Canvas;
 using Pixeller.TileRasterEngine.Tiles;
-using SkiaSharp;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -22,22 +21,9 @@ public class LayerManager : IDisposable
     // NotifyPixelsChanged with an unchanged Pixels reference is suppressed by WhenAnyValue.
     public event Action? PixelsChanged;
 
-    public LayerModel InitializeFirstLayer(
-        int width,
-        int height,
-        byte[]? data = null,
-        SKColor? fillColor = null,
-        string? layerName = null)
+    internal LayerModel AddFirstLayer(LayerModel layer)
     {
         Layers.Clear();
-
-        if (string.IsNullOrEmpty(layerName)) 
-            layerName = $"{LocalizationService.Get("Layer")} 1";
-
-        var layer = data != null
-            ? new LayerModel(width, height, data, layerName)
-            : new LayerModel(width, height, fillColor ?? SKColors.Transparent, layerName);
-
         Layers.Add(layer);
         ActiveLayer = layer;
         PixelsChanged?.Invoke();

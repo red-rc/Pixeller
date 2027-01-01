@@ -1,7 +1,11 @@
+using Avalonia.Input.Platform;
+using Avalonia.Platform.Storage;
+using Pixeller.AppServices.EditorUI;
 using Pixeller.AppServices.ImageProcessing;
 using Pixeller.Models.Canvas;
 using Pixeller.ViewModels;
 using Pixeller.Windows;
+using System;
 using System.Threading.Tasks;
 
 namespace Pixeller.AppServices.Shell;
@@ -13,7 +17,8 @@ public static class ActionService
         var model = await DialogService.ShowDialogAsync<CreateDialogWindow, PixelModel>();
         if (model is null) return;
 
-        Services.Navigation.NavigateTo(new EditorVM(model));
+        var editor = await EditorVM.CreateAsync(model);
+        Services.Navigation.NavigateTo(editor);
     }
 
     public static async Task ShowImportDialog()
@@ -23,11 +28,33 @@ public static class ActionService
 
         if (Services.Navigation.GetViewModel() is ViewBase vb)
         {
-            var model = await vb.RunLoadAsync(ImageImportService.GetPixelModelFromFile(file));
-            if (model is null) return;
+            var editor = await vb.RunLoadAsync(() => LoadEditorAsync(file, vb.ReportProgress));
+            if (editor is null) return;
 
-            Services.Navigation.NavigateTo(new EditorVM(model));
+            Services.Navigation.NavigateTo(editor);
         }
+    }
+
+    public static async Task<EditorVM?> LoadEditorAsync(IStorageFile? file, Action<double>? reportProgress = null)
+    {
+        reportProgress?.Invoke(90);
+        var model = await ImageImportService.GetPixelModelFromFile(file);
+        if (model is null) return null;
+
+        reportProgress?.Invoke(100);
+        var editor = await EditorVM.CreateAsync(model);
+        return editor;
+    }
+
+    public static async Task<EditorVM?> LoadClipboardEditorAsync(IClipboard? clipboard, Action<double>? reportProgress = null)
+    {
+        reportProgress?.Invoke(90);
+        var model = await ClipboardImageService.GetModel(clipboard);
+        if (model is null) return null;
+
+        reportProgress?.Invoke(100);
+        var editor = await EditorVM.CreateAsync(model);
+        return editor;
     }
 
     public static async Task ShowExportWindow(PixelModel model, EditorVM editorVM)

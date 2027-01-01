@@ -5,9 +5,9 @@ using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using Pixeller.AppServices;
 using Pixeller.AppServices.EditorUI;
-using Pixeller.AppServices.ImageProcessing;
 using Pixeller.ViewModels;
 using System.Linq;
+using Pixeller.AppServices.Shell;
 
 namespace Pixeller.Controls.Views;
 
@@ -44,10 +44,10 @@ public partial class StartMenuView : UserControl
         vm.DragBgOpacity = 0;
         vm.IsDragImageVisible = false;
 
-        var model = await vm.RunLoadAsync(ImageImportService.GetPixelModelFromFile(file));
-        if (model is null) return;
+        var editor = await vm.RunLoadAsync(() => ActionService.LoadEditorAsync(file, vm.ReportProgress));
+        if (editor is null) return;
 
-        Services.Navigation.NavigateTo(new EditorVM(model));
+        Services.Navigation.NavigateTo(editor);
     }
 
     public async void OnHotkeys(object? sender, KeyEventArgs e)
@@ -63,9 +63,9 @@ public partial class StartMenuView : UserControl
             return;
         }
 
-        var model = await vm.RunLoadAsync(ClipboardImageService.GetModel(clipboard), true);
-        if (model is null) return;
+        var editor = await vm.RunLoadAsync(() => ActionService.LoadClipboardEditorAsync(clipboard, vm.ReportProgress), true);
+        if (editor is null) return;
 
-        Services.Navigation.NavigateTo(new EditorVM(model));
+        Services.Navigation.NavigateTo(editor);
     }
 }

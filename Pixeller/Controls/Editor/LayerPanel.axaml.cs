@@ -138,11 +138,7 @@ public partial class LayerPanel : UserControl, ILayerPanelContext
 
         _transformSubscription = editorVM.WhenAnyValue(e => e.IsTransforming).Subscribe(isTransforming =>
         {
-            for (var i = 0; i < LayerListBox.ItemCount; i++)
-            {
-                if (LayerListBox.ContainerFromIndex(i) is ListBoxItem item)
-                    item.Classes.Set("disabled", isTransforming);
-            }
+            LayerListBox.Classes.Set("transforming", isTransforming);
         });
     }
 

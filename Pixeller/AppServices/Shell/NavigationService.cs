@@ -3,7 +3,7 @@ using Pixeller.ViewModels;
 
 namespace Pixeller.AppServices.Shell;
 
-public class NavigationService()
+public sealed class NavigationService()
 {
     private MainWindowVM _mainWindowVM = null!;
     public void Initialize(MainWindowVM mainWindowVM) => _mainWindowVM = mainWindowVM;

@@ -6,9 +6,11 @@ using Pixeller.AppServices.Tools;
 using Pixeller.Models.Canvas;
 using Pixeller.UI;
 using ReactiveUI.SourceGenerators;
+using SkiaSharp;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using System.Threading.Tasks;
 
 namespace Pixeller.ViewModels;
 
@@ -110,18 +112,6 @@ public partial class EditorVM : ViewBase, IDisposable
         }
 
         Canvas = canvas;
-
-        if (_layerManager.Layers.Count == 0)
-        {
-            if (Model.UniformFill is { } fillColor)
-                LayerManager.InitializeFirstLayer(Model.Width, Model.Height, fillColor: fillColor, layerName: Model.Name);
-            else
-                LayerManager.InitializeFirstLayer(Model.Width, Model.Height, data: Model.Data, layerName: Model.Name);
-        }
-
-        Model.Data = [];
-        Model.UniformFill = null;
-
         canvas.AttachLayerManager(LayerManager);
 
         _hoverPixelSubscription?.Dispose();
@@ -135,11 +125,38 @@ public partial class EditorVM : ViewBase, IDisposable
         });
     }
 
+    public static async Task<EditorVM> CreateAsync(PixelModel model)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+
+        var width = model.Width;
+        var height = model.Height;
+        var name = model.Name;
+
+        if (string.IsNullOrEmpty(name))
+            name = $"{LocalizationService.Get("Layer")} 1";
+
+        var data = model.Data;
+        var fillColor = model.UniformFill;
+
+        var layer = await Task.Run(() => fillColor is { } fill
+            ? new LayerModel(width, height, fill, name)
+            : data is not null
+            ? new LayerModel(width, height, data, name)
+            : new LayerModel(width, height, SKColors.Transparent, name));
+
+        var layerManager = new LayerManager();
+        layerManager.AddFirstLayer(layer);
+
+        return new EditorVM(model, layerManager);
+    }
+
     public EditorVM(PixelModel model, LayerManager? layerManager = null)
     {
         Model = model;
+        model.Data = [];
+        model.UniformFill = null;
         if (layerManager is not null) _layerManager = layerManager;
-        IsConfirmPanelVisible = false;
 
         this.WhenAnyValueUnsafe(vm => vm.IsConfirmPanelVisible).ToProperty(this, vm => vm.IsTransforming, out _isTransforming);
 

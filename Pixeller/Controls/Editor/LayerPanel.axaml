@@ -59,8 +59,10 @@
                     </Setter>
                 </Style>
 
-                <Style Selector="ListBoxItem.disabled">
-                    <Setter Property="IsHitTestVisible" Value="False"/>
+                <Style Selector="ListBox.transforming">
+                    <Style Selector="^ ListBoxItem">
+                        <Setter Property="IsHitTestVisible" Value="False"/>
+                    </Style>
                 </Style>
             
                 <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter">

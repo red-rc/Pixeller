@@ -240,6 +240,9 @@ public partial class EditorView : UserControl
         }
         finally
         {
+            if (_addedLayers.Count > 0)
+                vm.IsConfirmPanelVisible = true;
+
             InvalidateCanvas();
             vm.EndImport();
             Dispatcher.UIThread.Post(FocusRoot, DispatcherPriority.Input);
@@ -257,9 +260,6 @@ public partial class EditorView : UserControl
             var item = LayerPanelControl.ViewModel?.LayerItems.FirstOrDefault(x => x.Layer == layer);
             if (item is not null) LayerPanelControl.LayerListBox.SelectedItems?.Add(item);
         }
-
-        vm.IsConfirmPanelVisible = true;
-        FocusRoot();
     }
 
     private void AttachViewModel()

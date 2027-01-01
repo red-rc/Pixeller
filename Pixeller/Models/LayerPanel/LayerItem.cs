@@ -7,6 +7,7 @@ using Pixeller.Models.Canvas;
 using ReactiveUI.SourceGenerators;
 using System;
 using System.Reactive.Linq;
+using System.Threading.Tasks;
 
 namespace Pixeller.Models.LayerPanel;
 
@@ -103,12 +104,14 @@ public partial class LayerItem: ReactiveObject, IDisposable
             : BitmapInterpolationMode.None;
 
     private readonly IDisposable? _interpolationSubscription;
+    private int _thumbVersion;
+    private bool _disposed;
 
     public LayerItem(LayerModel layer)
     {
         Layer = layer;
 
-        _renderData = new PreviewData(layer.Width, layer.Height, CreateThumb(), null);
+        _renderData = new PreviewData(layer.Width, layer.Height, null, null);
         _name = layer.Name;
         _isVisible = layer.IsVisible;
         _isLocked = layer.IsLocked;
@@ -121,23 +124,36 @@ public partial class LayerItem: ReactiveObject, IDisposable
             .Subscribe(_ => this.RaisePropertyChanged(nameof(ThumbInterpolationMode)));
 
         Layer.ThumbnailUpdateRequested += UpdateThumb;
+        _ = UpdateThumbAsync();
     }
 
-    private WriteableBitmap CreateThumb()
-    {
-        var scale = Math.Min(1.0, (double)ThumbSize / Math.Max(Layer.Width, Layer.Height));
-        var thumbW = Math.Max(1, (int)(Layer.Width * scale));
-        var thumbH = Math.Max(1, (int)(Layer.Height * scale));
+    private void UpdateThumb() => _ = UpdateThumbAsync();
 
-        return BitmapService.CreateBitmap(Layer.Pixels.CreateThumbnail(thumbW, thumbH), thumbW, thumbH);
-    }
-
-    private void UpdateThumb()
+    private async Task UpdateThumbAsync()
     {
-        var bitmap = CreateThumb();
+        if (_disposed) return;
+
+        var layer = Layer;
+        var width = layer.Width;
+        var height = layer.Height;
+
+        var version = ++_thumbVersion;
+        var scale = Math.Min(1.0, (double)ThumbSize / Math.Max(1, Math.Max(width, height)));
+        var thumbW = Math.Max(1, (int)(width * scale));
+        var thumbH = Math.Max(1, (int)(height * scale));
+
+        // Retain the immutable tile refs on the UI thread; the sparse grid itself stays untouched.
+        using var snapshot = layer.Pixels.Clone();
+
+        var data = await Task.Run(() => snapshot.CreateThumbnail(thumbW, thumbH));
+
+        if (_disposed || version != _thumbVersion)
+            return;
+
+        var bitmap = BitmapService.CreateBitmap(data, thumbW, thumbH);
         var previous = RenderData.Bitmap;
-        RenderData.Width = Layer.Width;
-        RenderData.Height = Layer.Height;
+        RenderData.Width = width;
+        RenderData.Height = height;
         RenderData.Bitmap = bitmap;
         this.RaisePropertyChanged(nameof(ThumbWidth));
         this.RaisePropertyChanged(nameof(ThumbHeight));
@@ -147,6 +163,7 @@ public partial class LayerItem: ReactiveObject, IDisposable
 
     public void Dispose()
     {
+        _disposed = true;
         Layer.ThumbnailUpdateRequested -= UpdateThumb;
         _interpolationSubscription?.Dispose();
         RenderData.Bitmap?.Dispose();
