@@ -129,6 +129,7 @@ public partial class EditorView : UserControl
     {
         UnsubscribeTopLevel();
         DisposeEditorSubscriptions();
+        ViewModel?.EndImport();
         base.OnDetachedFromVisualTree(e);
     }
 
@@ -198,7 +199,7 @@ public partial class EditorView : UserControl
 
     private async void OnDrop(object? sender, DragEventArgs e)
     {
-        if (DataContext is not EditorVM vm || vm.IsTransforming) return;
+        if (DataContext is not EditorVM vm || vm.IsTransforming || vm.IsImporting || vm.IsWaitCursor) return;
 
         var files = ImageDropHandler.GetFiles(e).ToList();
 

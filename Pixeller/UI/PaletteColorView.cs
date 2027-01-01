@@ -35,7 +35,7 @@ public class PaletteColorView : ColorView
 
         _tabControl?.SelectionChanged += OnPaletteSelectionChanged;
 
-        DispatcherTimer.RunOnce(RealizeOverlayAtIdle, TimeSpan.FromMilliseconds(500), DispatcherPriority.ApplicationIdle);
+        DispatcherTimer.RunOnce(RealizeOverlayAtIdle, TimeSpan.FromMilliseconds(750), DispatcherPriority.ApplicationIdle);
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)

@@ -1,4 +1,5 @@
 ﻿using Pixeller.AppServices.Shell;
+using Pixeller.Helpers;
 using Pixeller.Models.Canvas;
 using ReactiveUI.SourceGenerators;
 using System;
@@ -8,19 +9,16 @@ namespace Pixeller.AppServices;
 
 public abstract partial class ViewBase : ReactiveObject
 {
-    [Reactive] public partial bool IsLoading { get; set; } = false;
     [Reactive] public partial bool IsImporting { get; set; } = false;
+    [Reactive] public partial bool IsExporting { get; set; } = false;
+    [Reactive] public partial bool IsWaitCursor { get; set; } = false;
     [Reactive] public partial double ProgressValue { get; set; } = 0;
 
     public async Task<PixelModel?> RunLoadAsync(Task<PixelModel?> load, bool showError = false)
     {
-        IsLoading = true;
-
         try
         {
-            PixelModel? model = null;
-            try { model = await load; }
-            catch (Exception) { model = null; }
+            var model = await WaitCursorHelper.RunWithWaitCursorAsync(load, v => IsImporting = v, 300);
 
             if (model is null)
             {
@@ -30,22 +28,31 @@ public abstract partial class ViewBase : ReactiveObject
 
             return model;
         }
-        finally { IsLoading = false; }
+        catch (Exception)
+        {
+            if (showError) await ActionService.ShowError(LocalizationService.Get("ImageLoadingError"));
+            return null;
+        }
     }
 
     public async Task RunExportAsync(Task load)
     {
-        IsLoading = true;
+        IsExporting = true;
+        IsWaitCursor = true;
 
         try { await load; }
-        finally { IsLoading = false; }
+        finally
+        {
+            IsExporting = false;
+            IsWaitCursor = false;
+        }
     }
 
     public void BeginImport(int fileCount)
     {
         ProgressValue = 0;
-        IsLoading = true;
-        IsImporting = fileCount > 2;
+        IsImporting = fileCount >= 3;
+        IsWaitCursor = fileCount is >= 1 and <= 2;
 
         if (IsImporting)
             _ = CrawlImportProgressAsync();
@@ -55,7 +62,7 @@ public abstract partial class ViewBase : ReactiveObject
     {
         ProgressValue = 100;
         IsImporting = false;
-        IsLoading = false;
+        IsWaitCursor = false;
     }
 
     private async Task CrawlImportProgressAsync()

@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:app="clr-namespace:Pixeller"
     xmlns:controls="clr-namespace:Pixeller.Controls.Image"
     xmlns:controlsGlobal="clr-namespace:Pixeller.Controls"
     xmlns:vm="clr-namespace:Pixeller.ViewModels"
@@ -17,6 +18,8 @@
     ExtendClientAreaToDecorationsHint="True"
     CanResize="False"
     WindowStartupLocation="CenterOwner"
+    app:WaitCursor.IsActive="{Binding IsWaitCursor}"
+    app:KeyboardLockBehavior.IsKeyboardLocked="{Binding IsBusy}"
     mc:Ignorable="d">
 
     <Window.Styles>
@@ -109,5 +112,6 @@
                     FontSize="20" />
             </Grid>
         </Grid>
+        <Grid Grid.RowSpan="2" Background="Transparent" IsVisible="{Binding IsBusy}" />
     </Grid>
 </Window>

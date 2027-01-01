@@ -20,6 +20,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reactive.Linq;
+using System.Threading.Tasks;
 using System.Windows.Input;
 
 namespace Pixeller.Controls.Editor;
@@ -73,6 +74,9 @@ public partial class PalettePanel : UserControl
     public static readonly StyledProperty<ICommand?> ClearUnusedColorsCommandProperty =
         AvaloniaProperty.Register<PalettePanel, ICommand?>(nameof(ClearUnusedColorsCommand));
 
+    public static readonly StyledProperty<bool> IsPaletteBusyProperty =
+        AvaloniaProperty.Register<PalettePanel, bool>(nameof(IsPaletteBusy));
+
     public Palette? ImagePalette
     {
         get => GetValue(ImagePaletteProperty);
@@ -103,6 +107,12 @@ public partial class PalettePanel : UserControl
         set => SetValue(ClearUnusedColorsCommandProperty, value);
     }
 
+    public bool IsPaletteBusy
+    {
+        get => GetValue(IsPaletteBusyProperty);
+        private set => SetValue(IsPaletteBusyProperty, value);
+    }
+
     private bool IsIndexedMode => CurrentColorMode == ColorMode.Indexed;
     private int IndexedCapacity => Math.Min(PaletteService.GetPaletteMaxColorCount(CurrentBitDepth), SwatchCount);
 
@@ -122,6 +132,7 @@ public partial class PalettePanel : UserControl
     private bool _pendingNewSlot;
     private bool _suppressPickerStore;
     private bool _visualAttached;
+    private InputElement? _waitCursorTarget;
     private int _selectedIndex = -1;
     private Border? _pendingBorder;
     private SwatchItem? _pendingSwatch;
@@ -129,7 +140,6 @@ public partial class PalettePanel : UserControl
     private Palette? _subscribedPalette;
     private int _lastPaletteCount = -1;
     private int _lastIndexedCapacity = -1;
-    private bool _busy;
 
     static PalettePanel()
     {
@@ -142,7 +152,7 @@ public partial class PalettePanel : UserControl
         CurrentColorModeProperty.Changed.AddClassHandler<PalettePanel>((p, _) =>
         {
             p._picker.CurrentColorMode = p.CurrentColorMode;
-            p.PART_CleanUpBtn?.IsEnabled = p.IsIndexedMode;
+            p.PART_CleanUpBtn?.IsEnabled = !p.IsPaletteBusy && p.IsIndexedMode;
             if (p._visualAttached) p.OnColorModeChanged();
         });
         CurrentBitDepthProperty.Changed.AddClassHandler<PalettePanel>((p, _) =>
@@ -153,6 +163,21 @@ public partial class PalettePanel : UserControl
         {
             if (p._visualAttached) p.RefreshPaletteState();
         });
+        IsPaletteBusyProperty.Changed.AddClassHandler<PalettePanel>((p, e) => p.OnPaletteBusyChanged((bool)e.NewValue!));
+    }
+
+    private void OnPaletteBusyChanged(bool busy)
+    {
+        if (busy)
+        {
+            _waitCursorTarget = (InputElement?)TopLevel.GetTopLevel(this) ?? this;
+            WaitCursor.SetIsActive(_waitCursorTarget, true);
+        }
+        else if (_waitCursorTarget is { } target)
+        {
+            WaitCursor.SetIsActive(target, false);
+            _waitCursorTarget = null;
+        }
     }
 
     public PalettePanel()
@@ -213,6 +238,13 @@ public partial class PalettePanel : UserControl
         _visualAttached = false;
         AttachPalette(null);
         _flyout.Hide();
+
+        if (_waitCursorTarget is { } target)
+        {
+            WaitCursor.SetIsActive(target, false);
+            _waitCursorTarget = null;
+        }
+
         base.OnDetachedFromVisualTree(e);
     }
 
@@ -269,12 +301,20 @@ public partial class PalettePanel : UserControl
 
     private void OnCleanUpClick(object? sender, RoutedEventArgs e)
     {
-        if (!IsIndexedMode) return;
+        if (IsPaletteBusy || !IsIndexedMode) return;
 
         if (ClearUnusedColorsCommand is { } command && command.CanExecute(null))
             command.Execute(null);
 
         RefreshPaletteState();
+    }
+
+    private void SetPaletteBusy(bool busy)
+    {
+        IsPaletteBusy = busy;
+        PART_ImportBtn.IsEnabled = !busy;
+        PART_ExportBtn.IsEnabled = !busy;
+        PART_CleanUpBtn.IsEnabled = !busy && IsIndexedMode;
     }
 
     private void RefreshPaletteState()
@@ -485,6 +525,7 @@ public partial class PalettePanel : UserControl
 
     private void OnSwatchPressed(object? sender, PointerPressedEventArgs e)
     {
+        if (IsPaletteBusy) return;
         if (sender is not Border { DataContext: SwatchItem swatch } border) return;
 
         RefreshPaletteState();
@@ -554,7 +595,7 @@ public partial class PalettePanel : UserControl
 
     private void OnSaveRequested()
     {
-        if (_editing is null || !IsIndexedMode || ImagePalette is not { } palette) return;
+        if (IsPaletteBusy || _editing is null || !IsIndexedMode || ImagePalette is not { } palette) return;
 
         var index = _editing.Index;
         var newColor = NormalizePickedColor(_picker.Color);
@@ -571,8 +612,8 @@ public partial class PalettePanel : UserControl
 
     private async void OnImportClick(object? sender, RoutedEventArgs e)
     {
-        if (_busy) return;
-        _busy = true;
+        if (IsPaletteBusy) return;
+        SetPaletteBusy(true);
 
         try
         {
@@ -597,16 +638,9 @@ public partial class PalettePanel : UserControl
             };
 
             var files = await host.StorageProvider.OpenFilePickerAsync(options);
-            if (files.Count == 0 || files[0] is null) return;
+            if (files.Count == 0 || files[0] is not { } file) return;
 
-            var imported = await PaletteFileService.ImportAsync(files[0], maxColors);
-            if (indexedMode)
-            {
-                if (Services.Navigation.GetViewModel() is not EditorVM editorVM) return;
-                using var op = editorVM.ApplyPaletteReplace(imported);
-            }
-            else
-                ApplyLocalPaletteImport(imported);
+            await ImportAndApplyAsync(file, maxColors, indexedMode);
         }
         catch (OperationCanceledException)
         {
@@ -619,14 +653,26 @@ public partial class PalettePanel : UserControl
         }
         finally
         {
-            _busy = false;
+            SetPaletteBusy(false);
         }
+    }
+
+    private async Task ImportAndApplyAsync(IStorageFile file, int maxColors, bool indexedMode)
+    {
+        var imported = await PaletteFileService.ImportAsync(file, maxColors);
+
+        if (indexedMode)
+        {
+            if (Services.Navigation.GetViewModel() is not EditorVM editorVM) return;
+            using var op = editorVM.ApplyPaletteReplace(imported);
+        }
+        else
+            ApplyLocalPaletteImport(imported);
     }
 
     private async void OnExportClick(object? sender, RoutedEventArgs e)
     {
-        if (_busy) return;
-        _busy = true;
+        if (IsPaletteBusy) return;
 
         try
         {
@@ -677,10 +723,6 @@ public partial class PalettePanel : UserControl
             await ActionService.ShowError(
                 LocalizationService.Get("PaletteExportError"),
                 LocalizationService.Get("MessageTitle"));
-        }
-        finally
-        {
-            _busy = false;
         }
     }
 

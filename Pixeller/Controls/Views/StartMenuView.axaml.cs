@@ -52,9 +52,7 @@ public partial class StartMenuView : UserControl
 
     public async void OnHotkeys(object? sender, KeyEventArgs e)
     {
-        if (e.KeyModifiers != KeyModifiers.Control || e.Key != Key.V) return;
-
-        if (DataContext is not StartMenuVM vm) return;
+        if (e.KeyModifiers != KeyModifiers.Control || e.Key != Key.V || DataContext is not StartMenuVM vm) return;
 
         var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
 

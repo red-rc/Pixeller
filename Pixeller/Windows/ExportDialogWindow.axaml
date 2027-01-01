@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:app="clr-namespace:Pixeller"
     xmlns:editor="clr-namespace:Pixeller.Controls.Editor"
     xmlns:controls="clr-namespace:Pixeller.Controls.Image"
     xmlns:controlsGlobal="clr-namespace:Pixeller.Controls"
@@ -17,6 +18,8 @@
     ExtendClientAreaToDecorationsHint="True"
     CanResize="False"
     WindowStartupLocation="CenterOwner"
+    app:WaitCursor.IsActive="{Binding IsWaitCursor}"
+    app:KeyboardLockBehavior.IsKeyboardLocked="{Binding IsBusy}"
     mc:Ignorable="d">
 
     <Grid RowDefinitions="Auto,*" Background="{DynamicResource SecondaryBackgroundColor}">
@@ -69,7 +72,6 @@
                     VerticalAlignment="Stretch"
                     Classes="CancelBtn"
                     IsCancel="True"
-                    IsEnabled="{Binding !IsLoading}"
                     Command="{Binding CancelCommand}"
                     Content="{DynamicResource Cancel}"
                     FontSize="20" />
@@ -81,23 +83,11 @@
                     HorizontalAlignment="Right"
                     VerticalAlignment="Stretch"
                     Classes="ConfirmBtn"
-                    IsEnabled="{Binding !IsLoading}"
                     Command="{Binding SaveCommand}"
                     Content="{DynamicResource Confirm}"
                     FontSize="20" />
             </Grid>
         </Grid>
-
-        <Grid Grid.RowSpan="2" IsHitTestVisible="False">
-            <ProgressBar
-                IsVisible="{Binding IsLoading}"
-                Width="300"
-                Height="30"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
-                Minimum="0"
-                Maximum="100"
-                IsIndeterminate="True" />
-        </Grid>
+        <Grid Grid.RowSpan="2" Background="Transparent" IsVisible="{Binding IsBusy}" />
     </Grid>
 </Window>
