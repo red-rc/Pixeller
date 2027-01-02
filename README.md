@@ -23,9 +23,9 @@ Pixeller ships as unsigned installers. Updates are manual: download and run the 
 1. Run `Pixeller-<version>-win-x64-Setup.exe` as administrator (accept the UAC prompt).
 2. If SmartScreen warns about an unknown publisher, choose **More info** → **Run anyway**.
 3. Pick the installation folder. Choose the **parent** folder, for example `D:\ProgramFiles\`, and the installer creates `D:\ProgramFiles\Pixeller\`.
-4. The optional tasks — desktop shortcut, `.pxd` file association, and the **Edit in Pixeller** image context-menu verb — are pre-ticked and can be unticked individually.
+4. The optional tasks — desktop shortcut, `.pxd` file association, and the **Edit in Pixeller** image context-menu verb — are pre-ticked and can be unticked individually. On Windows 11, **Edit in Pixeller** may appear under **Show more options**, and Pixeller is available under **Open with → Other options** for supported image formats.
 
-To update, run the new Setup over the existing installation; the previous folder and settings are reused (in-place upgrade). To uninstall, use **Apps & Features** in Windows Settings.
+To update, run the new Setup over the existing installation; the previous installation folder is reused and your settings are preserved (in-place upgrade). To uninstall, use **Apps & Features** in Windows Settings.
 
 ### Linux
 
@@ -58,6 +58,16 @@ To update, install the new `.deb` with `sudo apt install ./Pixeller-<new-version
 3. The `osx-x64` build runs under Rosetta 2 on Apple Silicon Macs.
 
 To update, open the new `.dmg`, drag the new `Pixeller.app` into **Applications**, and accept **Replace**.
+
+### Settings
+
+Settings are stored per user and are preserved across upgrades and uninstalls:
+
+- **Windows:** `%APPDATA%\Pixeller\settings.json`
+- **Linux:** `$XDG_CONFIG_HOME/Pixeller/settings.json` (defaults to `~/.config/Pixeller/settings.json`)
+- **macOS:** `~/Library/Application Support/Pixeller/settings.json`
+
+Deleting the per-user file restores the default settings on the next launch.
 
 ### `.pxd` files
 

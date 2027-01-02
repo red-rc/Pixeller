@@ -54,9 +54,6 @@ mkdir -p \
 
 cp -a "$PUBLISH_DIR"/. "$PKG_DIR/usr/lib/pixeller/"
 chmod +x "$PKG_DIR/usr/lib/pixeller/Pixeller"
-# Settings are resolved relative to the process working directory, not the install
-# directory; do not package a settings.json that upgrades/uninstalls would own.
-rm -f "$PKG_DIR/usr/lib/pixeller/settings.json"
 
 ln -s /usr/lib/pixeller/Pixeller "$PKG_DIR/usr/bin/pixeller"
 

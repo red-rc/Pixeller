@@ -28,7 +28,6 @@
 
   <ItemGroup>
     <Content Include="logo.ico" />
-    <Content Include="..\settings.json" Link="settings.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

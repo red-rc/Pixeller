@@ -13,7 +13,7 @@ namespace Pixeller.AppServices;
 
 public static class ResourceManager
 {
-    public const string AppVersion = "0.4.4";
+    public const string AppVersion = "0.4.5";
 
     /// <summary>
     /// Enables the single on-canvas FPS overlay. Debug builds turn it on;
@@ -33,8 +33,16 @@ public static class ResourceManager
         #endif
     }
 
-    public const string SettingsPath = "settings.json";
+    public static readonly string SettingsPath = ResolveSettingsPath();
     public static readonly string ThemesPath = Path.Combine(AppContext.BaseDirectory, "Styles", "themes.json");
+
+    private static string ResolveSettingsPath()
+    {
+        var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+        return string.IsNullOrEmpty(appData)
+            ? Path.Combine(AppContext.BaseDirectory, "settings.json")
+            : Path.Combine(appData, "Pixeller", "settings.json");
+    }
 
     public static List<PanelLayout> DefaultLayout { get; } =
     [

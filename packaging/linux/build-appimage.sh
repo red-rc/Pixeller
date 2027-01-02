@@ -76,9 +76,6 @@ fetch_tool "$LINUXDEPLOY_PLUGIN_APPIMAGE_URL" "$LINUXDEPLOY_PLUGIN_APPIMAGE_SHA2
 
 cp -a "$PUBLISH_DIR"/. "$APPDIR/usr/bin/"
 chmod +x "$APPDIR/usr/bin/Pixeller"
-# Settings are resolved relative to the process working directory, not the AppDir;
-# do not package a settings.json inside the read-only AppImage payload.
-rm -f "$APPDIR/usr/bin/settings.json"
 ln -s usr/bin/Pixeller "$APPDIR/AppRun"
 
 sed 's|^Exec=/usr/bin/pixeller|Exec=Pixeller|' "$SCRIPT_DIR/pixeller.desktop" > "$APPDIR/pixeller.desktop"

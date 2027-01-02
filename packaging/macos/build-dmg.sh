@@ -49,9 +49,6 @@ mkdir -p "$MACOS_DIR" "$RESOURCES_DIR"
 
 cp -a "$PUBLISH_DIR"/. "$MACOS_DIR/"
 chmod +x "$MACOS_DIR/Pixeller"
-# Settings are resolved relative to the process working directory, not the bundle;
-# do not ship a settings.json that replacing the app would overwrite or remove.
-rm -f "$MACOS_DIR/settings.json"
 cp "$SCRIPT_DIR/logo.icns" "$RESOURCES_DIR/logo.icns"
 sed "s/__VERSION__/${VERSION}/g" "$SCRIPT_DIR/Info.plist" > "$CONTENTS_DIR/Info.plist"
 plutil -lint "$CONTENTS_DIR/Info.plist"
