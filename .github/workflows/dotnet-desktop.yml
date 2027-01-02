@@ -3,6 +3,7 @@ name: Build and Release Pixeller
 on:
   push:
     branches: [ "master" ]
+  workflow_dispatch:
 
 jobs:
   version:
@@ -10,6 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       tag: ${{ steps.version.outputs.tag }}
+      version: ${{ steps.version.outputs.version }}
       exists: ${{ steps.version.outputs.exists }}
     steps:
       - name: Checkout code
@@ -31,31 +33,30 @@ jobs:
             EXISTS=false
           fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "exists=$EXISTS" >> "$GITHUB_OUTPUT"
           echo "App version: $VERSION; tag: $TAG; exists: $EXISTS"
 
   build:
     name: Build for ${{ matrix.target }}
     needs: version
-    if: needs.version.outputs.exists == 'false'
+    if: github.event_name == 'workflow_dispatch' || needs.version.outputs.exists == 'false'
     strategy:
       matrix:
         include:
           - target: win-x64
             os: windows-latest
-            archive-name: Pixeller-win-x64.zip
           - target: linux-x64
             os: ubuntu-latest
-            archive-name: Pixeller-linux-x64.tar.gz
           - target: osx-x64
             os: macos-latest
-            archive-name: Pixeller-osx-x64.tar.gz
 
     runs-on: ${{ matrix.os }}
 
     env:
       Project_Path: Pixeller.Desktop/Pixeller.Desktop.csproj
       Output_Path: output/${{ matrix.target }}
+      App_Version: ${{ needs.version.outputs.version }}
 
     steps:
       - name: Checkout code
@@ -79,27 +80,76 @@ jobs:
           -p:TrimMode=full
           -o ${{ env.Output_Path }}
 
-      - name: Archive Windows Build (ZIP)
-        if: matrix.os == 'windows-latest'
+      - name: Install Inno Setup
+        if: matrix.target == 'win-x64'
+        shell: pwsh
+        run: choco install innosetup -y --no-progress
+
+      - name: Build Windows Installer
+        if: matrix.target == 'win-x64'
         shell: pwsh
         run: |
-          Compress-Archive -Path "${{ env.Output_Path }}/*" -DestinationPath "${{ matrix.archive-name }}"
+          $roots = @(${env:ProgramFiles(x86)}, $env:ProgramFiles) | Where-Object { $_ }
+          $candidates = foreach ($root in $roots) {
+            foreach ($folder in @("Inno Setup 6", "Inno Setup 7")) {
+              Join-Path (Join-Path $root $folder) "ISCC.exe"
+            }
+          }
+          $iscc = $candidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+          if (-not $iscc) {
+            throw "ISCC.exe not found. Searched: $($candidates -join '; ')"
+          }
+          $version = "${{ env.App_Version }}"
+          $sourceDir = (Resolve-Path -LiteralPath "${{ env.Output_Path }}").Path
+          & $iscc "/DAppVersion=$version" "/DSourceDir=$sourceDir" "packaging\windows\Pixeller.iss"
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
+          $installer = "Pixeller-$version-win-x64-Setup.exe"
+          $built = Join-Path "output" $installer
+          if (-not (Test-Path -LiteralPath $built)) {
+            throw "Installer not found at $built"
+          }
+          New-Item -ItemType Directory -Force -Path "dist" | Out-Null
+          Copy-Item -LiteralPath $built -Destination (Join-Path "dist" $installer)
 
-      - name: Archive Linux/macOS Build (Tar)
-        if: matrix.os != 'windows-latest'
+      - name: Build Linux .deb
+        if: matrix.target == 'linux-x64'
         shell: bash
-        run: |
-          tar -czf "${{ matrix.archive-name }}" -C "${{ env.Output_Path }}" .
+        run: >-
+          bash packaging/linux/build-deb.sh
+          "${{ env.App_Version }}"
+          "$PWD/${{ env.Output_Path }}"
+          "dist/Pixeller-${{ env.App_Version }}-linux-x64.deb"
+
+      - name: Build Linux AppImage
+        if: matrix.target == 'linux-x64'
+        shell: bash
+        run: >-
+          bash packaging/linux/build-appimage.sh
+          "${{ env.App_Version }}"
+          "$PWD/${{ env.Output_Path }}"
+          "dist/Pixeller-${{ env.App_Version }}-linux-x64.AppImage"
+
+      - name: Build macOS DMG
+        if: matrix.target == 'osx-x64'
+        shell: bash
+        run: >-
+          bash packaging/macos/build-dmg.sh
+          "${{ env.App_Version }}"
+          "$PWD/${{ env.Output_Path }}"
+          "dist/Pixeller-${{ env.App_Version }}-osx-x64.dmg"
 
       - name: Upload Build Artifact (Internal)
         uses: actions/upload-artifact@v4.6.1
         with:
           name: release-asset-${{ matrix.target }}
-          path: ${{ matrix.archive-name }}
+          path: dist/*
+          if-no-files-found: error
 
   release:
     needs: [version, build]
-    if: needs.version.outputs.exists == 'false'
+    if: github.event_name == 'push' && needs.version.outputs.exists == 'false'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -122,6 +172,11 @@ jobs:
             echo
             echo
             echo "Commit: ${{ github.sha }}"
+            echo
+            echo "Windows: run the Setup.exe as administrator; SmartScreen may warn because the build is unsigned."
+            echo "Linux: install the .deb with 'sudo apt install ./Pixeller-...deb' or run the AppImage."
+            echo "macOS: this build is unsigned. On first launch use right-click -> Open, or run 'xattr -dr com.apple.quarantine /Applications/Pixeller.app'. The osx-x64 build runs under Rosetta on Apple Silicon."
+            echo ".pxd is Pixeller's planned document format; the association is currently a placeholder and launching a .pxd file opens the empty start view."
           } > release_notes.md
 
       - name: Release and Upload Assets
@@ -133,6 +188,7 @@ jobs:
           draft: false
           prerelease: true
           files: |
-            release-asset-win-x64/Pixeller-win-x64.zip
-            release-asset-linux-x64/Pixeller-linux-x64.tar.gz
-            release-asset-osx-x64/Pixeller-osx-x64.tar.gz
+            release-asset-win-x64/Pixeller-${{ needs.version.outputs.version }}-win-x64-Setup.exe
+            release-asset-linux-x64/Pixeller-${{ needs.version.outputs.version }}-linux-x64.deb
+            release-asset-linux-x64/Pixeller-${{ needs.version.outputs.version }}-linux-x64.AppImage
+            release-asset-osx-x64/Pixeller-${{ needs.version.outputs.version }}-osx-x64.dmg

@@ -30,19 +30,32 @@ public static class ImageFileFormats
 
     public const string DefaultExtension = "png";
 
+    private static readonly string[] ImageExtensions =
+    [
+        PngExtension, JpgExtension, JpegExtension, BmpExtension,
+        GifExtension, TifExtension, TiffExtension, SvgExtension,
+        DdsExtension, WebpExtension, AvifExtension, HeifExtension,
+        TgaExtension, PbmExtension, QoiExtension, DcmExtension,
+        DicomExtension, PdfExtension, IcoExtension
+    ];
+
+    public static bool IsImageFile(string? fileName)
+    {
+        var ext = GetFileExtension(fileName);
+        if (ext.Length == 0) return false;
+
+        foreach (var imageExt in ImageExtensions)
+            if (ext == imageExt) return true;
+
+        return false;
+    }
+
     public static List<FilePickerFileType> CreateImportFileTypes()
     {
         var fileTypes = CreateFormatFileTypes();
         fileTypes.Insert(0, new FilePickerFileType(LocalizationService.Get("SupportedFormats"))
         {
-            Patterns =
-            [
-                $"*{PngExtension}", $"*{JpgExtension}", $"*{JpegExtension}", $"*{BmpExtension}",
-                $"*{GifExtension}", $"*{TifExtension}", $"*{TiffExtension}", $"*{SvgExtension}",
-                $"*{DdsExtension}", $"*{WebpExtension}", $"*{AvifExtension}", $"*{HeifExtension}",
-                $"*{TgaExtension}", $"*{PbmExtension}", $"*{QoiExtension}", $"*{DcmExtension}",
-                $"*{DicomExtension}", $"*{PdfExtension}", $"*{IcoExtension}"
-            ]
+            Patterns = Array.ConvertAll(ImageExtensions, ext => $"*{ext}")
         });
         return fileTypes;
     }

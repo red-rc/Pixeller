@@ -45,6 +45,16 @@ public static class ActionService
         return editor;
     }
 
+    public static async Task<EditorVM?> LoadEditorFromPathAsync(string path, Action<double>? reportProgress = null)
+    {
+        reportProgress?.Invoke(90);
+        var model = await ImageImportService.GetPixelModelFromPath(path);
+        if (model is null) return null;
+
+        var editor = await EditorVM.CreateAsync(model);
+        return editor;
+    }
+
     public static async Task<EditorVM?> LoadClipboardEditorAsync(IClipboard? clipboard, Action<double>? reportProgress = null)
     {
         reportProgress?.Invoke(90);

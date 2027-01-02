@@ -58,6 +58,23 @@ public static class ImageImportService
         }
     }
 
+    public static async Task<PixelModel?> GetPixelModelFromPath(string? path, bool showError = true, List<string>? errors = null)
+    {
+        if (string.IsNullOrEmpty(path)) return null;
+
+        try
+        {
+            await using var stream = File.OpenRead(path);
+            return await GetPixelModelFromStream(stream, Path.GetFileName(path), showError, errors);
+        }
+        catch (Exception ex)
+        {
+            errors?.Add(ex.Message);
+            if (showError) await ActionService.ShowError(ex.Message);
+            return null;
+        }
+    }
+
     public static async Task<PixelModel?> GetPixelModelFromStream(
         Stream? srcStream, string? fileName = null, bool showError = true, List<string>? errors = null)
     {

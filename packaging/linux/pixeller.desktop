@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Pixeller
+Comment=Pixel-focused image editor for game textures and technical graphics
+Exec=/usr/bin/pixeller %F
+Icon=pixeller
+Terminal=false
+Categories=Graphics;2DGraphics;
+MimeType=image/png;image/jpeg;image/bmp;image/gif;image/tiff;image/svg+xml;image/vnd-ms.dds;image/webp;image/avif;image/heif;image/x-tga;image/x-portable-bitmap;image/qoi;application/dicom;application/pdf;image/x-icon;application/x-pixeller;
